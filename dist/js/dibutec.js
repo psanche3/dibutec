@@ -1,6 +1,9 @@
 import { createUser } from "./simulacion/usuario-virtual.js";
 import { Camera } from "./vista/Camera.js";
 import { GridLayer } from "./vista/GridLayer.js";
+import { EnablerToggleBar, ExclusiveToggleBar } from "./vista/toggleButtons/toggle-bars.js";
+const enablerBar = new EnablerToggleBar(document.getElementById("enabler"));
+const exclusiveBar = new ExclusiveToggleBar(document.getElementById("exclusive"));
 const ZOOM_SENSITIVITY = 0.001;
 const MAX_WHEEL_DELTA = 200;
 function query(selector, root = document) {
@@ -52,5 +55,4 @@ async function simulacio() {
     await user.click("#test");
     user.destroy();
 }
-await simulacio();
 //# sourceMappingURL=dibutec.js.map

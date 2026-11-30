@@ -2,6 +2,11 @@
 Estructura general
 ========================================================== */
 
+* {
+	font-family: Arial, Helvetica, sans-serif;
+	box-sizing: border-box !important;
+}
+
 html,
 body {
 	width: 100%;
@@ -18,7 +23,8 @@ body {
 	width: 100%;
 	height: 100vh;
 
-	display: grid;
+	display: flex;
+	flex-direction: column;
 
 	/*
 	* Tres filas:
@@ -26,7 +32,7 @@ body {
 	* - central: ocupa todo el espacio restante
 	* - inferior: tamaño de su contenido
 	*/
-	grid-template-rows: auto minmax(0, 1fr) auto;
+	/*grid-template-rows: auto minmax(0, 1fr) auto;*/
 
 	/*
 	* Evita que los elementos hijos provoquen
@@ -42,11 +48,13 @@ Zona superior
 ========================================================== */
 
 .top {
-	display: grid;
-	grid-template-rows: auto auto;
+	display: flex;
+	flex-direction: column;
+	/*grid-template-rows: auto auto;*/
 	background-color: lightgrey;
 
 	min-width: 0;
+	flex: 0 0 auto;
 }
 
 .main-menu {
@@ -67,17 +75,19 @@ Zona central
 ========================================================== */
 
 .middle {
-	display: grid;
+	display: flex;
+	flex-direction: row;
 
 	/*
 	* izquierda  -> tamaño según sus componentes
 	* centro     -> ocupa todo el espacio disponible
 	* derecha    -> tamaño según su contenido
 	*/
-	grid-template-columns: auto minmax(0, 1fr) auto;
+	/*grid-template-columns: auto minmax(0, 1fr) auto;*/
 
 	min-width: 0;
 	min-height: 0;
+	flex: 1 1 auto;
 }
 
 
@@ -99,6 +109,7 @@ Panel izquierdo
 
 	overflow-x: auto;
 	overflow-y: hidden;
+	flex: 0 0 auto;
 }
 
 .vertical-toolbar {
@@ -128,6 +139,7 @@ Panel izquierdo
 	min-height: 0;
 
 	overflow: hidden;
+	flex: 1 1 auto;
 }
 
 #drawing {
@@ -159,6 +171,7 @@ Panel derecho desplegable
 
 	overflow-y: auto;
 	overflow-x: hidden;
+	flex: 0 0 auto;
 }
 
 
@@ -167,16 +180,18 @@ Zona inferior
 ========================================================== */
 
 .bottom {
-	display: grid;
+	display: flex;
+	flex-direction: row;
 	background-color: lightgrey;
 
 	/*
 	* izquierda -> ocupa todo el espacio disponible
 	* derecha   -> ocupa lo que necesite su contenido
 	*/
-	grid-template-columns: minmax(0, 1fr) auto;
+	/*grid-template-columns: minmax(0, 1fr) auto;*/
 
 	min-width: 0;
+	flex: 0 0 auto;
 }
 
 
@@ -185,15 +200,17 @@ Zona inferior
 ---------------------------------------------------------- */
 
 .input-area {
-	display: grid;
+	display: flex;
+	flex-direction: column;
 
 	/*
 	* Mensaje arriba
 	* Input abajo
 	*/
-	grid-template-rows: auto auto;
+	/*grid-template-rows: auto auto;*/
 
 	min-width: 0;
+	flex: 1 1 auto;
 }
 
 .message {
@@ -208,8 +225,6 @@ Zona inferior
 }
 
 .input-container input {
-	box-sizing: border-box;
-
 	width: 100%;
 }
 
@@ -219,16 +234,18 @@ Zona inferior
 ---------------------------------------------------------- */
 
 .data-area {
-	display: grid;
+	display: flex;
+	flex-direction: column;
 
 	/*
 	* Los dos elementos de datos, uno encima del otro.
 	*/
-	grid-template-rows: auto auto;
+	/*grid-template-rows: auto auto;*/
 
 	width: max-content;
 
 	min-width: 0;
+	flex: 0 0 auto;
 }
 
 .data-item {

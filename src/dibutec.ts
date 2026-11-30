@@ -1,6 +1,11 @@
 import { createUser } from "./simulacion/usuario-virtual.js";
 import { Camera } from "./vista/Camera.js";
 import { GridLayer } from "./vista/GridLayer.js";
+import { EnablerToggleBar, ExclusiveToggleBar } from "./vista/toggleButtons/toggle-bars.js";
+
+const enablerBar = new EnablerToggleBar(document.getElementById("enabler")!);
+const exclusiveBar = new ExclusiveToggleBar(document.getElementById("exclusive")!);
+
 
 /** Sensibilidad del zoom: factor = exp(-delta * k). Una muesca de ratón (~100) ≈ ×1.1. */
 const ZOOM_SENSITIVITY = 0.001;
@@ -82,4 +87,4 @@ async function simulacio() {
 	//const fast = createUser({ timeScale: 0, showCursor: false });
 }
 
-await simulacio();
+//await simulacio();

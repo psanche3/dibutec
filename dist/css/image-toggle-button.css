@@ -1,0 +1,71 @@
+/* Estilos por defecto de <image-toggle-button>.
+   Sin shadow DOM: el CSS es global y puedes sobrescribirlo con tus reglas
+   o con las variables CSS de abajo. */
+
+image-toggle-button {
+	box-sizing: border-box;
+	width: 2rem;
+	height: 2rem;
+	padding: .2rem;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	background: #f2f2f2;
+	border: 1px solid #b5b5b5;
+	border-radius: .2rem;
+	cursor: pointer;
+	user-select: none;
+	-webkit-tap-highlight-color: transparent;
+	/* Relieve de botón "suelto" */
+	box-shadow: 0 2px 0 #b5b5b5;
+	transform: translateY(0);
+	transition: background-color 0.1s, box-shadow 0.1s, transform 0.1s;
+}
+
+image-toggle-button:hover {
+	background: #e6e6e6;
+}
+
+image-toggle-button:focus-visible {
+	outline: 2px solid #2a6df4;
+	outline-offset: 2px;
+}
+
+/* Apretado: hundido */
+image-toggle-button[pressed] {
+	background: #d0d0d0;
+	box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.25);
+	transform: translateY(2px);
+}
+
+image-toggle-button > img {
+	max-width: 100%;
+	max-height: 100%;
+	object-fit: contain;
+	pointer-events: none;
+	transition: opacity 0.15s;
+}
+
+/* Deshabilitado: no responde y la imagen queda semitransparente */
+image-toggle-button[disabled] {
+	cursor: not-allowed;
+}
+
+image-toggle-button[disabled]:hover {
+	background: #f2f2f2;
+}
+
+image-toggle-button[disabled][pressed]:hover {
+	background: #d0d0d0;
+}
+
+image-toggle-button[disabled] > img {
+	opacity: 0.4;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	image-toggle-button,
+	image-toggle-button > img {
+		transition: none;
+	}
+}
