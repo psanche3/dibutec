@@ -11,6 +11,8 @@
 
 .bar {
 	display: flex;
+	padding: .2rem;
+	border: 1px solid grey
 }
 
 /* Botones en fila */
@@ -21,4 +23,15 @@
 /* Botones en columna */
 .bar.vertical {
 	flex-direction: column;
+}
+
+
+.separador2 {
+	width: .2rem;
+	height: .2rem;
+}
+
+.separador5 {
+	width: .5rem;
+	height: .5rem;
 }

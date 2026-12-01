@@ -199,6 +199,15 @@ Zona inferior
 Área izquierda inferior
 ---------------------------------------------------------- */
 
+.message {
+	padding: .2rem;
+	
+	min-width: 0;
+
+	overflow-x: auto;
+	overflow-y: hidden;
+}
+
 .input-area {
 	display: flex;
 	flex-direction: column;
@@ -213,14 +222,9 @@ Zona inferior
 	flex: 1 1 auto;
 }
 
-.message {
-	min-width: 0;
-
-	overflow-x: auto;
-	overflow-y: hidden;
-}
-
 .input-container {
+	padding: .2rem;
+
 	min-width: 0;
 }
 
@@ -249,6 +253,8 @@ Zona inferior
 }
 
 .data-item {
+	padding: .2rem;
+
 	min-width: 0;
 
 	overflow-x: auto;
