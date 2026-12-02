@@ -24,10 +24,17 @@
 				<!-- Barra de herramientas principal -->
 				<!-- Barra d'eines principal -->
 				<div id="exclusive" class="bar horizontal">
-					<image-toggle-button pressed alt="Punto" src="./img/objetos/punto.png"></image-toggle-button>
-					<image-toggle-button alt="Línea" src="./img/objetos/linea.png"></image-toggle-button>
-					<image-toggle-button alt="Círculo" src="./img/objetos/circulo.png"></image-toggle-button>
-					<image-toggle-button alt="Arco" src="./img/objetos/arco.png"></image-toggle-button>
+					<button id="undo" title="Deshacer"><img src="./img/extra/undo.svg"></button>
+					<button id="redo" title="Rehacer"><img src="./img/extra/redo.svg"></button>
+					<div class="separador5"></div>
+					<image-toggle-button pressed title="Punto" src="./img/objetos/punto.png"></image-toggle-button>
+					<image-toggle-button title="Línea" src="./img/objetos/linea.png"></image-toggle-button>
+					<image-toggle-button title="Círculo" src="./img/objetos/circulo.png"></image-toggle-button>
+					<image-toggle-button title="Arco" src="./img/objetos/arco.png"></image-toggle-button>
+					<div class="separador5"></div>
+					<button id="test" title="Test"><img src="./img/extra/test.svg"></button>
+					<button id="config" title="Configurar"><img src="./img/extra/config.svg"></button>
+					<button id="help" title="Ayuda"><img src="./img/extra/help.svg"></button>
 				</div>
 			</div>
 		</header>
@@ -87,7 +94,6 @@
 			<aside class="right-sidebar">
 				<!-- Lista de elementos -->
 				Desplegable<br>
-				<button id="test">Test</button>
 			</aside>
 
 		</main>
