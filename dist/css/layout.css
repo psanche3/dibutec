@@ -58,6 +58,7 @@ Zona superior
 }
 
 .main-menu {
+	padding: .2rem;
 	min-width: 0;
 	overflow-x: auto;
 	overflow-y: hidden;
