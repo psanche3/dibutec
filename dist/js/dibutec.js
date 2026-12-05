@@ -2,8 +2,11 @@ import { createUser } from "./simulacion/usuario-virtual.js";
 import { Camera } from "./vista/Camera.js";
 import { GridLayer } from "./vista/GridLayer.js";
 import { EnablerToggleBar, ExclusiveToggleBar } from "./vista/toggleButtons/toggle-bars.js";
+import { SvgDrawer } from "./vista/svg-drawer.js";
+import { drawing, grid, draw, test, nuevo } from "./vista/vista.js";
 const enablerBar = new EnablerToggleBar(document.getElementById("enabler"));
 const exclusiveBar = new ExclusiveToggleBar(document.getElementById("exclusive"));
+const names = ["point", "line", "circle", "arc"];
 const ZOOM_SENSITIVITY = 0.001;
 const MAX_WHEEL_DELTA = 200;
 function query(selector, root = document) {
@@ -12,9 +15,17 @@ function query(selector, root = document) {
         throw new Error(`No se encuentra el elemento: ${selector}`);
     return el;
 }
-const drawing = query("#drawing");
 const camera = new Camera({ scale: 1, minScale: 0.01, maxScale: 1000 });
-new GridLayer(query("#grid", drawing), camera);
+new GridLayer(grid, camera);
+const drawer = new SvgDrawer(document.querySelector("svg"), {
+    onCreate: (shape, tool) => console.log("Creado:", tool, shape),
+    layer: draw
+});
+drawer.tool = "point";
+exclusiveBar.bar.addEventListener("change", () => {
+    const i = exclusiveBar.buttons.indexOf(exclusiveBar.selected);
+    drawer.tool = names[i] ?? null;
+});
 function syncViewportSize() {
     camera.setViewportSize(drawing.clientWidth, drawing.clientHeight);
 }
@@ -35,7 +46,6 @@ drawing.addEventListener("wheel", (e) => {
 let lastPointer = { x: 0, y: 0 };
 function updateStatus() {
     const w = camera.screenToWorld(lastPointer);
-    console.log(`x: ${w.x.toFixed(2)}  y: ${w.y.toFixed(2)}  |  escala: ${camera.scale.toFixed(3)}`);
 }
 drawing.addEventListener("pointermove", (e) => {
     const rect = drawing.getBoundingClientRect();
@@ -47,12 +57,33 @@ updateStatus();
 async function simulacio() {
     const user = createUser({ delay: 400, timeScale: 1 });
     await user
-        .moveTo("#test")
+        .moveTo("#nuevo")
+        .click()
+        .moveTo("#line")
+        .click()
+        .moveTo({ x: 200, y: 200 })
+        .click()
+        .moveTo({ x: 350, y: 350 })
+        .click()
+        .moveTo("#circle")
+        .click()
+        .moveTo({ x: 350, y: 350 })
+        .click()
+        .moveTo({ x: 550, y: 350 })
+        .click()
+        .moveTo("#arc")
+        .click()
+        .moveTo({ x: 350, y: 450 })
+        .click()
+        .moveTo({ x: 450, y: 500 })
+        .click()
+        .moveTo({ x: 250, y: 500 })
         .click()
         .moveTo("#command")
         .click()
-        .type("pepe@mail.com\n");
-    await user.click("#test");
+        .type("\b\b\b\b\b\b\b\b\b\b\b\b\b\bpepe@mail.es\b\bcom\n");
     user.destroy();
 }
+test.addEventListener("click", simulacio);
+nuevo.addEventListener("click", () => draw.innerHTML = "");
 //# sourceMappingURL=dibutec.js.map

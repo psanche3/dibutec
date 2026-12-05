@@ -12,7 +12,6 @@
 <body>
 	<!-- Contenedor principal de toda la aplicación -->
 	<div class="app">
-
 		<!-- Zona superior -->
 		<header class="top">
 			<div class="main-menu">
@@ -24,7 +23,7 @@
 				<!-- Barra de herramientas principal -->
 				<!-- Barra d'eines principal -->
 				<div class="bar horizontal">
-					<button id="nuego" title="Nuevo"><img src="./img/herramientas/nuevo.png"></button>
+					<button id="nuevo" title="Nuevo"><img src="./img/herramientas/nuevo.png"></button>
 					<button id="abrir" title="Abrir"><img src="./img/herramientas/abrir.png"></button>
 					<button id="guardar" title="Guardar"><img src="./img/herramientas/guardar.png"></button>
 				</div>
@@ -38,10 +37,10 @@
 					<image-toggle-button id="grosor" title="Grosor"><img src="./img/herramientas/grosor.png"></image-toggle-button>
 				</div>
 				<div id="exclusive" class="bar horizontal">
-					<image-toggle-button pressed title="Punto" src="./img/objetos/punto.png"></image-toggle-button>
-					<image-toggle-button title="Línea" src="./img/objetos/linea.png"></image-toggle-button>
-					<image-toggle-button title="Círculo" src="./img/objetos/circulo.png"></image-toggle-button>
-					<image-toggle-button title="Arco" src="./img/objetos/arco.png"></image-toggle-button>
+					<image-toggle-button id="point" pressed title="Punto" src="./img/objetos/punto.png"></image-toggle-button>
+					<image-toggle-button id="line" title="Línea" src="./img/objetos/linea.png"></image-toggle-button>
+					<image-toggle-button id="circle" title="Círculo" src="./img/objetos/circulo.png"></image-toggle-button>
+					<image-toggle-button id="arc" title="Arco" src="./img/objetos/arco.png"></image-toggle-button>
 				</div>
 				<div class="bar horizontal">
 					<button id="test" title="Test"><img src="./img/extra/test.svg"></button>
@@ -51,10 +50,8 @@
 			</div>
 		</header>
 
-
 		<!-- Zona central -->
 		<main class="middle">
-
 			<!-- Panel lateral izquierdo -->
 			<aside class="left-sidebar">
 				<div class="vertical-toolbar">
@@ -92,28 +89,24 @@
 				</div>
 			</aside>
 
-
 			<!-- Área central de trabajo -->
 			<section id="workspace" class="workspace">
 				<!-- Contenido principal de la aplicación -->
 				<svg id="drawing" xmlns="http://www.w3.org/2000/svg">
 				    <g id="grid"></g>
+				    <g id="draw"></g>
   				</svg>
 			</section>
-
 
 			<!-- Panel lateral derecho desplegable -->
 			<aside class="right-sidebar">
 				<!-- Lista de elementos -->
 				Desplegable<br>
 			</aside>
-
 		</main>
-
 
 		<!-- Zona inferior -->
 		<footer class="bottom">
-
 			<!-- Área de mensajes / entrada -->
 			<section class="input-area">
 				<div class="message">
@@ -125,7 +118,6 @@
 					<input id="command" type="text" placeholder="Intro dades"/>
 				</div>
 			</section>
-
 
 			<!-- Área de datos -->
 			<section class="data-area">
@@ -139,10 +131,7 @@
 					Distància/Angle
 				</div>
 			</section>
-
 		</footer>
-
 	</div>
 </body>
-
 </html>

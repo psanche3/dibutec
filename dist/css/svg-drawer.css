@@ -1,0 +1,33 @@
+/* Estilos por defecto de SvgDrawer. Se pueden sobrescribir con variables CSS. */
+
+svg.svg-drawer-active {
+	cursor: crosshair;
+	touch-action: none;
+}
+
+/* Figuras definitivas */
+.svg-shape {
+	fill: none;
+	stroke: var(--svgd-stroke, currentColor);
+	stroke-width: var(--svgd-stroke-width, 2);
+	stroke-linecap: round;
+	vector-effect: non-scaling-stroke;
+}
+
+/* Vista previa mientras se dibuja */
+.svg-preview {
+	fill: none;
+	stroke: var(--svgd-preview, #2a6df4);
+	stroke-width: var(--svgd-stroke-width, 2);
+	stroke-dasharray: 6 4;
+	stroke-linecap: round;
+	vector-effect: non-scaling-stroke;
+	pointer-events: none;
+}
+
+/* Líneas y círculo auxiliares de la vista previa (radio, ángulos) */
+.svg-preview.svg-guide {
+	stroke-width: 1;
+	stroke-dasharray: 2 3;
+	opacity: 0.6;
+}
