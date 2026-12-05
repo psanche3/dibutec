@@ -4,17 +4,16 @@ export const DELAY = 300;
 
 export const DEFAULTS: Omit<GhostUserOptions, "signal"> = {
 	delay: DELAY,
-	typeDelay: 70,
-	moveDuration: 600,
+	typeDelay: 100,
+	moveDuration: 1000,
 	timeScale: 1,
 	timeout: 5000,
 	curve: 0.15,
-	jitter: 0.3,
 	showCursor: true,
 };
 
 
-export type Target = string | Element | { x: number; y: number };
+export type Target = string | Element | { element?: Element, x: number; y: number };
 
 export interface GhostUserOptions {
 	/** Pausa (ms) tras cada acción. */
@@ -29,8 +28,6 @@ export interface GhostUserOptions {
 	timeout: number;
 	/** Curvatura de la trayectoria (0 = línea recta, 0.15 = suave). */
 	curve: number;
-	/** Variación aleatoria del punto de clic dentro del elemento (0 = centro exacto). */
-	jitter: number;
 	/** Mostrar el cursor falso. */
 	showCursor: boolean;
 	/** Para cancelar una secuencia a mitad. */

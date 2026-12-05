@@ -1,9 +1,9 @@
-import { createUser } from "./simulacion/usuario-virtual.js";
 import { Camera } from "./vista/Camera.js";
 import { GridLayer } from "./vista/GridLayer.js";
 import { EnablerToggleBar, ExclusiveToggleBar } from "./vista/toggleButtons/toggle-bars.js";
 import { ShapeTool, SvgDrawer } from "./vista/svg-drawer.js";
-import { drawing, grid, draw, test, nuevo } from "./vista/vista.js";
+import { drawing, grid, draw, test, nuevo, command } from "./vista/vista.js";
+import { simulacio } from "./vista/simulacio.js";
 
 const enablerBar = new EnablerToggleBar(document.getElementById("enabler")!);
 const exclusiveBar = new ExclusiveToggleBar(document.getElementById("exclusive")!);
@@ -12,12 +12,6 @@ const names: ShapeTool[] = ["point", "line", "circle", "arc"];
 /** Sensibilidad del zoom: factor = exp(-delta * k). Una muesca de ratón (~100) ≈ ×1.1. */
 const ZOOM_SENSITIVITY = 0.001;
 const MAX_WHEEL_DELTA = 200;
-
-function query<T extends Element>(selector: string, root: ParentNode = document): T {
-	const el = root.querySelector<T>(selector);
-	if (!el) throw new Error(`No se encuentra el elemento: ${selector}`);
-	return el;
-}
 
 //const status = query<HTMLDivElement>("#status");
 
@@ -86,43 +80,10 @@ drawing.addEventListener("pointermove", (e: PointerEvent) => {
 camera.subscribe(updateStatus);
 updateStatus();
 
+// Gestores de eventos
+nuevo.addEventListener("click", () => {
+	draw.innerHTML = "";
+	command.value = "";
+});
 
-async function simulacio() {
-	const user = createUser({ delay: 400, timeScale: 1 });
-	await user
-		.moveTo("#nuevo")
-		.click()
-		.moveTo("#line")
-		.click()
-		.moveTo({x: 200, y: 200})
-		.click()
-		.moveTo({x: 350, y: 350})
-		.click()
-		.moveTo("#circle")
-		.click()
-		.moveTo({x: 350, y: 350})
-		.click()
-		.moveTo({x: 550, y: 350})
-		.click()
-		.moveTo("#arc")
-		.click()
-		.moveTo({x: 350, y: 450})
-		.click()
-		.moveTo({x: 450, y: 500})
-		.click()
-		.moveTo({x: 250, y: 500})
-		.click()
-		.moveTo("#command")
-		.click()
-		.type("\b\b\b\b\b\b\b\b\b\b\b\b\b\bpepe@mail.es\b\bcom\n");   // \t = Tab, \n = Enter, \b = Backspace, \x1b = Escape
-	//await user.click("#test")/*.waitFor(".toast-ok")*/;
-	user.destroy();
-
-	// Modo rápido para CI (sin esperas ni animaciones):
-	//const fast = createUser({ timeScale: 0, showCursor: false });
-}
-
-//await simulacio();
 test.addEventListener("click", simulacio);
-
-nuevo.addEventListener("click", () => draw.innerHTML = "");

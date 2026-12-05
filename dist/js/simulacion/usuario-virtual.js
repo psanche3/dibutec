@@ -72,7 +72,7 @@ export class GhostUser {
             }
             for (const ch of text) {
                 this.checkAbort();
-                const key = ch === "\n" ? "Enter" : ch === "\t" ? "Tab" : ch === "\b" ? "Backspace" : ch === "\x1b" ? "Escape" : ch;
+                const key = ch === "\n" ? "Enter" : ch === "\t" ? "Tab" : ch === "\b" ? "Backspace" : ch === "\x7f" ? "Delete" : ch === "\x1b" ? "Escape" : ch;
                 await this.keystroke(key);
                 await this.sleep(this.opts.typeDelay * (0.7 + Math.random() * 0.6));
             }
@@ -185,18 +185,24 @@ export class GhostUser {
         const t = typeof target === "string" ? await this.waitForElement(target) : target;
         if (t instanceof Element) {
             let r = t.getBoundingClientRect();
-            const inView = r.top >= 0 && r.left >= 0 &&
-                r.bottom <= window.innerHeight && r.right <= window.innerWidth;
+            const inView = r.top >= 0 && r.left >= 0 && r.bottom <= window.innerHeight && r.right <= window.innerWidth;
             if (!inView) {
                 t.scrollIntoView({ block: "center", inline: "center" });
                 await this.sleep(80);
                 r = t.getBoundingClientRect();
             }
-            const jx = (Math.random() - 0.5) * r.width * this.opts.jitter;
-            const jy = (Math.random() - 0.5) * r.height * this.opts.jitter;
-            return { el: t, x: r.left + r.width / 2 + jx, y: r.top + r.height / 2 + jy };
+            return { el: t, x: r.left + r.width / 2, y: r.top + r.height / 2 };
         }
-        return { el: null, x: t.x, y: t.y };
+        if (!t.element)
+            return { el: null, x: t.x, y: t.y };
+        let r = t.element.getBoundingClientRect();
+        const inView = r.top >= 0 && r.left >= 0 && r.bottom <= window.innerHeight && r.right <= window.innerWidth;
+        if (!inView) {
+            t.element.scrollIntoView({ block: "center", inline: "center" });
+            await this.sleep(80);
+            r = t.element.getBoundingClientRect();
+        }
+        return { el: t.element, x: r.left + t.x, y: r.top + t.y };
     }
     elementAtCursor() {
         return document.elementFromPoint(this.x, this.y);

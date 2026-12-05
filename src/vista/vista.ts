@@ -1,7 +1,29 @@
+// Elements on dibuixar
 export const drawing = <SVGElement>document.querySelector("#drawing")!;
 export const grid = <SVGGElement>document.querySelector("#grid")!;
 export const draw = <SVGGElement>document.querySelector("#draw")!;
 
+// Botons barra principal
 export const nuevo = <HTMLButtonElement>document.querySelector("#nuevo")!;
+export const abrir = <HTMLButtonElement>document.querySelector("#abrir")!;
+export const guardar = <HTMLButtonElement>document.querySelector("#guardar")!;
+
+export const deshacer = <HTMLButtonElement>document.querySelector("#deshacer")!;
+export const rehacer = <HTMLButtonElement>document.querySelector("#rehacer")!;
+
+export const invertir = <HTMLButtonElement>document.querySelector("#invertir")!;
+export const rejilla = <HTMLButtonElement>document.querySelector("#rejilla")!;
+export const grosor = <HTMLButtonElement>document.querySelector("#grosor")!;
+
+export const point = <HTMLButtonElement>document.querySelector("#point")!;
+export const line = <HTMLButtonElement>document.querySelector("#line")!;
+export const circle = <HTMLButtonElement>document.querySelector("#circle")!;
+export const arc = <HTMLButtonElement>document.querySelector("#arc")!;
 
 export const test = <HTMLButtonElement>document.querySelector("#test")!;
+export const config = <HTMLButtonElement>document.querySelector("#config")!;
+export const help = <HTMLButtonElement>document.querySelector("#help")!;
+
+
+//
+export const command = <HTMLButtonElement>document.querySelector("#command")!;

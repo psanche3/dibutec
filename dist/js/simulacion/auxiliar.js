@@ -1,12 +1,11 @@
 export const DELAY = 300;
 export const DEFAULTS = {
     delay: DELAY,
-    typeDelay: 70,
-    moveDuration: 600,
+    typeDelay: 100,
+    moveDuration: 1000,
     timeScale: 1,
     timeout: 5000,
     curve: 0.15,
-    jitter: 0.3,
     showCursor: true,
 };
 export class GhostUserError extends Error {
