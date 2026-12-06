@@ -1,4 +1,4 @@
-import { ImageToggleButton } from "./toggle-button.js";
+import { ToggleButton } from "./toggle-button.js";
 
 /**
  * Base: da acceso a los <toggle-button> de una barra.
@@ -15,12 +15,12 @@ export class ToggleBar {
 	}
 
 	/** Botones de la barra, en orden de documento. */
-	get buttons(): ImageToggleButton[] {
+	get buttons(): ToggleButton[] {
 		return Array.from(this.bar.querySelectorAll("toggle-button"));
 	}
 
 	/** Botones apretados, en orden de documento. */
-	get pressedButtons(): ImageToggleButton[] {
+	get pressedButtons(): ToggleButton[] {
 		return this.buttons.filter((b) => b.pressed);
 	}
 	
@@ -55,12 +55,12 @@ export class EnablerToggleBar extends ToggleBar {
 	}
 
 	/** El botón que controla a los demás. */
-	get master(): ImageToggleButton | undefined {
+	get master(): ToggleButton | undefined {
 		return this.buttons[0];
 	}
 
 	/** Los botones controlados. */
-	get others(): ImageToggleButton[] {
+	get others(): ToggleButton[] {
 		return this.buttons.slice(1);
 	}
 
@@ -113,19 +113,19 @@ export class ExclusiveToggleBar extends ToggleBar {
 	}
 
 	/** Botón apretado, o null si no hay ninguno. */
-	get selected(): ImageToggleButton | null {
+	get selected(): ToggleButton | null {
 		return this.buttons.find((b) => b.pressed) ?? null;
 	}
 
 	/** Aprieta un botón por código (y suelta los demás). null suelta todos si allowNone. */
-	select(button: ImageToggleButton/* | null*/): void {
+	select(button: ToggleButton/* | null*/): void {
 		//if (button === null && !this.#allowNone) return;
 		for (const b of this.buttons) b.pressed = b === button;
 	}
 
 	#onChange = (e: Event): void => {
 		const target = e.target;
-		if (!(target instanceof ImageToggleButton)) return;
+		if (!(target instanceof ToggleButton)) return;
 
 		if (target.pressed) {
 			for (const b of this.buttons) if (b !== target) b.pressed = false;

@@ -1,4 +1,4 @@
-import { ImageToggleButton } from "./toggle-button.js";
+import { ToggleButton } from "./toggle-button.js";
 export class ToggleBar {
     bar;
     #abort = new AbortController();
@@ -67,7 +67,7 @@ export class ExclusiveToggleBar extends ToggleBar {
     }
     #onChange = (e) => {
         const target = e.target;
-        if (!(target instanceof ImageToggleButton))
+        if (!(target instanceof ToggleButton))
             return;
         if (target.pressed) {
             for (const b of this.buttons)

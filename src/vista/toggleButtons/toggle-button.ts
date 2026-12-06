@@ -19,7 +19,7 @@
  *   "change"  (Event estándar, con bubbles) cuando el usuario cambia el
  *             estado. No se emite al cambiar `pressed` por código.
  */
-export class ImageToggleButton extends HTMLElement {
+export class ToggleButton extends HTMLElement {
 	static readonly observedAttributes = ["src", "alt", "pressed", "disabled"];
 
 	readonly #img: HTMLImageElement;
@@ -139,4 +139,4 @@ export class ImageToggleButton extends HTMLElement {
 	}
 }
 
-if (!customElements.get("toggle-button")) customElements.define("toggle-button", ImageToggleButton);
+if (!customElements.get("toggle-button")) customElements.define("toggle-button", ToggleButton);

@@ -1,4 +1,4 @@
-export class ImageToggleButton extends HTMLElement {
+export class ToggleButton extends HTMLElement {
     static observedAttributes = ["src", "alt", "pressed", "disabled"];
     #img;
     #spaceDown = false;
@@ -97,5 +97,5 @@ export class ImageToggleButton extends HTMLElement {
     }
 }
 if (!customElements.get("toggle-button"))
-    customElements.define("toggle-button", ImageToggleButton);
+    customElements.define("toggle-button", ToggleButton);
 //# sourceMappingURL=toggle-button.js.map
