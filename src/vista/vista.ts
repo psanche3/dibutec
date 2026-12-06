@@ -1,3 +1,9 @@
+import { EnablerToggleBar, ExclusiveToggleBar } from "./toggleButtons/toggle-bars.js";
+
+// Barres
+export const enablerBar = new EnablerToggleBar(document.getElementById("enabler")!);
+export const exclusiveBar = new ExclusiveToggleBar(document.getElementById("exclusive")!);
+
 // Elements on dibuixar
 export const drawing = <SVGElement>document.querySelector("#drawing")!;
 export const grid = <SVGGElement>document.querySelector("#grid")!;

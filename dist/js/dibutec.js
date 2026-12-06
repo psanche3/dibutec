@@ -1,11 +1,8 @@
 import { Camera } from "./vista/Camera.js";
 import { GridLayer } from "./vista/GridLayer.js";
-import { EnablerToggleBar, ExclusiveToggleBar } from "./vista/toggleButtons/toggle-bars.js";
 import { SvgDrawer } from "./vista/svg-drawer.js";
-import { drawing, grid, draw, test, nuevo, command } from "./vista/vista.js";
+import { drawing, grid, draw, test, nuevo, command, exclusiveBar } from "./vista/vista.js";
 import { simulacio } from "./vista/simulacio.js";
-const enablerBar = new EnablerToggleBar(document.getElementById("enabler"));
-const exclusiveBar = new ExclusiveToggleBar(document.getElementById("exclusive"));
 const names = ["point", "line", "circle", "arc"];
 const ZOOM_SENSITIVITY = 0.001;
 const MAX_WHEEL_DELTA = 200;
