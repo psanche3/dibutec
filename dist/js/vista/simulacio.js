@@ -4,18 +4,20 @@ export async function simulacio() {
     await user
         .click("#nuevo")
         .click("#line")
-        .click({ element: document.getElementById("svg"), x: 20, y: 20 })
-        .click({ x: 350, y: 350 })
+        .click({ element: "#workspace", x: 50, y: 50 })
+        .clickOffset(300, 300)
         .click("#circle")
-        .click({ x: 350, y: 350 })
-        .click({ x: 550, y: 350 })
+        .click({ element: "#workspace", x: 350, y: 350 })
+        .clickOffset(200, 0)
         .click("#arc")
-        .click({ x: 350, y: 450 })
-        .click({ x: 450, y: 500 })
-        .click({ x: 250, y: 500 })
+        .click({ element: "#workspace", x: 350, y: 450 })
+        .clickOffset(100, 50)
+        .clickOffset(-200, 0)
         .click("#command")
-        .type("pepe@mail.es\b\bcom\n")
-        .doubleClick({ element: document.getElementById("command"), x: 10, y: 10 });
+        .type("pepe@mail.es\b\bcom")
+        .click({ element: "#command", x: 25, y: 10 })
+        .type("\x7fito")
+        .doubleClick();
     user.destroy();
 }
 //# sourceMappingURL=simulacio.js.map

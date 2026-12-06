@@ -13,7 +13,7 @@ export const DEFAULTS: Omit<GhostUserOptions, "signal"> = {
 };
 
 
-export type Target = string | Element | { element?: Element, x: number; y: number };
+export type Target = string | Element | { element?: string | Element, x: number; y: number };
 
 export interface GhostUserOptions {
 	/** Pausa (ms) tras cada acción. */
@@ -109,12 +109,7 @@ export function isTextField(el: Element | null): el is HTMLInputElement | HTMLTe
  * `compute` recibe (valor, inicio, fin) y devuelve el nuevo valor y la posición
  * del cursor, o null si no hay nada que hacer.
  */
-export function editField(
-	el: HTMLInputElement | HTMLTextAreaElement,
-	inputType: string,
-	data: string | null,
-	compute: (value: string, start: number, end: number) => { value: string; caret: number } | null,
-): void {
+export function editField(el: HTMLInputElement | HTMLTextAreaElement, inputType: string, data: string | null, compute: (value: string, start: number, end: number) => { value: string; caret: number } | null): void {
 	if (el.readOnly || el.disabled) return;
 
 	let start = el.value.length;

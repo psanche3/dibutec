@@ -93,22 +93,31 @@ export class GhostUser implements PromiseLike<void> {
 	}
 
 	/** Mueve el cursor hasta el selector, elemento o coordenadas. */
-	moveTo(target: Target): this {
+	move(target: Target): this {
 		return this.enqueue(async () => {
 			await this.doMove(target);
 			await this.pause();
 		});
 	}
 
-	/** Alias de moveTo (dispara los eventos de hover). */
-	hover(target: Target): this {
-		return this.moveTo(target);
+	moveOffset(ix: number, iy: number): this {
+		return this.enqueue(async () => {
+			await this.doMove({x: this.x + ix, y: this.y + iy});
+			await this.pause();
+		});
 	}
 
 	/** Clic. Si se pasa un destino, se mueve primero hacia él. */
 	click(target?: Target): this {
 		return this.enqueue(async () => {
 			await this.doClick(target, 0, 1);
+			await this.pause();
+		});
+	}
+
+	clickOffset(ix: number, iy: number): this {
+		return this.enqueue(async () => {
+			await this.doClick({x: this.x + ix, y: this.y + iy}, 0, 1);
 			await this.pause();
 		});
 	}
@@ -292,14 +301,15 @@ export class GhostUser implements PromiseLike<void> {
 
 		if (!t.element) return { el: null, x: t.x, y: t.y };
 
-		let r = t.element.getBoundingClientRect();
+		const el = typeof t.element === "string" ? await this.waitForElement(t.element) : t.element;
+		let r = el.getBoundingClientRect();
 		const inView = r.top >= 0 && r.left >= 0 && r.bottom <= window.innerHeight && r.right <= window.innerWidth;
 		if (!inView) {
-			t.element.scrollIntoView({ block: "center", inline: "center" });
+			el.scrollIntoView({ block: "center", inline: "center" });
 			await this.sleep(80);
-			r = t.element.getBoundingClientRect();
+			r = el.getBoundingClientRect();
 		}
-		return { el: t.element, x: r.left + t.x, y: r.top + t.y };
+		return { el, x: r.left + t.x, y: r.top + t.y };
 	}
 
 	private elementAtCursor(): Element | null {
@@ -353,11 +363,7 @@ export class GhostUser implements PromiseLike<void> {
 		});
 	}
 
-	private async doClick(
-		target: Target | undefined,
-		button: 0 | 2,
-		clicks: 1 | 2,
-	): Promise<void> {
+	private async doClick(target: Target | undefined, button: 0 | 2, clicks: 1 | 2): Promise<void> {
 		let expected: Element | null = null;
 		if (target !== undefined) expected = await this.doMove(target);
 
@@ -376,7 +382,35 @@ export class GhostUser implements PromiseLike<void> {
 			await this.pressButton(el, button, i);
 			if (i < clicks) await this.sleep(60);
 		}
-		if (clicks === 2 && button === 0) this.fire(el, "dblclick", { detail: 2 });
+		if (clicks === 2 && button === 0) {
+			this.fire(el, "dblclick", { detail: 2 });
+			// Selecciona la palabra donde se ha hecho el doble clic
+			const focusable = el.closest<HTMLElement>(FOCUSABLE);
+			if (focusable) {
+				if (focusable instanceof HTMLInputElement || focusable instanceof HTMLTextAreaElement) {
+					if (focusable.selectionStart) this.selectWord(focusable, focusable.selectionStart);
+				}
+			}
+		}
+	}
+
+	private selectWord(element: HTMLInputElement | HTMLTextAreaElement, position: number) {
+		const text = element.value;
+
+		// Buscar el inicio de la palabra
+		let start = position;
+		while (start > 0 && /\w/.test(text[start - 1])) {
+			start--;
+		}
+
+		// Buscar el final de la palabra
+		let end = position;
+		while (end < text.length && /\w/.test(text[end])) {
+			end++;
+		}
+
+		element.focus();
+		element.setSelectionRange(start, end);
 	}
 
 	/** pointerdown → mousedown → focus → pointerup → mouseup → click/contextmenu */
@@ -400,8 +434,30 @@ export class GhostUser implements PromiseLike<void> {
 
 	private focusFromClick(el: Element): void {
 		const focusable = el.closest<HTMLElement>(FOCUSABLE);
-		if (focusable) focusable.focus({ preventScroll: true });
+		if (focusable) {
+			focusable.focus({ preventScroll: true });
+			// Situa el cursor de texto donde se ha hecho clic
+			if (focusable instanceof HTMLInputElement || focusable instanceof HTMLTextAreaElement) {
+				this.setCaretFromPoint(focusable, this.x, this.y);
+			}
+		}
 		else if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+	}
+
+	private setCaretFromPoint(element: HTMLInputElement | HTMLTextAreaElement, x: number, y: number) {
+		let position;
+
+		if (document.caretPositionFromPoint) {
+			const caret = document.caretPositionFromPoint(x, y);
+			if (!caret) return;
+
+			position = caret.offset;
+		} else {
+			return;
+		}
+
+		element.focus();
+		element.setSelectionRange(position, position);
 	}
 
 	/** Dispara los eventos de entrada/salida/movimiento según el elemento bajo el cursor. */
@@ -490,6 +546,8 @@ export class GhostUser implements PromiseLike<void> {
 				this.defaultEnter(target);
 			} else if (key === "Backspace") {
 				this.defaultBackspace(target);
+			} else if (key === "Delete") {
+				this.defaultDelete(target);
 			} else if (printable && ctrl) {
 				if (key.toLowerCase() === "a" && isTextField(target)) target.select();
 			} else if (printable) {
@@ -528,6 +586,20 @@ export class GhostUser implements PromiseLike<void> {
 				if (start === end) {
 					if (start === 0) return null;
 					start -= 1;
+				}
+				return { value: value.slice(0, start) + value.slice(end), caret: start };
+			});
+		} else if (el instanceof HTMLElement && el.isContentEditable) {
+			document.execCommand("delete");
+		}
+	}
+
+	private defaultDelete(el: Element): void {
+		if (isTextField(el)) {
+			editField(el, "deleteContentForward", null, (value, start, end) => {
+				if (start === end) {
+					if (end === el.value.length) return null;
+					end += 1;
 				}
 				return { value: value.slice(0, start) + value.slice(end), caret: start };
 			});

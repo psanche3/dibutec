@@ -8,17 +8,22 @@ export async function simulacio() {
 		.click("#nuevo")
 		.click("#line")
 		//.click({x: 200, y: 200})
-		.click({element: document.getElementById("svg")!, x: 20, y: 20})
-		.click({x: 350, y: 350})
+		.click({element: "#workspace", x: 50, y: 50})
+		.clickOffset(300, 300)
 		.click("#circle")
-		.click({x: 350, y: 350})
-		.click({x: 550, y: 350})
+		.click({element: "#workspace", x: 350, y: 350})
+		.clickOffset(200, 0)
 		.click("#arc")
-		.click({x: 350, y: 450})
-		.click({x: 450, y: 500})
-		.click({x: 250, y: 500})
+		.click({element: "#workspace", x: 350, y: 450})
+		.clickOffset(100, 50)
+		.clickOffset(-200, 0)
 		.click("#command")
-		.type("pepe@mail.es\b\bcom\n")   // \t = Tab, \n = Enter, \b = Backspace, \x7f = Delete, \x1b = Escape
-		.doubleClick({element: document.getElementById("command")!, x:10, y:10});
+		// Escriu el mail esborrant 'es' i canviant per 'com'
+		.type("pepe@mail.es\b\bcom")   // \t = Tab, \n = Enter, \b = Backspace, \x7f = Delete, \x1b = Escape
+		// Posar el cursor de text entre la tercera i la cuarta lletra
+		.click({element: "#command", x:25, y:10})
+		// Esborrar la última 'e' de 'pepe' i substituir-la per 'ito' (pepito)
+		.type("\x7fito")
+		.doubleClick();
 	user.destroy();
 }
