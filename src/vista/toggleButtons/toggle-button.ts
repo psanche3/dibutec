@@ -1,5 +1,5 @@
 /**
- * <image-toggle-button>
+ * <toggle-button>
  *
  * Botón con una imagen que alterna entre "apretado" y "suelto" al hacer clic
  * (o con Enter / Espacio). Puede deshabilitarse: no responde y la imagen queda
@@ -7,7 +7,7 @@
  *
  * Sin shadow DOM y sin <button> interno: el propio elemento actúa como botón
  * (role="button") y contiene solo un <img>. Estilos por defecto en
- * image-toggle-button.css.
+ * toggle-button.css.
  *
  * Atributos (todos reflejados como propiedades):
  *   src       URL de la imagen
@@ -139,4 +139,4 @@ export class ImageToggleButton extends HTMLElement {
 	}
 }
 
-if (!customElements.get("image-toggle-button")) customElements.define("image-toggle-button", ImageToggleButton);
+if (!customElements.get("toggle-button")) customElements.define("toggle-button", ImageToggleButton);

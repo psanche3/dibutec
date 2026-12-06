@@ -1,7 +1,7 @@
-import { ImageToggleButton } from "./image-toggle-button.js";
+import { ImageToggleButton } from "./toggle-button.js";
 
 /**
- * Base: da acceso a los <image-toggle-button> de una barra.
+ * Base: da acceso a los <toggle-button> de una barra.
  *
  * Los botones se consultan al DOM cada vez, así que los que se añadan o
  * quiten después de crear el objeto también se ven.
@@ -16,7 +16,7 @@ export class ToggleBar {
 
 	/** Botones de la barra, en orden de documento. */
 	get buttons(): ImageToggleButton[] {
-		return Array.from(this.bar.querySelectorAll("image-toggle-button"));
+		return Array.from(this.bar.querySelectorAll("toggle-button"));
 	}
 
 	/** Botones apretados, en orden de documento. */

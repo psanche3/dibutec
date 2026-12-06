@@ -1,4 +1,4 @@
-import { ImageToggleButton } from "./image-toggle-button.js";
+import { ImageToggleButton } from "./toggle-button.js";
 export class ToggleBar {
     bar;
     #abort = new AbortController();
@@ -6,7 +6,7 @@ export class ToggleBar {
         this.bar = bar;
     }
     get buttons() {
-        return Array.from(this.bar.querySelectorAll("image-toggle-button"));
+        return Array.from(this.bar.querySelectorAll("toggle-button"));
     }
     get pressedButtons() {
         return this.buttons.filter((b) => b.pressed);

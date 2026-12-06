@@ -96,6 +96,6 @@ export class ImageToggleButton extends HTMLElement {
         }
     }
 }
-if (!customElements.get("image-toggle-button"))
-    customElements.define("image-toggle-button", ImageToggleButton);
-//# sourceMappingURL=image-toggle-button.js.map
+if (!customElements.get("toggle-button"))
+    customElements.define("toggle-button", ImageToggleButton);
+//# sourceMappingURL=toggle-button.js.map

@@ -546,8 +546,8 @@ export class GhostUser implements PromiseLike<void> {
 				this.defaultEnter(target);
 			} else if (key === "Escape") {
 				//this.defaultEscape(target);
-				target.dispatchEvent(new KeyboardEvent("keyup", init));
-				return;
+				//target.dispatchEvent(new KeyboardEvent("keyup", init));
+				//return;
 			} else if (key === "Backspace") {
 				this.defaultBackspace(target);
 			} else if (key === "Delete") {

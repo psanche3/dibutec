@@ -418,8 +418,6 @@ export class GhostUser {
                 this.defaultEnter(target);
             }
             else if (key === "Escape") {
-                target.dispatchEvent(new KeyboardEvent("keyup", init));
-                return;
             }
             else if (key === "Backspace") {
                 this.defaultBackspace(target);
