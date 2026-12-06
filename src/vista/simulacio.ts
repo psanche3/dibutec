@@ -7,9 +7,12 @@ export async function simulacio() {
 	await user
 		.click("#nuevo")
 		.click("#line")
-		//.click({x: 200, y: 200})
 		.click({ element: "#workspace", x: 50, y: 50 })
-		.clickOffset(300, 300)
+		.moveOffset(300, 300)
+		.type("\x1b")
+		.clickOffset(0, 0)
+		.clickOffset(0, -200)
+		.type("\thola")
 		.click("#circle")
 		.click({ element: "#workspace", x: 350, y: 350 })
 		.clickOffset(200, 0)
@@ -17,13 +20,17 @@ export async function simulacio() {
 		.click({ element: "#workspace", x: 350, y: 450 })
 		.clickOffset(100, 50)
 		.clickOffset(-200, 0)
-		.click("#command")
+		.doubleClick("#command")
+		.wait(300)
 		// Escriu el mail esborrant 'es' i canviant per 'com'
 		.type("pepe@mail.es\b\bcom")   // \t = Tab, \n = Enter, \b = Backspace, \x7f = Delete, \x1b = Escape
 		// Posar el cursor de text entre la tercera i la cuarta lletra
 		.click({ element: "#command", x: 25, y: 10 })
+		.wait(300)
 		// Esborrar la última 'e' de 'pepe' i substituir-la per 'ito' (pepito)
 		.type("\x7fito")
-		.doubleClick();
+		.doubleClick()
+		.wait(300)
+		.type("prova");
 	user.destroy();
 }

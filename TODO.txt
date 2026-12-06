@@ -1,3 +1,5 @@
+Revisar estil focus en botons toggle-button i en section workspace
+
 Crear una línia nova en cada clic fins que es faci Escape o clic amb el botó dret
 Crear array d'elements i punts singulars
 Redibuixar elements a escala al redimensionar i reescalar

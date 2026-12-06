@@ -5,7 +5,11 @@ export async function simulacio() {
         .click("#nuevo")
         .click("#line")
         .click({ element: "#workspace", x: 50, y: 50 })
-        .clickOffset(300, 300)
+        .moveOffset(300, 300)
+        .type("\x1b")
+        .clickOffset(0, 0)
+        .clickOffset(0, -200)
+        .type("\thola")
         .click("#circle")
         .click({ element: "#workspace", x: 350, y: 350 })
         .clickOffset(200, 0)
@@ -13,11 +17,15 @@ export async function simulacio() {
         .click({ element: "#workspace", x: 350, y: 450 })
         .clickOffset(100, 50)
         .clickOffset(-200, 0)
-        .click("#command")
+        .doubleClick("#command")
+        .wait(300)
         .type("pepe@mail.es\b\bcom")
         .click({ element: "#command", x: 25, y: 10 })
+        .wait(300)
         .type("\x7fito")
-        .doubleClick();
+        .doubleClick()
+        .wait(300)
+        .type("prova");
     user.destroy();
 }
 //# sourceMappingURL=simulacio.js.map
