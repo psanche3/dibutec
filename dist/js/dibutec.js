@@ -1,13 +1,13 @@
 import { Camera } from "./vista/Camera.js";
 import { GridLayer } from "./vista/GridLayer.js";
 import { SvgDrawer } from "./vista/svg-drawer.js";
-import { drawing, grid, draw, test, nuevo, command, exclusiveBar, posicion } from "./vista/vista.js";
+import { drawing, grid, draw, test, nuevo, command, exclusiveBar, posicion, rejilla, imanes } from "./vista/vista.js";
 import { simulacio } from "./vista/simulacio.js";
 const names = ["point", "line", "circle", "arc"];
 const ZOOM_SENSITIVITY = 0.001;
 const MAX_WHEEL_DELTA = 200;
 const camera = new Camera({ scale: 1, minScale: 0.01, maxScale: 1000 });
-new GridLayer(grid, camera);
+const gridLayer = new GridLayer(grid, camera);
 const drawer = new SvgDrawer(document.querySelector("svg"), {
     onCreate: (shape, tool) => console.log("Creado:", tool, shape),
     layer: draw
@@ -43,6 +43,12 @@ exclusiveBar.bar.addEventListener("change", () => {
 drawing.addEventListener("pointermove", (e) => {
     const rect = drawing.getBoundingClientRect();
     lastPointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    if (rejilla.pressed && imanes.pressed) {
+        const snapped = gridLayer.snap(lastPointer, 8);
+        if (snapped) {
+            lastPointer = camera.worldToScreen({ x: snapped.x, y: snapped.y });
+        }
+    }
     updateStatus();
 });
 drawing.addEventListener("wheel", (e) => {

@@ -1,7 +1,7 @@
 import { Camera } from "./vista/Camera.js";
 import { GridLayer } from "./vista/GridLayer.js";
 import { ShapeTool, SvgDrawer } from "./vista/svg-drawer.js";
-import { drawing, grid, draw, test, nuevo, command, exclusiveBar, posicion } from "./vista/vista.js";
+import { drawing, grid, draw, test, nuevo, command, exclusiveBar, posicion, rejilla, imanes } from "./vista/vista.js";
 import { simulacio } from "./vista/simulacio.js";
 
 const names: ShapeTool[] = ["point", "line", "circle", "arc"];
@@ -16,7 +16,7 @@ const MAX_WHEEL_DELTA = 200;
 const camera = new Camera({ scale: 1, minScale: 0.01, maxScale: 1000 });
 
 // Capas
-new GridLayer(grid, camera);
+const gridLayer = new GridLayer(grid, camera);
 
 const drawer = new SvgDrawer(
 	document.querySelector("svg")!,
@@ -74,7 +74,18 @@ exclusiveBar.bar.addEventListener("change", () => {
 // Movimiento del ratón
 drawing.addEventListener("pointermove", (e: PointerEvent) => {
 	const rect = drawing.getBoundingClientRect();
+	// TODO: lastPointer se deberia pasar a coordenadas de mundo, no de pantalla
 	lastPointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+	if (rejilla.pressed && imanes.pressed) {
+		// TODO: revisar !!!
+		const snapped = gridLayer.snap(lastPointer, 8);   // imán de 8 px
+		if (snapped) {
+			//console.log(`Iman: ${snapped.x}, ${snapped.y}`);
+			//console.log(`Last: ${lastPointer.x}, ${lastPointer.y}`);
+			lastPointer = camera.worldToScreen({ x: snapped.x, y: snapped.y });
+			//console.log(`Last 2: ${lastPointer.x}, ${lastPointer.y}`);
+		}
+	}
 	updateStatus();
 });
 

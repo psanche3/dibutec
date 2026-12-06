@@ -8,8 +8,8 @@ svg.svg-drawer-active {
 /* Figuras definitivas */
 .svg-shape {
 	fill: none;
-	stroke: var(--svgd-stroke, currentColor);
-	stroke-width: var(--svgd-stroke-width, 2);
+	stroke: currentColor;
+	stroke-width: 2;
 	stroke-linecap: round;
 	vector-effect: non-scaling-stroke;
 }
@@ -17,8 +17,8 @@ svg.svg-drawer-active {
 /* Vista previa mientras se dibuja */
 .svg-preview {
 	fill: none;
-	stroke: var(--svgd-preview, #2a6df4);
-	stroke-width: var(--svgd-stroke-width, 2);
+	stroke: #2a6df4;
+	stroke-width: 2;
 	stroke-dasharray: 6 4;
 	stroke-linecap: round;
 	vector-effect: non-scaling-stroke;

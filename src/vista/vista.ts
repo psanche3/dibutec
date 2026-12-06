@@ -1,4 +1,5 @@
 import { EnablerToggleBar, ExclusiveToggleBar } from "./toggleButtons/toggle-bars.js";
+import { ToggleButton } from "./toggleButtons/toggle-button.js";
 
 // Barres
 export const enablerBar = new EnablerToggleBar(document.getElementById("enabler")!);
@@ -17,9 +18,9 @@ export const guardar = <HTMLButtonElement>document.querySelector("#guardar")!;
 export const deshacer = <HTMLButtonElement>document.querySelector("#deshacer")!;
 export const rehacer = <HTMLButtonElement>document.querySelector("#rehacer")!;
 
-export const invertir = <HTMLButtonElement>document.querySelector("#invertir")!;
-export const rejilla = <HTMLButtonElement>document.querySelector("#rejilla")!;
-export const grosor = <HTMLButtonElement>document.querySelector("#grosor")!;
+export const invertir = <ToggleButton>document.querySelector("#invertir")!;
+export const rejilla = <ToggleButton>document.querySelector("#rejilla")!;
+export const grosor = <ToggleButton>document.querySelector("#grosor")!;
 
 export const point = <HTMLButtonElement>document.querySelector("#point")!;
 export const line = <HTMLButtonElement>document.querySelector("#line")!;
@@ -30,6 +31,7 @@ export const test = <HTMLButtonElement>document.querySelector("#test")!;
 export const config = <HTMLButtonElement>document.querySelector("#config")!;
 export const help = <HTMLButtonElement>document.querySelector("#help")!;
 
+export const imanes = <ToggleButton>document.querySelector("#imanes")!;
 
 //
 export const command = <HTMLButtonElement>document.querySelector("#command")!;

@@ -1,4 +1,4 @@
-import type { Camera } from "./Camera.js";
+import type { Camera, Point } from "./Camera.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -52,6 +52,11 @@ interface DotPattern {
 	rect: SVGRectElement;
 }
 
+/** Evita 0.30000000000000004 y -0 al multiplicar índices por pasos decimales. */
+function cleanFloat(v: number): number {
+	return Number(v.toPrecision(12)) + 0;
+}
+
 /**
  * Capa de rejilla de puntos. Solo conoce la cámara (no el ratón).
  * Usa dos <pattern> (menor y mayor) aplicados a sendos <rect> que cubren la vista;
@@ -63,16 +68,12 @@ export class GridLayer {
 	private readonly unsubscribe: () => void;
 	private readonly options: Required<GridOptions>;
 
-	constructor(
-		private readonly layer: SVGGElement,
-		private readonly camera: Camera,
-		options: GridOptions = {},
-	) {
+	constructor(private readonly layer: SVGGElement, private readonly camera: Camera, options: GridOptions = {}) {
 		this.options = {
 			minSpacingPx: options.minSpacingPx ?? 14,
 			dotRadius: options.dotRadius ?? 1,
-			dotColor: options.dotColor ?? "#b0b0b0",
-			majorDotRadius: options.majorDotRadius ?? 1.6,
+			dotColor: options.dotColor ?? "#a0a0a0",
+			majorDotRadius: options.majorDotRadius ?? 1.4,
 			majorDotColor: options.majorDotColor ?? "#606060",
 		};
 
@@ -86,6 +87,29 @@ export class GridLayer {
 
 		this.unsubscribe = camera.subscribe(() => this.render());
 		this.render();
+	}
+
+	/** Paso menor actual de la rejilla, en unidades del mundo. */
+	get step(): number {
+		return computeGridSteps(this.camera.scale, this.options.minSpacingPx).minor;
+	}
+
+	/**
+	 * Punto de la rejilla más cercano al puntero (coordenadas de pantalla).
+	 * Devuelve null si está a más de maxDistancePx píxeles.
+	 */
+	snap(screenPoint: Point, maxDistancePx = Infinity): Point | null {
+		const step = this.step;
+		const world = this.camera.screenToWorld(screenPoint);
+
+		const snapped: Point = {
+			x: cleanFloat(Math.round(world.x / step) * step),
+			y: cleanFloat(Math.round(world.y / step) * step),
+		};
+
+		const s = this.camera.worldToScreen(snapped);
+		const dist = Math.hypot(s.x - screenPoint.x, s.y - screenPoint.y);
+		return dist <= maxDistancePx ? snapped : null;   // snapped está en coordenadas del mundo
 	}
 
 	dispose(): void {

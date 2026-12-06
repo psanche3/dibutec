@@ -18,6 +18,9 @@ export function computeGridSteps(scale, minSpacingPx) {
     return { minor: 10 * base, major: 50 * base };
 }
 let instanceCounter = 0;
+function cleanFloat(v) {
+    return Number(v.toPrecision(12)) + 0;
+}
 export class GridLayer {
     layer;
     camera;
@@ -31,8 +34,8 @@ export class GridLayer {
         this.options = {
             minSpacingPx: options.minSpacingPx ?? 14,
             dotRadius: options.dotRadius ?? 1,
-            dotColor: options.dotColor ?? "#b0b0b0",
-            majorDotRadius: options.majorDotRadius ?? 1.6,
+            dotColor: options.dotColor ?? "#a0a0a0",
+            majorDotRadius: options.majorDotRadius ?? 1.4,
             majorDotColor: options.majorDotColor ?? "#606060",
         };
         const id = `grid-${instanceCounter++}`;
@@ -43,6 +46,20 @@ export class GridLayer {
         this.layer.append(defs, this.minor.rect, this.major.rect);
         this.unsubscribe = camera.subscribe(() => this.render());
         this.render();
+    }
+    get step() {
+        return computeGridSteps(this.camera.scale, this.options.minSpacingPx).minor;
+    }
+    snap(screenPoint, maxDistancePx = Infinity) {
+        const step = this.step;
+        const world = this.camera.screenToWorld(screenPoint);
+        const snapped = {
+            x: cleanFloat(Math.round(world.x / step) * step),
+            y: cleanFloat(Math.round(world.y / step) * step),
+        };
+        const s = this.camera.worldToScreen(snapped);
+        const dist = Math.hypot(s.x - screenPoint.x, s.y - screenPoint.y);
+        return dist <= maxDistancePx ? snapped : null;
     }
     dispose() {
         this.unsubscribe();
