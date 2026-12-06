@@ -1,0 +1,19 @@
+Crear una línia nova en cada clic fins que es faci Escape o clic amb el botó dret
+Crear array d'elements i punts singulars
+Redibuixar elements a escala al redimensionar i reescalar
+Afegir dades de distància i angle
+
+Poder posar dades amb el teclat (i ESC)
+Mostrar les diferents opcions segons en quin pas estem al dibuixar la figura
+
+Mostrar els punts iman amb diferents dibuixos (creu, triangle, cercle...) segons el tipus (tangent, creuament, extrem, centre...)
+
+Afegir botó per eliminar els elements seleccionats
+Afegir botó per tornar a escala 1:1
+Moure botó seleccionar al principi dels botons per seleccionar figura
+Afegir botons per fer paral·leles i perpendiculars
+Afegir botons per fer acotacions (i text?)
+
+Fer que funcionin els botons per obrir i guardar arxiu
+Fer que funcionin els imans i les opcions amb elements seleccionats
+Fer que funcionin els boton per desfer/refer, configuració i help

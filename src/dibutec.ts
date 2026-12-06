@@ -1,7 +1,7 @@
 import { Camera } from "./vista/Camera.js";
 import { GridLayer } from "./vista/GridLayer.js";
 import { ShapeTool, SvgDrawer } from "./vista/svg-drawer.js";
-import { drawing, grid, draw, test, nuevo, command, exclusiveBar } from "./vista/vista.js";
+import { drawing, grid, draw, test, nuevo, command, exclusiveBar, posicion } from "./vista/vista.js";
 import { simulacio } from "./vista/simulacio.js";
 
 const names: ShapeTool[] = ["point", "line", "circle", "arc"];
@@ -20,8 +20,8 @@ new GridLayer(grid, camera);
 
 const drawer = new SvgDrawer(
 	document.querySelector("svg")!,
-	{ 
-		onCreate: (shape, tool) => console.log("Creado:", tool, shape), 
+	{
+		onCreate: (shape, tool) => console.log("Creado:", tool, shape),
 		layer: draw
 	});
 
@@ -39,7 +39,18 @@ let lastPointer = { x: 0, y: 0 };
 function updateStatus(): void {
 	const w = camera.screenToWorld(lastPointer);
 	//status.textContent = `x: ${w.x.toFixed(2)}  y: ${w.y.toFixed(2)}  |  escala: ${camera.scale.toFixed(3)}`;
+	posicion.textContent = `${formatearNumero(w.x, 4)}, ${formatearNumero(w.y, 4)}`;
 }
+
+function formatearNumero(num: number, precision = 4) {
+	if (num === 0) return "0";
+
+	// Si el valor absoluto es menor a 0.01 (1e-2), fuerza notación exponencial
+	if (Math.abs(num) < 1e-2) return num.toExponential(precision - 1);
+
+	return num.toPrecision(precision);
+}
+
 
 camera.subscribe(updateStatus);
 updateStatus();

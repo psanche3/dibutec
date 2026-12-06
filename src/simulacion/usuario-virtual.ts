@@ -102,7 +102,7 @@ export class GhostUser implements PromiseLike<void> {
 
 	moveOffset(ix: number, iy: number): this {
 		return this.enqueue(async () => {
-			await this.doMove({x: this.x + ix, y: this.y + iy});
+			await this.doMove({ x: this.x + ix, y: this.y + iy });
 			await this.pause();
 		});
 	}
@@ -117,7 +117,7 @@ export class GhostUser implements PromiseLike<void> {
 
 	clickOffset(ix: number, iy: number): this {
 		return this.enqueue(async () => {
-			await this.doClick({x: this.x + ix, y: this.y + iy}, 0, 1);
+			await this.doClick({ x: this.x + ix, y: this.y + iy }, 0, 1);
 			await this.pause();
 		});
 	}

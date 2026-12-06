@@ -257,6 +257,7 @@ Zona inferior
 	padding: .2rem;
 
 	min-width: 0;
+	width: 10rem;
 
 	overflow-x: auto;
 	overflow-y: hidden;

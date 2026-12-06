@@ -1,7 +1,7 @@
 import { Camera } from "./vista/Camera.js";
 import { GridLayer } from "./vista/GridLayer.js";
 import { SvgDrawer } from "./vista/svg-drawer.js";
-import { drawing, grid, draw, test, nuevo, command, exclusiveBar } from "./vista/vista.js";
+import { drawing, grid, draw, test, nuevo, command, exclusiveBar, posicion } from "./vista/vista.js";
 import { simulacio } from "./vista/simulacio.js";
 const names = ["point", "line", "circle", "arc"];
 const ZOOM_SENSITIVITY = 0.001;
@@ -13,16 +13,38 @@ const drawer = new SvgDrawer(document.querySelector("svg"), {
     layer: draw
 });
 drawer.tool = "point";
-exclusiveBar.bar.addEventListener("change", () => {
-    const i = exclusiveBar.buttons.indexOf(exclusiveBar.selected);
-    drawer.tool = names[i] ?? null;
-});
 function syncViewportSize() {
     camera.setViewportSize(drawing.clientWidth, drawing.clientHeight);
 }
 new ResizeObserver(syncViewportSize).observe(drawing);
-window.addEventListener("resize", syncViewportSize);
 syncViewportSize();
+let lastPointer = { x: 0, y: 0 };
+function updateStatus() {
+    const w = camera.screenToWorld(lastPointer);
+    posicion.textContent = `${formatearNumero(w.x, 4)}, ${formatearNumero(w.y, 4)}`;
+}
+function formatearNumero(num, precision = 4) {
+    if (num === 0)
+        return "0";
+    if (Math.abs(num) < 1e-2)
+        return num.toExponential(precision - 1);
+    return num.toPrecision(precision);
+}
+camera.subscribe(updateStatus);
+updateStatus();
+nuevo.addEventListener("click", () => {
+    draw.innerHTML = "";
+    command.value = "";
+});
+exclusiveBar.bar.addEventListener("change", () => {
+    const i = exclusiveBar.buttons.indexOf(exclusiveBar.selected);
+    drawer.tool = names[i] ?? null;
+});
+drawing.addEventListener("pointermove", (e) => {
+    const rect = drawing.getBoundingClientRect();
+    lastPointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    updateStatus();
+});
 drawing.addEventListener("wheel", (e) => {
     e.preventDefault();
     let delta = e.deltaY;
@@ -34,20 +56,6 @@ drawing.addEventListener("wheel", (e) => {
     const rect = drawing.getBoundingClientRect();
     camera.zoomAt({ x: e.clientX - rect.left, y: e.clientY - rect.top }, Math.exp(-delta * ZOOM_SENSITIVITY));
 }, { passive: false });
-let lastPointer = { x: 0, y: 0 };
-function updateStatus() {
-    const w = camera.screenToWorld(lastPointer);
-}
-drawing.addEventListener("pointermove", (e) => {
-    const rect = drawing.getBoundingClientRect();
-    lastPointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    updateStatus();
-});
-camera.subscribe(updateStatus);
-updateStatus();
-nuevo.addEventListener("click", () => {
-    draw.innerHTML = "";
-    command.value = "";
-});
+window.addEventListener("resize", syncViewportSize);
 test.addEventListener("click", simulacio);
 //# sourceMappingURL=dibutec.js.map

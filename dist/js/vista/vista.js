@@ -20,4 +20,5 @@ export const test = document.querySelector("#test");
 export const config = document.querySelector("#config");
 export const help = document.querySelector("#help");
 export const command = document.querySelector("#command");
+export const posicion = document.querySelector("#posicion");
 //# sourceMappingURL=vista.js.map

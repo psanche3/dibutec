@@ -33,3 +33,4 @@ export const help = <HTMLButtonElement>document.querySelector("#help")!;
 
 //
 export const command = <HTMLButtonElement>document.querySelector("#command")!;
+export const posicion = <HTMLButtonElement>document.querySelector("#posicion")!;

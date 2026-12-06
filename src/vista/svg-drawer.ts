@@ -97,7 +97,7 @@ const TOOLS: Record<ShapeTool, ToolDef> = {
 	point: {
 		clicks: 1,
 		//create: ([a]) => el("line", { x1: a.x-1, y1: a.y-1, x2: a.x+1, y2: a.y+1 }, "svg-point"),
-		create: ([a]) => el("path", { d: `M ${a.x-3} ${a.y} L ${a.x+3} ${a.y} M ${a.x} ${a.y-3} L ${a.x} ${a.y+3}` }, "svg-point"),
+		create: ([a]) => el("path", { d: `M ${a.x - 3} ${a.y} L ${a.x + 3} ${a.y} M ${a.x} ${a.y - 3} L ${a.x} ${a.y + 3}` }, "svg-point"),
 		preview(pts, ctx) {
 			return pts.length === 1 ? [this.create(pts, ctx)!] : [];
 		},
