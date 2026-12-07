@@ -9,7 +9,7 @@ svg.svg-drawer-active {
 .svg-shape {
 	fill: none;
 	stroke: currentColor;
-	stroke-width: 2;
+	stroke-width: 1;
 	stroke-linecap: round;
 	vector-effect: non-scaling-stroke;
 }
@@ -18,7 +18,7 @@ svg.svg-drawer-active {
 .svg-preview {
 	fill: none;
 	stroke: #2a6df4;
-	stroke-width: 2;
+	stroke-width: 1;
 	stroke-dasharray: 6 4;
 	stroke-linecap: round;
 	vector-effect: non-scaling-stroke;
@@ -30,4 +30,42 @@ svg.svg-drawer-active {
 	stroke-width: 1;
 	stroke-dasharray: 2 3;
 	opacity: 0.6;
+}
+
+.svg-axis {
+	stroke: #e0e0e0;
+	stroke-width: 1;
+}
+
+
+
+
+/* Colores invertidos */
+svg.invertir {
+	background-color: #303030;
+}
+
+.invertir .svg-shape {
+	stroke: white;
+}
+
+.invertir .svg-preview {
+	stroke: #ffff80;
+}
+
+.invertir .grid.major {
+	fill: lightgray;
+}
+
+.invertir .svg-axis {
+	stroke: #606060;
+}
+
+
+.strong {
+	stroke-width: 2;
+}
+
+.hide {
+	visibility: hidden;
 }

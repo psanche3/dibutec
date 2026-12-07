@@ -1,4 +1,8 @@
-Revisar estil focus en botons toggle-button i en section workspace
+Tecles Ctrl + i Ctrl - per ampliar i reduir area de dibuix (com afecta a la finestra general?)
+Linies per marcar el punt 0,0
+
+Fer que dibuixi la Rejilla (o no)
+Fer que les linies es dibuixin gruixudes (o fines)
 
 Crear una línia nova en cada clic fins que es faci Escape o clic amb el botó dret
 Crear array d'elements i punts singulars
@@ -10,9 +14,9 @@ Mostrar les diferents opcions segons en quin pas estem al dibuixar la figura
 
 Mostrar els punts iman amb diferents dibuixos (creu, triangle, cercle...) segons el tipus (tangent, creuament, extrem, centre...)
 
+Moure botó seleccionar al principi dels botons per seleccionar figura
 Afegir botó per eliminar els elements seleccionats
 Afegir botó per tornar a escala 1:1
-Moure botó seleccionar al principi dels botons per seleccionar figura
 Afegir botons per fer paral·leles i perpendiculars
 Afegir botons per fer acotacions (i text?)
 

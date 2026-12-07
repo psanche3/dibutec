@@ -1,6 +1,7 @@
 import { EnablerToggleBar, ExclusiveToggleBar } from "./toggleButtons/toggle-bars.js";
 export const enablerBar = new EnablerToggleBar(document.getElementById("enabler"));
 export const exclusiveBar = new ExclusiveToggleBar(document.getElementById("exclusive"));
+export const workspace = document.querySelector("#workspace");
 export const drawing = document.querySelector("#drawing");
 export const grid = document.querySelector("#grid");
 export const draw = document.querySelector("#draw");
@@ -12,6 +13,7 @@ export const rehacer = document.querySelector("#rehacer");
 export const invertir = document.querySelector("#invertir");
 export const rejilla = document.querySelector("#rejilla");
 export const grosor = document.querySelector("#grosor");
+export const select = document.querySelector("#select");
 export const point = document.querySelector("#point");
 export const line = document.querySelector("#line");
 export const circle = document.querySelector("#circle");

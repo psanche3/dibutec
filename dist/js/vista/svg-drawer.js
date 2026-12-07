@@ -89,6 +89,7 @@ export class SvgDrawer {
     #tool = null;
     #points = [];
     #preview = [];
+    #strong = false;
     constructor(svg, options = {}) {
         this.svg = svg;
         this.layer = options.layer ?? svg;
@@ -99,7 +100,6 @@ export class SvgDrawer {
         svg.addEventListener("click", this.#onClick, opts);
         svg.addEventListener("pointermove", this.#onMove, opts);
         svg.addEventListener("contextmenu", this.#onContextMenu, opts);
-        window.addEventListener("keydown", this.#onKeyDown, opts);
     }
     get tool() {
         return this.#tool;
@@ -111,6 +111,9 @@ export class SvgDrawer {
     }
     get drawing() {
         return this.#points.length > 0;
+    }
+    setStrong(strong) {
+        this.#strong = strong;
     }
     cancel() {
         this.#points = [];
@@ -144,6 +147,8 @@ export class SvgDrawer {
             return;
         this.cancel();
         shape.classList.add("svg-shape");
+        if (this.#strong)
+            shape.classList.add("strong");
         this.layer.appendChild(shape);
         this.#onCreate?.(shape, this.#tool);
     };
@@ -163,10 +168,6 @@ export class SvgDrawer {
             return;
         e.preventDefault();
         this.cancel();
-    };
-    #onKeyDown = (e) => {
-        if (e.key === "Escape" && this.drawing)
-            this.cancel();
     };
     #clearPreview() {
         for (const item of this.#preview)

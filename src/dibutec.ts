@@ -1,10 +1,8 @@
 import { Camera } from "./vista/Camera.js";
 import { GridLayer } from "./vista/GridLayer.js";
 import { ShapeTool, SvgDrawer } from "./vista/svg-drawer.js";
-import { drawing, grid, draw, test, nuevo, command, exclusiveBar, posicion, rejilla, imanes } from "./vista/vista.js";
+import { drawing, grid, draw, test, nuevo, command, exclusiveBar, posicion, rejilla, imanes, invertir, grosor, workspace } from "./vista/vista.js";
 import { simulacio } from "./vista/simulacio.js";
-
-const names: ShapeTool[] = ["point", "line", "circle", "arc"];
 
 /** Sensibilidad del zoom: factor = exp(-delta * k). Una muesca de ratón (~100) ≈ ×1.1. */
 const ZOOM_SENSITIVITY = 0.001;
@@ -67,8 +65,7 @@ nuevo.addEventListener("click", () => {
 
 // Seleccionar figura
 exclusiveBar.bar.addEventListener("change", () => {
-	const i = exclusiveBar.buttons.indexOf(exclusiveBar.selected!);
-	drawer.tool = names[i] ?? null;
+	drawer.tool = <ShapeTool>exclusiveBar.selected!.id;
 });
 
 // Movimiento del ratón
@@ -90,9 +87,7 @@ drawing.addEventListener("pointermove", (e: PointerEvent) => {
 });
 
 // Zoom con la rueda
-drawing.addEventListener(
-	"wheel",
-	(e: WheelEvent) => {
+drawing.addEventListener("wheel", (e: WheelEvent) => {
 		e.preventDefault();
 
 		// Normalizar a píxeles: ratones y trackpads usan modos/magnitudes distintos.
@@ -110,5 +105,55 @@ drawing.addEventListener(
 // Redimensionar finestra
 window.addEventListener("resize", syncViewportSize);
 
+window.addEventListener("keydown", (ev) => {
+	if (ev.key === "Escape" && drawer.drawing) drawer.cancel();
+});
+
+workspace.addEventListener("keydown", (ev) => {
+	if (ev.key != "+" && ev.key != "-") return;
+		
+	const rect = drawing.getBoundingClientRect();
+	const delta = ev.key != "+" ? 100 : -100
+	camera.zoomAt({ x: rect.width / 2, y: rect.height / 2 }, Math.exp(-delta * ZOOM_SENSITIVITY));
+});
+
 // Test
 test.addEventListener("click", simulacio);
+
+//
+if (localStorage.getItem("invertir")) {
+	invertir.pressed = true;
+	drawing.classList.add("invertir");
+}
+if (localStorage.getItem("rejilla")) {
+	rejilla.pressed = true;
+	gridLayer.showGrid(true);
+}
+//gridLayer.showGrid(rejilla.pressed);
+if (localStorage.getItem("grosor")) {
+	grosor.pressed = true;
+	drawer.setStrong(true);
+}
+
+if (localStorage.getItem("imanes")) imanes.pressed = true;
+
+//
+invertir.addEventListener("change", () => {
+	localStorage.setItem("invertir", invertir.pressed ? "pressed" : "");
+	if (invertir.pressed) drawing.classList.add("invertir");
+	else drawing.classList.remove("invertir");
+});
+
+rejilla.addEventListener("change", () => {
+	localStorage.setItem("rejilla", rejilla.pressed ? "pressed" : "");
+	gridLayer.showGrid(rejilla.pressed);
+});
+
+grosor.addEventListener("change", () => {
+	localStorage.setItem("grosor", grosor.pressed ? "pressed" : "");
+	drawer.setStrong(grosor.pressed);
+});
+
+imanes.addEventListener("change", () => {
+	localStorage.setItem("imanes", imanes.pressed ? "pressed" : "");
+});

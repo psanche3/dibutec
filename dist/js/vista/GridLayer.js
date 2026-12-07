@@ -26,6 +26,7 @@ export class GridLayer {
     camera;
     minor;
     major;
+    axes;
     unsubscribe;
     options;
     constructor(layer, camera, options = {}) {
@@ -37,14 +38,22 @@ export class GridLayer {
             dotColor: options.dotColor ?? "#a0a0a0",
             majorDotRadius: options.majorDotRadius ?? 1.4,
             majorDotColor: options.majorDotColor ?? "#606060",
+            showGrid: options.showGrid ?? false
         };
         const id = `grid-${instanceCounter++}`;
         const defs = document.createElementNS(SVG_NS, "defs");
         this.minor = this.createDotPattern(`${id}-minor`, this.options.dotRadius, this.options.dotColor);
+        this.minor.circle.classList.add("grid", "minor");
         this.major = this.createDotPattern(`${id}-major`, this.options.majorDotRadius, this.options.majorDotColor);
+        this.major.circle.classList.add("grid", "major");
+        this.axes = this.createAxes();
         defs.append(this.minor.pattern, this.major.pattern);
-        this.layer.append(defs, this.minor.rect, this.major.rect);
+        this.layer.append(defs, this.minor.rect, this.major.rect, this.axes.xAxis, this.axes.yAxis);
         this.unsubscribe = camera.subscribe(() => this.render());
+        this.render();
+    }
+    showGrid(show) {
+        this.options.showGrid = show;
         this.render();
     }
     get step() {
@@ -80,14 +89,34 @@ export class GridLayer {
         rect.setAttribute("pointer-events", "none");
         return { pattern, circle, rect };
     }
+    createAxes() {
+        const xAxis = document.createElementNS(SVG_NS, "line");
+        xAxis.setAttribute("pointer-events", "none");
+        xAxis.classList.add("svg-axis");
+        const yAxis = document.createElementNS(SVG_NS, "line");
+        yAxis.setAttribute("pointer-events", "none");
+        yAxis.classList.add("svg-axis");
+        return { xAxis, yAxis };
+    }
     render() {
         const { camera } = this;
         if (camera.width === 0 || camera.height === 0)
             return;
-        const steps = computeGridSteps(camera.scale, this.options.minSpacingPx);
         const origin = camera.worldToScreen({ x: 0, y: 0 });
-        this.updatePattern(this.minor, steps.minor * camera.scale, origin.x, origin.y);
-        this.updatePattern(this.major, steps.major * camera.scale, origin.x, origin.y);
+        this.updateRectangle(this.minor);
+        this.updateRectangle(this.major);
+        if (this.options.showGrid) {
+            const steps = computeGridSteps(camera.scale, this.options.minSpacingPx);
+            this.updatePattern(this.minor, steps.minor * camera.scale, origin.x, origin.y);
+            this.updatePattern(this.major, steps.major * camera.scale, origin.x, origin.y);
+            this.minor.rect.classList.remove("hide");
+            this.major.rect.classList.remove("hide");
+        }
+        else {
+            this.minor.rect.classList.add("hide");
+            this.major.rect.classList.add("hide");
+        }
+        this.updateAxes(origin.x, origin.y);
     }
     updatePattern(dp, stepPx, originX, originY) {
         const mod = (v) => ((v % stepPx) + stepPx) % stepPx;
@@ -97,8 +126,22 @@ export class GridLayer {
         dp.pattern.setAttribute("height", String(stepPx));
         dp.circle.setAttribute("cx", String(stepPx / 2));
         dp.circle.setAttribute("cy", String(stepPx / 2));
+    }
+    updateRectangle(dp) {
         dp.rect.setAttribute("width", String(this.camera.width));
         dp.rect.setAttribute("height", String(this.camera.height));
+    }
+    updateAxes(x0, y0) {
+        const width = this.minor.rect.getBoundingClientRect().width;
+        const height = this.minor.rect.getBoundingClientRect().height;
+        this.axes.xAxis.setAttribute("x1", "0");
+        this.axes.xAxis.setAttribute("y1", String(y0));
+        this.axes.xAxis.setAttribute("x2", String(width));
+        this.axes.xAxis.setAttribute("y2", String(y0));
+        this.axes.yAxis.setAttribute("x1", String(x0));
+        this.axes.yAxis.setAttribute("y1", "0");
+        this.axes.yAxis.setAttribute("x2", String(x0));
+        this.axes.yAxis.setAttribute("y2", String(height));
     }
 }
 //# sourceMappingURL=GridLayer.js.map

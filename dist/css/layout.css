@@ -143,10 +143,13 @@ Panel izquierdo
 	flex: 1 1 auto;
 }
 
-#workspace:focus-visible {
-	/*outline: -webkit-focus-ring-color auto 1px;*/
+#workspace:focus-visible,
+#workspace:focus {
+	/*
 	outline: black solid 1px;
 	outline-offset: -1px;
+	*/
+	outline: none;
 }
 
 #drawing {

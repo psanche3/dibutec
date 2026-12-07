@@ -6,6 +6,7 @@ export const enablerBar = new EnablerToggleBar(document.getElementById("enabler"
 export const exclusiveBar = new ExclusiveToggleBar(document.getElementById("exclusive")!);
 
 // Elements on dibuixar
+export const workspace = <HTMLElement>document.querySelector("#workspace")!;
 export const drawing = <SVGElement>document.querySelector("#drawing")!;
 export const grid = <SVGGElement>document.querySelector("#grid")!;
 export const draw = <SVGGElement>document.querySelector("#draw")!;
@@ -22,6 +23,7 @@ export const invertir = <ToggleButton>document.querySelector("#invertir")!;
 export const rejilla = <ToggleButton>document.querySelector("#rejilla")!;
 export const grosor = <ToggleButton>document.querySelector("#grosor")!;
 
+export const select = <HTMLButtonElement>document.querySelector("#select")!;
 export const point = <HTMLButtonElement>document.querySelector("#point")!;
 export const line = <HTMLButtonElement>document.querySelector("#line")!;
 export const circle = <HTMLButtonElement>document.querySelector("#circle")!;

@@ -160,6 +160,7 @@ export class SvgDrawer {
 	#tool: ShapeTool | null = null;
 	#points: Point[] = [];
 	#preview: SVGElement[] = [];
+	#strong: boolean = false;
 
 	constructor(svg: SVGSVGElement, options: SvgDrawerOptions = {}) {
 		this.svg = svg;
@@ -172,7 +173,6 @@ export class SvgDrawer {
 		svg.addEventListener("click", this.#onClick, opts);
 		svg.addEventListener("pointermove", this.#onMove, opts);
 		svg.addEventListener("contextmenu", this.#onContextMenu, opts);
-		window.addEventListener("keydown", this.#onKeyDown, opts);
 	}
 
 	/** Herramienta activa, o null si no se dibuja. */
@@ -188,6 +188,10 @@ export class SvgDrawer {
 	/** true si hay una figura a medias. */
 	get drawing(): boolean {
 		return this.#points.length > 0;
+	}
+
+	setStrong(strong: boolean) {
+		this.#strong = strong;
 	}
 
 	/** Descarta la figura en curso. */
@@ -231,6 +235,7 @@ export class SvgDrawer {
 
 		this.cancel();
 		shape.classList.add("svg-shape");
+		if (this.#strong) shape.classList.add("strong");
 		this.layer.appendChild(shape);
 		this.#onCreate?.(shape, this.#tool);
 	};
@@ -251,10 +256,6 @@ export class SvgDrawer {
 		if (!this.drawing) return; // sin figura en curso, se deja el menú contextual normal
 		e.preventDefault();        // evita que aparezca el menú del navegador
 		this.cancel();
-	};
-
-	#onKeyDown = (e: KeyboardEvent): void => {
-		if (e.key === "Escape" && this.drawing) this.cancel();
 	};
 
 	#clearPreview(): void {
