@@ -2,6 +2,8 @@ import type { Camera, Point } from "./Camera.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
+const MIN_GRID_DIST = 28;
+
 export interface GridOptions {
 	/** Separación mínima en pantalla (px) entre puntos menores. */
 	minSpacingPx?: number;
@@ -77,7 +79,7 @@ export class GridLayer {
 
 	constructor(private readonly layer: SVGGElement, private readonly camera: Camera, options: GridOptions = {}) {
 		this.options = {
-			minSpacingPx: options.minSpacingPx ?? 14,
+			minSpacingPx: options.minSpacingPx ?? MIN_GRID_DIST,
 			dotRadius: options.dotRadius ?? 1,
 			dotColor: options.dotColor ?? "#a0a0a0",
 			majorDotRadius: options.majorDotRadius ?? 1.4,

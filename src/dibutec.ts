@@ -5,13 +5,10 @@ import { drawing, grid, draw, test, nuevo, command, exclusiveBar, posicion, reji
 import { simulacio } from "./vista/simulacio.js";
 
 /** Sensibilidad del zoom: factor = exp(-delta * k). Una muesca de ratón (~100) ≈ ×1.1. */
-const ZOOM_SENSITIVITY = 0.001;
-const MAX_WHEEL_DELTA = 200;
-
-//const status = query<HTMLDivElement>("#status");
+const DIST_IMAN = 12;
 
 // Escala 1, (0,0) en el centro de la vista, Y hacia arriba.
-const camera = new Camera({ scale: 1, minScale: 0.01, maxScale: 1000 });
+const camera = new Camera({ zoomLevel: 0, minZoomLevel: -32, maxZoomLevel: 48 });
 
 // Capas
 const gridLayer = new GridLayer(grid, camera);
@@ -74,16 +71,11 @@ exclusiveBar.bar.addEventListener("change", () => {
 // Movimiento del ratón
 drawing.addEventListener("pointermove", (e: PointerEvent) => {
 	const rect = drawing.getBoundingClientRect();
-	// TODO: lastPointer se deberia pasar a coordenadas de mundo, no de pantalla
 	const lastScreenPointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
 	lastWorldPointer = camera.screenToWorld(lastScreenPointer);
 	if (rejilla.pressed && imanes.pressed) {
-		// TODO: revisar !!!
-		const snapped = gridLayer.snap(lastScreenPointer, 8);   // imán de 8 px
-		if (snapped) {
-			//lastScreenPointer = camera.worldToScreen({ x: snapped.x, y: snapped.y });
-			lastWorldPointer = snapped;
-		}
+		const snapped = gridLayer.snap(lastScreenPointer, DIST_IMAN);   // imán de 8 px
+		if (snapped) lastWorldPointer = snapped;
 	}
 	updateStatus();
 });
@@ -91,17 +83,7 @@ drawing.addEventListener("pointermove", (e: PointerEvent) => {
 // Zoom con la rueda
 drawing.addEventListener("wheel", (e: WheelEvent) => {
 		e.preventDefault();
-
-		// Normalizar a píxeles: ratones y trackpads usan modos/magnitudes distintos.
-		let delta = e.deltaY;
-		if (e.deltaMode === WheelEvent.DOM_DELTA_LINE) delta *= 16;
-		else if (e.deltaMode === WheelEvent.DOM_DELTA_PAGE) delta *= camera.height;
-		delta = Math.max(-MAX_WHEEL_DELTA, Math.min(MAX_WHEEL_DELTA, delta));
-
-		//const rect = drawing.getBoundingClientRect();
-		// TODO: fer zoom centrat en lastWorldPointer (iman més proper)?
-		//camera.zoomAt({ x: e.clientX - rect.left, y: e.clientY - rect.top }, /*lastWorldPointer, */Math.exp(-delta * ZOOM_SENSITIVITY));
-		camera.zoomAt(camera.worldToScreen(lastWorldPointer), /*lastWorldPointer, */Math.exp(-delta * ZOOM_SENSITIVITY));
+		camera.incZoom(camera.worldToScreen(lastWorldPointer), e.deltaY < 0 ? 1 : -1);
 	},
 	{ passive: false },
 );
@@ -117,8 +99,8 @@ workspace.addEventListener("keydown", (ev) => {
 	if (ev.key != "+" && ev.key != "-") return;
 		
 	const rect = drawing.getBoundingClientRect();
-	const delta = ev.key != "+" ? 100 : -100
-	camera.zoomAt({ x: rect.width / 2, y: rect.height / 2 }, /*undefined, */Math.exp(-delta * ZOOM_SENSITIVITY));
+	const delta = ev.key == "+" ? 1 : -1
+	camera.incZoom({ x: rect.width / 2, y: rect.height / 2 }, delta);
 });
 
 // Test

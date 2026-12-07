@@ -1,4 +1,5 @@
 const SVG_NS = "http://www.w3.org/2000/svg";
+const MIN_GRID_DIST = 28;
 export function computeGridSteps(scale, minSpacingPx) {
     const minWorld = minSpacingPx / scale;
     const base = 10 ** Math.floor(Math.log10(minWorld));
@@ -33,7 +34,7 @@ export class GridLayer {
         this.layer = layer;
         this.camera = camera;
         this.options = {
-            minSpacingPx: options.minSpacingPx ?? 14,
+            minSpacingPx: options.minSpacingPx ?? MIN_GRID_DIST,
             dotRadius: options.dotRadius ?? 1,
             dotColor: options.dotColor ?? "#a0a0a0",
             majorDotRadius: options.majorDotRadius ?? 1.4,

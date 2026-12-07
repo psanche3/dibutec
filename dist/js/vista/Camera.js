@@ -1,15 +1,18 @@
+const ZOOM_FACTOR = 16;
 export class Camera {
-    minScale;
-    maxScale;
+    minZoomLevel;
+    maxZoomLevel;
+    zoomLevel;
     _scale;
     _center;
     _width = 0;
     _height = 0;
     listeners = new Set();
     constructor(options = {}) {
-        this.minScale = options.minScale ?? 0.01;
-        this.maxScale = options.maxScale ?? 1000;
-        this._scale = this.clampScale(options.scale ?? 1);
+        this.minZoomLevel = options.minZoomLevel ?? (-2 * ZOOM_FACTOR);
+        this.maxZoomLevel = options.maxZoomLevel ?? (3 * ZOOM_FACTOR);
+        this.zoomLevel = this.clampZoomLevel(options.zoomLevel ?? 0);
+        this._scale = Math.pow(10, this.zoomLevel / ZOOM_FACTOR);
         this._center = { ...(options.center ?? { x: 0, y: 0 }) };
     }
     get scale() {
@@ -47,15 +50,16 @@ export class Camera {
             y: this._center.y - (p.y - this._height / 2) / this._scale,
         };
     }
-    zoomAt(screenPoint, factor) {
-        const newScale = this.clampScale(this._scale * factor);
-        if (newScale === this._scale)
+    incZoom(screenPoint, inc) {
+        const newZoomLevel = this.clampZoomLevel(this.zoomLevel + inc);
+        if (newZoomLevel === this.zoomLevel)
             return;
+        this.zoomLevel = newZoomLevel;
         const anchorPoint = this.screenToWorld(screenPoint);
-        this._scale = newScale;
+        this._scale = Math.pow(10, this.zoomLevel / ZOOM_FACTOR);
         this._center = {
-            x: anchorPoint.x - (screenPoint.x - this._width / 2) / newScale,
-            y: anchorPoint.y + (screenPoint.y - this._height / 2) / newScale,
+            x: anchorPoint.x - (screenPoint.x - this._width / 2) / this._scale,
+            y: anchorPoint.y + (screenPoint.y - this._height / 2) / this._scale,
         };
         this.notify();
     }
@@ -68,8 +72,8 @@ export class Camera {
         };
         this.notify();
     }
-    clampScale(scale) {
-        return Math.min(this.maxScale, Math.max(this.minScale, scale));
+    clampZoomLevel(zoomLevel) {
+        return Math.min(this.maxZoomLevel, Math.max(this.minZoomLevel, zoomLevel));
     }
     notify() {
         for (const listener of this.listeners)

@@ -3,9 +3,8 @@ import { GridLayer } from "./vista/GridLayer.js";
 import { SvgDrawer } from "./vista/svg-drawer.js";
 import { drawing, grid, draw, test, nuevo, command, exclusiveBar, posicion, rejilla, imanes, invertir, grosor, workspace } from "./vista/vista.js";
 import { simulacio } from "./vista/simulacio.js";
-const ZOOM_SENSITIVITY = 0.001;
-const MAX_WHEEL_DELTA = 200;
-const camera = new Camera({ scale: 1, minScale: 0.01, maxScale: 1000 });
+const DIST_IMAN = 12;
+const camera = new Camera({ zoomLevel: 0, minZoomLevel: -32, maxZoomLevel: 48 });
 const gridLayer = new GridLayer(grid, camera);
 const drawer = new SvgDrawer(document.querySelector("svg"), {
     onCreate: (shape, tool) => console.log("Creado:", tool, shape),
@@ -43,22 +42,15 @@ drawing.addEventListener("pointermove", (e) => {
     const lastScreenPointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
     lastWorldPointer = camera.screenToWorld(lastScreenPointer);
     if (rejilla.pressed && imanes.pressed) {
-        const snapped = gridLayer.snap(lastScreenPointer, 8);
-        if (snapped) {
+        const snapped = gridLayer.snap(lastScreenPointer, DIST_IMAN);
+        if (snapped)
             lastWorldPointer = snapped;
-        }
     }
     updateStatus();
 });
 drawing.addEventListener("wheel", (e) => {
     e.preventDefault();
-    let delta = e.deltaY;
-    if (e.deltaMode === WheelEvent.DOM_DELTA_LINE)
-        delta *= 16;
-    else if (e.deltaMode === WheelEvent.DOM_DELTA_PAGE)
-        delta *= camera.height;
-    delta = Math.max(-MAX_WHEEL_DELTA, Math.min(MAX_WHEEL_DELTA, delta));
-    camera.zoomAt(camera.worldToScreen(lastWorldPointer), Math.exp(-delta * ZOOM_SENSITIVITY));
+    camera.incZoom(camera.worldToScreen(lastWorldPointer), e.deltaY < 0 ? 1 : -1);
 }, { passive: false });
 window.addEventListener("resize", syncViewportSize);
 window.addEventListener("keydown", (ev) => {
@@ -69,8 +61,8 @@ workspace.addEventListener("keydown", (ev) => {
     if (ev.key != "+" && ev.key != "-")
         return;
     const rect = drawing.getBoundingClientRect();
-    const delta = ev.key != "+" ? 100 : -100;
-    camera.zoomAt({ x: rect.width / 2, y: rect.height / 2 }, Math.exp(-delta * ZOOM_SENSITIVITY));
+    const delta = ev.key == "+" ? 1 : -1;
+    camera.incZoom({ x: rect.width / 2, y: rect.height / 2 }, delta);
 });
 test.addEventListener("click", simulacio);
 if (localStorage.getItem("invertir")) {

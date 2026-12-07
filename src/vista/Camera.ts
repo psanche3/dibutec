@@ -6,13 +6,14 @@ export interface Point {
 export type CameraListener = (camera: Camera) => void;
 
 export interface CameraOptions {
-	/** Píxeles por unidad del mundo. Por defecto 1. */
-	scale?: number;
-	minScale?: number;
-	maxScale?: number;
+	minZoomLevel?: number;
+	maxZoomLevel?: number;
+	zoomLevel?: number;
 	/** Punto del mundo que se muestra en el centro de la vista. Por defecto (0, 0). */
 	center?: Point;
 }
+
+const ZOOM_FACTOR = 16;
 
 /**
  * Cámara 2D: única responsable de la proyección mundo <-> pantalla.
@@ -23,8 +24,9 @@ export interface CameraOptions {
  * - `center` = punto del mundo situado en el centro de la vista.
  */
 export class Camera {
-	readonly minScale: number;
-	readonly maxScale: number;
+	private minZoomLevel: number;
+	private maxZoomLevel: number;
+	private zoomLevel: number;
 
 	private _scale: number;
 	private _center: Point;
@@ -33,9 +35,10 @@ export class Camera {
 	private readonly listeners = new Set<CameraListener>();
 
 	constructor(options: CameraOptions = {}) {
-		this.minScale = options.minScale ?? 0.01;
-		this.maxScale = options.maxScale ?? 1000;
-		this._scale = this.clampScale(options.scale ?? 1);
+		this.minZoomLevel = options.minZoomLevel ?? (-2 * ZOOM_FACTOR);	// 0.01
+		this.maxZoomLevel = options.maxZoomLevel ?? (3 * ZOOM_FACTOR);	// 1000
+		this.zoomLevel = this.clampZoomLevel(options.zoomLevel ?? 0);
+		this._scale = Math.pow(10, this.zoomLevel / ZOOM_FACTOR);
 		this._center = { ...(options.center ?? { x: 0, y: 0 }) };
 	}
 
@@ -82,19 +85,21 @@ export class Camera {
 		};
 	}
 
-	/** Multiplica la escala por `factor` manteniendo fijo el punto del mundo bajo `screenPoint`. */
-	zoomAt(screenPoint: Point, /*anchorPoint: Point | undefined, */factor: number): void {
-		const newScale = this.clampScale(this._scale * factor);
-		if (newScale === this._scale) return;
+	incZoom(screenPoint: Point, inc: number) {
+		const newZoomLevel = this.clampZoomLevel(this.zoomLevel + inc);
+		if (newZoomLevel === this.zoomLevel) return;
 
-		//if (!anchorPoint) anchorPoint = this.screenToWorld(screenPoint);
+		this.zoomLevel = newZoomLevel;
+
 		const anchorPoint = this.screenToWorld(screenPoint);
-		this._scale = newScale;
+		this._scale = Math.pow(10, this.zoomLevel / ZOOM_FACTOR);
 		this._center = {
-			x: anchorPoint.x - (screenPoint.x - this._width / 2) / newScale,
-			y: anchorPoint.y + (screenPoint.y - this._height / 2) / newScale,
+			x: anchorPoint.x - (screenPoint.x - this._width / 2) / this._scale,
+			y: anchorPoint.y + (screenPoint.y - this._height / 2) / this._scale,
 		};
 		this.notify();
+		//console.log("Escala: " + this._scale);
+		//console.log("Center: " + this._center.x + "," + this._center.x);
 	}
 
 	/** Desplaza la vista (para el pan futuro). Los argumentos están en píxeles de pantalla. */
@@ -107,8 +112,8 @@ export class Camera {
 		this.notify();
 	}
 
-	private clampScale(scale: number): number {
-		return Math.min(this.maxScale, Math.max(this.minScale, scale));
+	private clampZoomLevel(zoomLevel: number): number {
+		return Math.min(this.maxZoomLevel, Math.max(this.minZoomLevel, zoomLevel));
 	}
 
 	private notify(): void {
