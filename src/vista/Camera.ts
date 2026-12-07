@@ -83,15 +83,16 @@ export class Camera {
 	}
 
 	/** Multiplica la escala por `factor` manteniendo fijo el punto del mundo bajo `screenPoint`. */
-	zoomAt(screenPoint: Point, factor: number): void {
+	zoomAt(screenPoint: Point, /*anchorPoint: Point | undefined, */factor: number): void {
 		const newScale = this.clampScale(this._scale * factor);
 		if (newScale === this._scale) return;
 
-		const anchor = this.screenToWorld(screenPoint);
+		//if (!anchorPoint) anchorPoint = this.screenToWorld(screenPoint);
+		const anchorPoint = this.screenToWorld(screenPoint);
 		this._scale = newScale;
 		this._center = {
-			x: anchor.x - (screenPoint.x - this._width / 2) / newScale,
-			y: anchor.y + (screenPoint.y - this._height / 2) / newScale,
+			x: anchorPoint.x - (screenPoint.x - this._width / 2) / newScale,
+			y: anchorPoint.y + (screenPoint.y - this._height / 2) / newScale,
 		};
 		this.notify();
 	}

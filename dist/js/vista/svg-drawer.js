@@ -120,7 +120,7 @@ export class SvgDrawer {
         this.#clearPreview();
     }
     dispose() {
-        this.tool = null;
+        this.#tool = null;
         this.#abort.abort();
     }
     #toPoint(e) {
@@ -134,6 +134,8 @@ export class SvgDrawer {
         if (!this.#tool)
             return;
         const def = TOOLS[this.#tool];
+        if (!def)
+            return;
         const p = this.#toPoint(e);
         if (this.#points.length > 0 && dist(p, this.#points[0]) < this.#minDistance)
             return;

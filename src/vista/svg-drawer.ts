@@ -15,8 +15,6 @@
  * "svg-arc". Estilos por defecto en svg-drawer.css.
  */
 
-export type ShapeTool = "point" | "line" | "circle" | "arc";
-
 export interface Point {
 	x: number;
 	y: number;
@@ -26,7 +24,7 @@ export interface SvgDrawerOptions {
 	/** Grupo donde se añaden las figuras (por defecto, el propio <svg>). */
 	layer?: SVGGElement | SVGSVGElement;
 	/** Se llama cada vez que se completa una figura. */
-	onCreate?: (shape: SVGElement, tool: ShapeTool) => void;
+	onCreate?: (shape: SVGElement, tool: string) => void;
 	/** Distancia mínima (en unidades del SVG) respecto al primer punto. Por defecto 1. */
 	minDistance?: number;
 	/** Sentido del arco desde el ángulo inicial al final. Por defecto "counterclockwise". */
@@ -93,7 +91,7 @@ interface ToolDef {
 	create(pts: Point[], ctx: Ctx): SVGElement | null;
 }
 
-const TOOLS: Record<ShapeTool, ToolDef> = {
+const TOOLS: Record<string, ToolDef> = {
 	point: {
 		clicks: 1,
 		//create: ([a]) => el("line", { x1: a.x-1, y1: a.y-1, x2: a.x+1, y2: a.y+1 }, "svg-point"),
@@ -157,7 +155,7 @@ export class SvgDrawer {
 	readonly #ccw: boolean;
 	readonly #onCreate?: SvgDrawerOptions["onCreate"];
 
-	#tool: ShapeTool | null = null;
+	#tool: string | null = null;
 	#points: Point[] = [];
 	#preview: SVGElement[] = [];
 	#strong: boolean = false;
@@ -176,10 +174,10 @@ export class SvgDrawer {
 	}
 
 	/** Herramienta activa, o null si no se dibuja. */
-	get tool(): ShapeTool | null {
+	get tool(): string | null {
 		return this.#tool;
 	}
-	set tool(value: ShapeTool | null) {
+	set tool(value: string) {
 		this.cancel();
 		this.#tool = value;
 		this.svg.classList.toggle("svg-drawer-active", value !== null);
@@ -202,7 +200,7 @@ export class SvgDrawer {
 
 	/** Desactiva la herramienta y retira todos los listeners. */
 	dispose(): void {
-		this.tool = null;
+		this.#tool = null;
 		this.#abort.abort();
 	}
 
@@ -218,7 +216,10 @@ export class SvgDrawer {
 
 	#onClick = (e: MouseEvent): void => {
 		if (!this.#tool) return;
+		
 		const def = TOOLS[this.#tool];
+		if (!def) return;
+
 		const p = this.#toPoint(e);
 
 		// Ignorar un clic en el mismo punto que el primero

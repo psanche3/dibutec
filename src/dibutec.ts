@@ -1,6 +1,6 @@
 import { Camera } from "./vista/Camera.js";
 import { GridLayer } from "./vista/GridLayer.js";
-import { ShapeTool, SvgDrawer } from "./vista/svg-drawer.js";
+import { SvgDrawer } from "./vista/svg-drawer.js";
 import { drawing, grid, draw, test, nuevo, command, exclusiveBar, posicion, rejilla, imanes, invertir, grosor, workspace } from "./vista/vista.js";
 import { simulacio } from "./vista/simulacio.js";
 
@@ -23,7 +23,7 @@ const drawer = new SvgDrawer(
 		layer: draw
 	});
 
-drawer.tool = "point";
+drawer.tool = "select";
 
 // Tamaño del área de dibujo
 function syncViewportSize(): void {
@@ -33,15 +33,18 @@ function syncViewportSize(): void {
 new ResizeObserver(syncViewportSize).observe(drawing);
 syncViewportSize();
 
-let lastPointer = { x: 0, y: 0 };
+//let lastScreenPointer = { x: 0, y: 0 };
+let lastWorldPointer = { x: 0, y: 0 };
+
 function updateStatus(): void {
-	const w = camera.screenToWorld(lastPointer);
+	const w = lastWorldPointer;
 	//status.textContent = `x: ${w.x.toFixed(2)}  y: ${w.y.toFixed(2)}  |  escala: ${camera.scale.toFixed(3)}`;
 	posicion.textContent = `${formatearNumero(w.x, 4)}, ${formatearNumero(w.y, 4)}`;
 }
 
 function formatearNumero(num: number, precision = 4) {
-	if (num === 0) return "0";
+	//if (num === 0) return "0";
+	if (Math.abs(num) < 1e-9) return "0";
 
 	// Si el valor absoluto es menor a 0.01 (1e-2), fuerza notación exponencial
 	if (Math.abs(num) < 1e-2) return num.toExponential(precision - 1);
@@ -65,22 +68,21 @@ nuevo.addEventListener("click", () => {
 
 // Seleccionar figura
 exclusiveBar.bar.addEventListener("change", () => {
-	drawer.tool = <ShapeTool>exclusiveBar.selected!.id;
+	drawer.tool = exclusiveBar.selected!.id;
 });
 
 // Movimiento del ratón
 drawing.addEventListener("pointermove", (e: PointerEvent) => {
 	const rect = drawing.getBoundingClientRect();
 	// TODO: lastPointer se deberia pasar a coordenadas de mundo, no de pantalla
-	lastPointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+	const lastScreenPointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+	lastWorldPointer = camera.screenToWorld(lastScreenPointer);
 	if (rejilla.pressed && imanes.pressed) {
 		// TODO: revisar !!!
-		const snapped = gridLayer.snap(lastPointer, 8);   // imán de 8 px
+		const snapped = gridLayer.snap(lastScreenPointer, 8);   // imán de 8 px
 		if (snapped) {
-			//console.log(`Iman: ${snapped.x}, ${snapped.y}`);
-			//console.log(`Last: ${lastPointer.x}, ${lastPointer.y}`);
-			lastPointer = camera.worldToScreen({ x: snapped.x, y: snapped.y });
-			//console.log(`Last 2: ${lastPointer.x}, ${lastPointer.y}`);
+			//lastScreenPointer = camera.worldToScreen({ x: snapped.x, y: snapped.y });
+			lastWorldPointer = snapped;
 		}
 	}
 	updateStatus();
@@ -96,8 +98,10 @@ drawing.addEventListener("wheel", (e: WheelEvent) => {
 		else if (e.deltaMode === WheelEvent.DOM_DELTA_PAGE) delta *= camera.height;
 		delta = Math.max(-MAX_WHEEL_DELTA, Math.min(MAX_WHEEL_DELTA, delta));
 
-		const rect = drawing.getBoundingClientRect();
-		camera.zoomAt({ x: e.clientX - rect.left, y: e.clientY - rect.top }, Math.exp(-delta * ZOOM_SENSITIVITY));
+		//const rect = drawing.getBoundingClientRect();
+		// TODO: fer zoom centrat en lastWorldPointer (iman més proper)?
+		//camera.zoomAt({ x: e.clientX - rect.left, y: e.clientY - rect.top }, /*lastWorldPointer, */Math.exp(-delta * ZOOM_SENSITIVITY));
+		camera.zoomAt(camera.worldToScreen(lastWorldPointer), /*lastWorldPointer, */Math.exp(-delta * ZOOM_SENSITIVITY));
 	},
 	{ passive: false },
 );
@@ -114,7 +118,7 @@ workspace.addEventListener("keydown", (ev) => {
 		
 	const rect = drawing.getBoundingClientRect();
 	const delta = ev.key != "+" ? 100 : -100
-	camera.zoomAt({ x: rect.width / 2, y: rect.height / 2 }, Math.exp(-delta * ZOOM_SENSITIVITY));
+	camera.zoomAt({ x: rect.width / 2, y: rect.height / 2 }, /*undefined, */Math.exp(-delta * ZOOM_SENSITIVITY));
 });
 
 // Test

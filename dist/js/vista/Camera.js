@@ -51,11 +51,11 @@ export class Camera {
         const newScale = this.clampScale(this._scale * factor);
         if (newScale === this._scale)
             return;
-        const anchor = this.screenToWorld(screenPoint);
+        const anchorPoint = this.screenToWorld(screenPoint);
         this._scale = newScale;
         this._center = {
-            x: anchor.x - (screenPoint.x - this._width / 2) / newScale,
-            y: anchor.y + (screenPoint.y - this._height / 2) / newScale,
+            x: anchorPoint.x - (screenPoint.x - this._width / 2) / newScale,
+            y: anchorPoint.y + (screenPoint.y - this._height / 2) / newScale,
         };
         this.notify();
     }

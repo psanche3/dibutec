@@ -11,19 +11,19 @@ const drawer = new SvgDrawer(document.querySelector("svg"), {
     onCreate: (shape, tool) => console.log("Creado:", tool, shape),
     layer: draw
 });
-drawer.tool = "point";
+drawer.tool = "select";
 function syncViewportSize() {
     camera.setViewportSize(drawing.clientWidth, drawing.clientHeight);
 }
 new ResizeObserver(syncViewportSize).observe(drawing);
 syncViewportSize();
-let lastPointer = { x: 0, y: 0 };
+let lastWorldPointer = { x: 0, y: 0 };
 function updateStatus() {
-    const w = camera.screenToWorld(lastPointer);
+    const w = lastWorldPointer;
     posicion.textContent = `${formatearNumero(w.x, 4)}, ${formatearNumero(w.y, 4)}`;
 }
 function formatearNumero(num, precision = 4) {
-    if (num === 0)
+    if (Math.abs(num) < 1e-9)
         return "0";
     if (Math.abs(num) < 1e-2)
         return num.toExponential(precision - 1);
@@ -40,11 +40,12 @@ exclusiveBar.bar.addEventListener("change", () => {
 });
 drawing.addEventListener("pointermove", (e) => {
     const rect = drawing.getBoundingClientRect();
-    lastPointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    const lastScreenPointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    lastWorldPointer = camera.screenToWorld(lastScreenPointer);
     if (rejilla.pressed && imanes.pressed) {
-        const snapped = gridLayer.snap(lastPointer, 8);
+        const snapped = gridLayer.snap(lastScreenPointer, 8);
         if (snapped) {
-            lastPointer = camera.worldToScreen({ x: snapped.x, y: snapped.y });
+            lastWorldPointer = snapped;
         }
     }
     updateStatus();
@@ -57,8 +58,7 @@ drawing.addEventListener("wheel", (e) => {
     else if (e.deltaMode === WheelEvent.DOM_DELTA_PAGE)
         delta *= camera.height;
     delta = Math.max(-MAX_WHEEL_DELTA, Math.min(MAX_WHEEL_DELTA, delta));
-    const rect = drawing.getBoundingClientRect();
-    camera.zoomAt({ x: e.clientX - rect.left, y: e.clientY - rect.top }, Math.exp(-delta * ZOOM_SENSITIVITY));
+    camera.zoomAt(camera.worldToScreen(lastWorldPointer), Math.exp(-delta * ZOOM_SENSITIVITY));
 }, { passive: false });
 window.addEventListener("resize", syncViewportSize);
 window.addEventListener("keydown", (ev) => {
