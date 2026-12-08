@@ -42,7 +42,7 @@ svg.svg-drawer-active {
 
 /* Colores invertidos */
 svg.invertir {
-	background-color: #303030;
+	background-color: #202020;
 }
 
 .invertir .svg-shape {
@@ -50,7 +50,7 @@ svg.invertir {
 }
 
 .invertir .svg-preview {
-	stroke: #ffff80;
+	stroke: #ffd080;
 }
 
 .invertir .grid.major {

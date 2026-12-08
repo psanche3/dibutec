@@ -30,17 +30,15 @@ function syncViewportSize(): void {
 new ResizeObserver(syncViewportSize).observe(drawing);
 syncViewportSize();
 
-//let lastScreenPointer = { x: 0, y: 0 };
+let lastScreenPointer = { x: 0, y: 0 };
 let lastWorldPointer = { x: 0, y: 0 };
 
 function updateStatus(): void {
 	const w = lastWorldPointer;
-	//status.textContent = `x: ${w.x.toFixed(2)}  y: ${w.y.toFixed(2)}  |  escala: ${camera.scale.toFixed(3)}`;
 	posicion.textContent = `${formatearNumero(w.x, 4)}, ${formatearNumero(w.y, 4)}`;
 }
 
 function formatearNumero(num: number, precision = 4) {
-	//if (num === 0) return "0";
 	if (Math.abs(num) < 1e-9) return "0";
 
 	// Si el valor absoluto es menor a 0.01 (1e-2), fuerza notación exponencial
@@ -71,36 +69,38 @@ exclusiveBar.bar.addEventListener("change", () => {
 // Movimiento del ratón
 drawing.addEventListener("pointermove", (e: PointerEvent) => {
 	const rect = drawing.getBoundingClientRect();
-	const lastScreenPointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+	lastScreenPointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
 	lastWorldPointer = camera.screenToWorld(lastScreenPointer);
 	if (rejilla.pressed && imanes.pressed) {
 		const snapped = gridLayer.snap(lastScreenPointer, DIST_IMAN);   // imán de 8 px
-		if (snapped) lastWorldPointer = snapped;
+		if (snapped) {
+			lastScreenPointer = snapped;
+			lastWorldPointer = camera.screenToWorld(snapped);
+		}
 	}
 	updateStatus();
 });
 
 // Zoom con la rueda
-drawing.addEventListener("wheel", (e: WheelEvent) => {
+workspace.addEventListener("wheel", (e: WheelEvent) => {
 		e.preventDefault();
-		camera.incZoom(camera.worldToScreen(lastWorldPointer), e.deltaY < 0 ? 1 : -1);
+		camera.incZoom(lastScreenPointer, e.deltaY < 0 ? 1 : -1);
 	},
 	{ passive: false },
 );
 
-// Redimensionar finestra
+workspace.addEventListener("keydown", (ev) => {
+	if (ev.key != "+" && ev.key != "-") return;
+		
+	const delta = ev.key == "+" ? 1 : -1
+	camera.incZoom({ x: camera.width / 2, y: camera.height / 2 }, delta);
+});
+
+// Redimensionar ventana
 window.addEventListener("resize", syncViewportSize);
 
 window.addEventListener("keydown", (ev) => {
 	if (ev.key === "Escape" && drawer.drawing) drawer.cancel();
-});
-
-workspace.addEventListener("keydown", (ev) => {
-	if (ev.key != "+" && ev.key != "-") return;
-		
-	const rect = drawing.getBoundingClientRect();
-	const delta = ev.key == "+" ? 1 : -1
-	camera.incZoom({ x: rect.width / 2, y: rect.height / 2 }, delta);
 });
 
 // Test

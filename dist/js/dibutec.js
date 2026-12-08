@@ -16,6 +16,7 @@ function syncViewportSize() {
 }
 new ResizeObserver(syncViewportSize).observe(drawing);
 syncViewportSize();
+let lastScreenPointer = { x: 0, y: 0 };
 let lastWorldPointer = { x: 0, y: 0 };
 function updateStatus() {
     const w = lastWorldPointer;
@@ -39,30 +40,31 @@ exclusiveBar.bar.addEventListener("change", () => {
 });
 drawing.addEventListener("pointermove", (e) => {
     const rect = drawing.getBoundingClientRect();
-    const lastScreenPointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    lastScreenPointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
     lastWorldPointer = camera.screenToWorld(lastScreenPointer);
     if (rejilla.pressed && imanes.pressed) {
         const snapped = gridLayer.snap(lastScreenPointer, DIST_IMAN);
-        if (snapped)
-            lastWorldPointer = snapped;
+        if (snapped) {
+            lastScreenPointer = snapped;
+            lastWorldPointer = camera.screenToWorld(snapped);
+        }
     }
     updateStatus();
 });
-drawing.addEventListener("wheel", (e) => {
+workspace.addEventListener("wheel", (e) => {
     e.preventDefault();
-    camera.incZoom(camera.worldToScreen(lastWorldPointer), e.deltaY < 0 ? 1 : -1);
+    camera.incZoom(lastScreenPointer, e.deltaY < 0 ? 1 : -1);
 }, { passive: false });
+workspace.addEventListener("keydown", (ev) => {
+    if (ev.key != "+" && ev.key != "-")
+        return;
+    const delta = ev.key == "+" ? 1 : -1;
+    camera.incZoom({ x: camera.width / 2, y: camera.height / 2 }, delta);
+});
 window.addEventListener("resize", syncViewportSize);
 window.addEventListener("keydown", (ev) => {
     if (ev.key === "Escape" && drawer.drawing)
         drawer.cancel();
-});
-workspace.addEventListener("keydown", (ev) => {
-    if (ev.key != "+" && ev.key != "-")
-        return;
-    const rect = drawing.getBoundingClientRect();
-    const delta = ev.key == "+" ? 1 : -1;
-    camera.incZoom({ x: rect.width / 2, y: rect.height / 2 }, delta);
 });
 test.addEventListener("click", simulacio);
 if (localStorage.getItem("invertir")) {

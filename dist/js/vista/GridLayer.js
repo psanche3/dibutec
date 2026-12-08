@@ -4,17 +4,11 @@ export function computeGridSteps(scale, minSpacingPx) {
     const minWorld = minSpacingPx / scale;
     const base = 10 ** Math.floor(Math.log10(minWorld));
     const tolerance = 1 - 1e-9;
-    const candidates = [
-        [1, 5],
-        [2, 5],
-        [5, 2],
-        [10, 5],
-    ];
+    const candidates = [[1, 5], [2, 5], [5, 2], [10, 5]];
     for (const [mantissa, majorFactor] of candidates) {
         const minor = mantissa * base;
-        if (minor >= minWorld * tolerance) {
+        if (minor >= minWorld * tolerance)
             return { minor, major: minor * majorFactor };
-        }
     }
     return { minor: 10 * base, major: 50 * base };
 }
@@ -67,9 +61,9 @@ export class GridLayer {
             x: cleanFloat(Math.round(world.x / step) * step),
             y: cleanFloat(Math.round(world.y / step) * step),
         };
-        const s = this.camera.worldToScreen(snapped);
-        const dist = Math.hypot(s.x - screenPoint.x, s.y - screenPoint.y);
-        return dist <= maxDistancePx ? snapped : null;
+        const screen = this.camera.worldToScreen(snapped);
+        const dist = Math.hypot(screen.x - screenPoint.x, screen.y - screenPoint.y);
+        return dist <= maxDistancePx ? screen : null;
     }
     dispose() {
         this.unsubscribe();

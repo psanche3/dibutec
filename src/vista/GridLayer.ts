@@ -31,19 +31,12 @@ export function computeGridSteps(scale: number, minSpacingPx: number): GridSteps
 	const base = 10 ** Math.floor(Math.log10(minWorld));
 	const tolerance = 1 - 1e-9;
 
-	const candidates: Array<[mantissa: number, majorFactor: number]> = [
-		[1, 5],
-		[2, 5],
-		[5, 2],
-		[10, 5],
-	];
+	const candidates: Array<[mantissa: number, majorFactor: number]> = [ [1, 5], [2, 5], [5, 2], [10, 5] ];
 	for (const [mantissa, majorFactor] of candidates) {
 		const minor = mantissa * base;
-		if (minor >= minWorld * tolerance) {
-			return { minor, major: minor * majorFactor };
-		}
+		if (minor >= minWorld * tolerance) return { minor, major: minor * majorFactor };
 	}
-	// Inalcanzable (10 * base > minWorld siempre), pero satisface al compilador.
+	// Nunca se llegará aquí pero evita error del compilador
 	return { minor: 10 * base, major: 50 * base };
 }
 
@@ -125,9 +118,10 @@ export class GridLayer {
 			y: cleanFloat(Math.round(world.y / step) * step),
 		};
 
-		const s = this.camera.worldToScreen(snapped);
-		const dist = Math.hypot(s.x - screenPoint.x, s.y - screenPoint.y);
-		return dist <= maxDistancePx ? snapped : null;   // snapped está en coordenadas del mundo
+		const screen = this.camera.worldToScreen(snapped);
+		const dist = Math.hypot(screen.x - screenPoint.x, screen.y - screenPoint.y);
+
+		return dist <= maxDistancePx ? screen : null;
 	}
 
 	dispose(): void {

@@ -8,9 +8,9 @@ Mostrar les diferents opcions segons en quin pas estem al dibuixar la figura
 
 Mostrar els punts iman amb diferents dibuixos (creu, triangle, cercle...) segons el tipus (tangent, creuament, extrem, centre...)
 
-Moure botó seleccionar al principi dels botons per seleccionar figura
-Afegir botó per eliminar els elements seleccionats
 Afegir botó per tornar a escala 1:1 i centrar eixos
+Afegir botó per adaptar l'escala i el centre al dibuix existen (si no hi ha cap figura, fer el mateix que l'anterior)
+
 Afegir botons per fer paral·leles i perpendiculars
 Afegir botons per fer acotacions (i text?)
 

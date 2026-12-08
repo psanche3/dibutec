@@ -98,8 +98,6 @@ export class Camera {
 			y: anchorPoint.y + (screenPoint.y - this._height / 2) / this._scale,
 		};
 		this.notify();
-		//console.log("Escala: " + this._scale);
-		//console.log("Center: " + this._center.x + "," + this._center.x);
 	}
 
 	/** Desplaza la vista (para el pan futuro). Los argumentos están en píxeles de pantalla. */
