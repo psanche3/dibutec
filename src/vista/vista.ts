@@ -1,5 +1,5 @@
-import { EnablerToggleBar, ExclusiveToggleBar } from "./toggleButtons/toggle-bars.js";
-import { ToggleButton } from "./toggleButtons/toggle-button.js";
+import { EnablerToggleBar, ExclusiveToggleBar } from "./toggleButtons/ToggleBars.js";
+import { ToggleButton } from "./toggleButtons/ToggleButton.js";
 
 // Barres
 export const enablerBar = new EnablerToggleBar(document.getElementById("enabler")!);

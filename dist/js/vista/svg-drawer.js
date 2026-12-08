@@ -93,7 +93,7 @@ export class SvgDrawer {
     constructor(svg, options = {}) {
         this.svg = svg;
         this.layer = options.layer ?? svg;
-        this.#minDistance = options.minDistance ?? 1;
+        this.#minDistance = options.minDistance ?? 1e-6;
         this.#ccw = (options.arcDirection ?? "counterclockwise") === "counterclockwise";
         this.#onCreate = options.onCreate;
         const opts = { signal: this.#abort.signal };
@@ -133,18 +133,18 @@ export class SvgDrawer {
     #onClick = (e) => {
         if (!this.#tool)
             return;
-        const def = TOOLS[this.#tool];
-        if (!def)
+        const tool = TOOLS[this.#tool];
+        if (!tool)
             return;
         const p = this.#toPoint(e);
-        if (this.#points.length > 0 && dist(p, this.#points[0]) < this.#minDistance)
+        if (this.#points.length > 0 && dist(p, this.#points[this.#points.length - 1]) < this.#minDistance)
             return;
         const pts = [...this.#points, p];
-        if (pts.length < def.clicks) {
+        if (pts.length < tool.clicks) {
             this.#points = pts;
             return;
         }
-        const shape = def.create(pts, { ccw: this.#ccw });
+        const shape = tool.create(pts, { ccw: this.#ccw });
         if (!shape)
             return;
         this.cancel();
@@ -153,6 +153,8 @@ export class SvgDrawer {
             shape.classList.add("strong");
         this.layer.appendChild(shape);
         this.#onCreate?.(shape, this.#tool);
+        if (this.#tool == "line")
+            this.#points = [p];
     };
     #onMove = (e) => {
         if (!this.#tool || this.#points.length === 0)

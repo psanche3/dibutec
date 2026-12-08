@@ -1,4 +1,4 @@
-import { EnablerToggleBar, ExclusiveToggleBar } from "./toggleButtons/toggle-bars.js";
+import { EnablerToggleBar, ExclusiveToggleBar } from "./toggleButtons/ToggleBars.js";
 export const enablerBar = new EnablerToggleBar(document.getElementById("enabler"));
 export const exclusiveBar = new ExclusiveToggleBar(document.getElementById("exclusive"));
 export const workspace = document.querySelector("#workspace");

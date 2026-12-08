@@ -1,6 +1,6 @@
 import { Camera } from "./vista/Camera.js";
 import { GridLayer } from "./vista/GridLayer.js";
-import { SvgDrawer } from "./vista/svg-drawer.js";
+import { SvgDrawer } from "./SVG/SvgDrawer.js";
 import { drawing, grid, draw, test, nuevo, command, exclusiveBar, posicion, rejilla, imanes, invertir, grosor, workspace } from "./vista/vista.js";
 import { simulacio } from "./vista/simulacio.js";
 const DIST_IMAN = 12;

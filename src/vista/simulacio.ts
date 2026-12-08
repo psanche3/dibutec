@@ -1,4 +1,4 @@
-import { createUser } from "../simulacion/usuario-virtual.js";
+import { createUser } from "../simulacion/GhostUser.js";
 
 export async function simulacio() {
 	// Modo rápido para CI (sin esperas ni animaciones):
@@ -12,7 +12,10 @@ export async function simulacio() {
 		.type("\x1b")
 		.clickOffset(0, 0)
 		.clickOffset(0, -200)
-		.type("\thola")
+		.clickOffset(200, 200)
+		.clickOffset(-400, 0)
+		.clickOffset(200, -200)
+		.type("\x1b\thola")
 		.click("#circle")
 		.click({ element: "#workspace", x: 350, y: 350 })
 		.clickOffset(200, 0)
@@ -26,10 +29,13 @@ export async function simulacio() {
 		.type("pepe@mail.es\b\bcom")   // \t = Tab, \n = Enter, \b = Backspace, \x7f = Delete, \x1b = Escape
 		// Posar el cursor de text entre la tercera i la cuarta lletra
 		.click({ element: "#command", x: 25, y: 10 })
+		.moveOffset(30, -30)
 		.wait(300)
 		// Esborrar la última 'e' de 'pepe' i substituir-la per 'ito' (pepito)
 		.type("\x7fito")
+		.moveOffset(-30, 30)
 		.doubleClick()
+		.moveOffset(30, -30)
 		.wait(300)
 		.type("prova");
 	user.destroy();

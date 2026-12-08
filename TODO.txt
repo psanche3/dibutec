@@ -1,4 +1,4 @@
-Crear una línia nova en cada clic fins que es faci Escape o clic amb el botó dret
+Al fer onClick en svg-drawer, agafar lastWorldPointer
 Crear array d'elements i punts singulars
 Redibuixar elements a escala al redimensionar i reescalar
 Afegir dades de distància i angle
@@ -15,5 +15,5 @@ Afegir botons per fer paral·leles i perpendiculars
 Afegir botons per fer acotacions (i text?)
 
 Fer que funcionin els botons per obrir i guardar arxiu
-Fer que funcionin els imans i les opcions amb elements seleccionats
+Fer que funcionin els imans i les opcions amb elements seleccionats (moure, copiar, girar, mirall...)
 Fer que funcionin els boton per desfer/refer, configuració i help

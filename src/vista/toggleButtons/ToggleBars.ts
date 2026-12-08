@@ -1,4 +1,4 @@
-import { ToggleButton } from "./toggle-button.js";
+import { ToggleButton } from "./ToggleButton.js";
 
 /**
  * Base: da acceso a los <toggle-button> de una barra.
