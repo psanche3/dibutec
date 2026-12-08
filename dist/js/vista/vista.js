@@ -24,4 +24,5 @@ export const help = document.querySelector("#help");
 export const imanes = document.querySelector("#imanes");
 export const command = document.querySelector("#command");
 export const posicion = document.querySelector("#posicion");
+export const distancia = document.querySelector("#distancia");
 //# sourceMappingURL=vista.js.map

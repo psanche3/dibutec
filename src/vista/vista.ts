@@ -38,3 +38,4 @@ export const imanes = <ToggleButton>document.querySelector("#imanes")!;
 //
 export const command = <HTMLButtonElement>document.querySelector("#command")!;
 export const posicion = <HTMLButtonElement>document.querySelector("#posicion")!;
+export const distancia = <HTMLButtonElement>document.querySelector("#distancia")!;

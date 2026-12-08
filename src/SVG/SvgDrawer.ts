@@ -2,6 +2,7 @@
  * SvgDrawer: crea elementos SVG a partir de clics del ratón sobre un <svg>.
  *
  * Herramientas:
+ *   "point"   clic 1: punto
  *   "line"    clic 1: punto inicial · clic 2: punto final
  *   "circle"  clic 1: centro · clic 2: punto del perímetro (define el radio)
  *   "arc"     clic 1: centro · clic 2: radio y ángulo inicial · clic 3: ángulo final
@@ -11,11 +12,11 @@
  * Un clic a menos de `minDistance` del primer punto se ignora (así no se crean
  * líneas ni círculos de tamaño cero). Escape cancela el dibujo en curso.
  *
- * Los elementos se crean con las clases "svg-shape" y "svg-line" / "svg-circle" /
- * "svg-arc". Estilos por defecto en svg-drawer.css.
+ * Los elementos se crean con las clases "svg-shape" y "svg-line" / "svg-circle" / "svg-arc".
+ * Estilos por defecto en svg-drawer.css.
  */
 
-import { angleOf, arcPath, dist, el, guideLine, onCircle, Point } from "./SvgAuxiliar.js";
+import { radians, arcPath, dist, el, guideLine, onCircle, Point } from "./SvgAuxiliar.js";
 
 export interface SvgDrawerOptions {
 	/** Grupo donde se añaden las figuras (por defecto, el propio <svg>). */
@@ -75,7 +76,7 @@ const TOOLS: Record<string, ToolDef> = {
 		create(pts, { ccw }) {
 			if (pts.length < 3) return null;
 			const [c, p1, p2] = pts;
-			const d = arcPath(c, dist(c, p1), angleOf(c, p1), angleOf(c, p2), ccw);
+			const d = arcPath(c, dist(c, p1), radians(c, p1), radians(c, p2), ccw);
 			return d ? el("path", { d }, "svg-arc") : null;
 		},
 		preview(pts, ctx) {
@@ -89,7 +90,7 @@ const TOOLS: Record<string, ToolDef> = {
 			if (pts.length === 3) {
 				const arc = this.create(pts, ctx);
 				if (arc) out.push(arc);
-				out.push(guideLine(c, onCircle(c, r, angleOf(c, pts[2]))));
+				out.push(guideLine(c, onCircle(c, r, radians(c, pts[2]))));
 			}
 			return out;
 		},
@@ -133,6 +134,10 @@ export class SvgDrawer {
 		this.cancel();
 		this.#tool = value;
 		this.svg.classList.toggle("svg-drawer-active", value !== null);
+	}
+
+	get points(): Point[] {
+		return this.#points;
 	}
 
 	/** true si hay una figura a medias. */

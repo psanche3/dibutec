@@ -1,4 +1,4 @@
-import { angleOf, arcPath, dist, el, guideLine, onCircle } from "./SvgAuxiliar.js";
+import { radians, arcPath, dist, el, guideLine, onCircle } from "./SvgAuxiliar.js";
 const TOOLS = {
     point: {
         clicks: 1,
@@ -29,7 +29,7 @@ const TOOLS = {
             if (pts.length < 3)
                 return null;
             const [c, p1, p2] = pts;
-            const d = arcPath(c, dist(c, p1), angleOf(c, p1), angleOf(c, p2), ccw);
+            const d = arcPath(c, dist(c, p1), radians(c, p1), radians(c, p2), ccw);
             return d ? el("path", { d }, "svg-arc") : null;
         },
         preview(pts, ctx) {
@@ -45,7 +45,7 @@ const TOOLS = {
                 const arc = this.create(pts, ctx);
                 if (arc)
                     out.push(arc);
-                out.push(guideLine(c, onCircle(c, r, angleOf(c, pts[2]))));
+                out.push(guideLine(c, onCircle(c, r, radians(c, pts[2]))));
             }
             return out;
         },
@@ -80,6 +80,9 @@ export class SvgDrawer {
         this.cancel();
         this.#tool = value;
         this.svg.classList.toggle("svg-drawer-active", value !== null);
+    }
+    get points() {
+        return this.#points;
     }
     get drawing() {
         return this.#points.length > 0;

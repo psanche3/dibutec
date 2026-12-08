@@ -10,7 +10,8 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 const TAU = Math.PI * 2;
 
 export const dist = (a: Point, b: Point): number => Math.hypot(b.x - a.x, b.y - a.y);
-export const angleOf = (c: Point, p: Point): number => Math.atan2(p.y - c.y, p.x - c.x);
+export const radians = (c: Point, p: Point): number => Math.atan2(p.y - c.y, p.x - c.x);
+export const angle = (c: Point, p: Point): number => Math.atan2(p.y - c.y, p.x - c.x) * 180 / Math.PI;
 
 const mod = (a: number): number => ((a % TAU) + TAU) % TAU;
 const round = (n: number): number => Math.round(n * 1000) / 1000;

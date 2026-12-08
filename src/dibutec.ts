@@ -1,8 +1,9 @@
 import { Camera } from "./vista/Camera.js";
 import { GridLayer } from "./vista/GridLayer.js";
 import { SvgDrawer } from "./SVG/SvgDrawer.js";
-import { drawing, grid, draw, test, nuevo, command, exclusiveBar, posicion, rejilla, imanes, invertir, grosor, workspace } from "./vista/vista.js";
+import { drawing, grid, draw, test, nuevo, command, exclusiveBar, posicion, rejilla, imanes, invertir, grosor, workspace, distancia } from "./vista/vista.js";
 import { simulacio } from "./vista/simulacio.js";
+import { dist, angle } from "./SVG/SvgAuxiliar.js";
 
 /** Sensibilidad del zoom: factor = exp(-delta * k). Una muesca de ratón (~100) ≈ ×1.1. */
 const DIST_IMAN = 12;
@@ -30,12 +31,16 @@ function syncViewportSize(): void {
 new ResizeObserver(syncViewportSize).observe(drawing);
 syncViewportSize();
 
-let lastScreenPointer = { x: 0, y: 0 };
+let prevWorldPointer = { x: 0, y: 0 };
 let lastWorldPointer = { x: 0, y: 0 };
+let lastScreenPointer = { x: 0, y: 0 };
 
 function updateStatus(): void {
 	const w = lastWorldPointer;
 	posicion.textContent = `${formatearNumero(w.x, 4)}, ${formatearNumero(w.y, 4)}`;
+	const d = dist(prevWorldPointer, lastWorldPointer);
+	const a = angle(prevWorldPointer, lastWorldPointer);
+	distancia.innerHTML = `D ${formatearNumero(d, 4)} &nbsp; A ${formatearNumero(a, 4)}`;
 }
 
 function formatearNumero(num: number, precision = 4) {
@@ -78,6 +83,12 @@ drawing.addEventListener("pointermove", (e: PointerEvent) => {
 			lastWorldPointer = camera.screenToWorld(snapped);
 		}
 	}
+	updateStatus();
+});
+
+drawing.addEventListener("pointerdown", (e: PointerEvent) => {
+	if (drawer.tool === "arc" && drawer.points.length == 1) return;
+	prevWorldPointer = lastWorldPointer;
 	updateStatus();
 });
 

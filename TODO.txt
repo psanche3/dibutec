@@ -1,7 +1,6 @@
-Al fer onClick en svg-drawer, agafar lastWorldPointer
+Al fer onClick en svg-drawer, agafar lastWorldPointer (tenir en compte els imans)
 Crear array d'elements i punts singulars
 Redibuixar elements a escala al redimensionar i reescalar
-Afegir dades de distància i angle
 
 Poder posar dades amb el teclat (i ESC)
 Mostrar les diferents opcions segons en quin pas estem al dibuixar la figura
