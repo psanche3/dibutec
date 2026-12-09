@@ -15,7 +15,7 @@ export const DEFAULTS: Omit<GhostUserOptions, "signal"> = {
 
 export type Target = string | Element | { element?: string | Element, x: number; y: number };
 
-export interface GhostUserOptions {
+export type GhostUserOptions = {
 	/** Pausa (ms) tras cada acción. */
 	delay: number;
 	/** Pausa (ms) entre teclas al escribir. */

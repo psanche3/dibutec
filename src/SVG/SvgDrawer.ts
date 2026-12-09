@@ -16,9 +16,9 @@
  * Estilos por defecto en svg-drawer.css.
  */
 
-import { radians, arcPath, dist, el, guideLine, onCircle, Point } from "./SvgAuxiliar.js";
+import { radians, arcPath, dist, el, guideLine, onCircle } from "./SvgAuxiliar.js";
 
-export interface SvgDrawerOptions {
+export type SvgDrawerOptions = {
 	/** Grupo donde se añaden las figuras (por defecto, el propio <svg>). */
 	layer?: SVGGElement | SVGSVGElement;
 	/** Se llama cada vez que se completa una figura. */
@@ -31,11 +31,11 @@ export interface SvgDrawerOptions {
 
 // ---------- Definición de cada herramienta ----------
 
-interface Ctx {
+type Ctx = {
 	ccw: boolean;
 }
 
-interface ToolDef {
+type ToolDef = {
 	/** Número de clics necesarios para completar la figura. */
 	clicks: number;
 	/** Elementos de vista previa. `pts` incluye la posición actual del ratón como último punto. */

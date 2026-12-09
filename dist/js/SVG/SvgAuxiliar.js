@@ -1,10 +1,14 @@
 const SVG_NS = "http://www.w3.org/2000/svg";
 const TAU = Math.PI * 2;
-export const dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
-export const radians = (c, p) => Math.atan2(p.y - c.y, p.x - c.x);
-export const angle = (c, p) => Math.atan2(p.y - c.y, p.x - c.x) * 180 / Math.PI;
-const mod = (a) => ((a % TAU) + TAU) % TAU;
-const round = (n) => Math.round(n * 1000) / 1000;
+export function dist(a, b) {
+    return Math.hypot(b.x - a.x, b.y - a.y);
+}
+export function radians(c, p) {
+    return Math.atan2(p.y - c.y, p.x - c.x);
+}
+export function angle(c, p) {
+    return Math.atan2(p.y - c.y, p.x - c.x) * 180 / Math.PI;
+}
 export const onCircle = (c, r, a) => ({
     x: c.x + r * Math.cos(a),
     y: c.y + r * Math.sin(a),
@@ -29,5 +33,11 @@ export function arcPath(c, r, a0, a1, ccw) {
     const s = onCircle(c, r, a0);
     const e = onCircle(c, r, a1);
     return `M ${round(s.x)} ${round(s.y)} A ${round(r)} ${round(r)} 0 ${large} ${sweep} ${round(e.x)} ${round(e.y)}`;
+}
+function mod(a) {
+    return ((a % TAU) + TAU) % TAU;
+}
+function round(n) {
+    return Math.round(n * 1000) / 1000;
 }
 //# sourceMappingURL=SvgAuxiliar.js.map

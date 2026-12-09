@@ -1,20 +1,19 @@
-
-export interface Point {
-	x: number;
-	y: number;
-}
-
 // ---------- Geometría y utilidades ----------
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const TAU = Math.PI * 2;
 
-export const dist = (a: Point, b: Point): number => Math.hypot(b.x - a.x, b.y - a.y);
-export const radians = (c: Point, p: Point): number => Math.atan2(p.y - c.y, p.x - c.x);
-export const angle = (c: Point, p: Point): number => Math.atan2(p.y - c.y, p.x - c.x) * 180 / Math.PI;
+export function dist(a: Point, b: Point): number {
+	return Math.hypot(b.x - a.x, b.y - a.y);
+}
 
-const mod = (a: number): number => ((a % TAU) + TAU) % TAU;
-const round = (n: number): number => Math.round(n * 1000) / 1000;
+export function radians(c: Point, p: Point): number {
+	return Math.atan2(p.y - c.y, p.x - c.x);
+}
+
+export function angle(c: Point, p: Point): number {
+	return Math.atan2(p.y - c.y, p.x - c.x) * 180 / Math.PI;
+}
 
 export const onCircle = (c: Point, r: number, a: number): Point => ({
 	x: c.x + r * Math.cos(a),
@@ -47,4 +46,12 @@ export function arcPath(c: Point, r: number, a0: number, a1: number, ccw: boolea
 	const s = onCircle(c, r, a0);
 	const e = onCircle(c, r, a1);
 	return `M ${round(s.x)} ${round(s.y)} A ${round(r)} ${round(r)} 0 ${large} ${sweep} ${round(e.x)} ${round(e.y)}`;
+}
+
+
+function mod(a: number): number { 
+	return ((a % TAU) + TAU) % TAU; 
+}
+function round(n: number): number { 
+	return Math.round(n * 1000) / 1000; 
 }

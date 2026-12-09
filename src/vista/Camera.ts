@@ -1,11 +1,6 @@
-export interface Point {
-	x: number;
-	y: number;
-}
-
 export type CameraListener = (camera: Camera) => void;
 
-export interface CameraOptions {
+export type CameraOptions = {
 	minZoomLevel?: number;
 	maxZoomLevel?: number;
 	zoomLevel?: number;

@@ -1,10 +1,10 @@
-import type { Camera, Point } from "./Camera.js";
+import type { Camera } from "./Camera.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 const MIN_GRID_DIST = 28;
 
-export interface GridOptions {
+export type GridOptions = {
 	/** Separación mínima en pantalla (px) entre puntos menores. */
 	minSpacingPx?: number;
 	dotRadius?: number;
@@ -14,7 +14,7 @@ export interface GridOptions {
 	showGrid?: boolean
 }
 
-interface GridSteps {
+type GridSteps = {
 	/** Paso de los puntos menores, en unidades del mundo. */
 	minor: number;
 	/** Paso de los puntos mayores (múltiplo exacto de `minor`), en unidades del mundo. */
@@ -42,13 +42,13 @@ export function computeGridSteps(scale: number, minSpacingPx: number): GridSteps
 
 let instanceCounter = 0;
 
-interface DotPattern {
+type DotPattern = {
 	pattern: SVGPatternElement;
 	circle: SVGCircleElement;
 	rect: SVGRectElement;
 }
 
-interface Axes {
+type Axes = {
 	xAxis: SVGLineElement;
 	yAxis: SVGLineElement;
 }

@@ -80,13 +80,6 @@ export class EnablerToggleBar extends ToggleBar {
 	}
 }
 
-/*
-export interface ExclusiveToggleBarOptions {
-	// Si es true, se puede soltar el botón activo y dejar la barra sin selección. Por defecto false.
-	allowNone?: boolean;
-}
-*/
-
 /**
  * Solo un botón puede estar apretado a la vez (como un grupo de radio).
  *
@@ -95,11 +88,8 @@ export interface ExclusiveToggleBarOptions {
  * Al crearla, si había varios apretados, solo se conserva el primero.
  */
 export class ExclusiveToggleBar extends ToggleBar {
-	//readonly #allowNone: boolean;
-
-	constructor(bar: HTMLElement/*, { allowNone = false }: ExclusiveToggleBarOptions = {}*/) {
+	constructor(bar: HTMLElement) {
 		super(bar);
-		//this.#allowNone = allowNone;
 
 		// Captura: se ejecuta antes que los listeners del propio botón, para
 		// poder cancelar el "change" cuando se revierte un clic.
@@ -119,7 +109,6 @@ export class ExclusiveToggleBar extends ToggleBar {
 
 	/** Aprieta un botón por código (y suelta los demás). null suelta todos si allowNone. */
 	select(button: ToggleButton/* | null*/): void {
-		//if (button === null && !this.#allowNone) return;
 		for (const b of this.buttons) b.pressed = b === button;
 	}
 
@@ -129,7 +118,7 @@ export class ExclusiveToggleBar extends ToggleBar {
 
 		if (target.pressed) {
 			for (const b of this.buttons) if (b !== target) b.pressed = false;
-		} else /*if (!this.#allowNone)*/ {
+		} else {
 			target.pressed = true; // revertir: no puede quedar vacía
 			e.stopImmediatePropagation();
 		}
