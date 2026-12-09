@@ -62,6 +62,7 @@ export class SvgDrawer {
     #points = [];
     #preview = [];
     #strong = false;
+    #shapePoints = [];
     constructor(svg, options = {}) {
         this.svg = svg;
         this.layer = options.layer ?? svg;

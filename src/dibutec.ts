@@ -33,7 +33,7 @@ syncViewportSize();
 
 let prevWorldPointer = { x: 0, y: 0 };
 let lastWorldPointer = { x: 0, y: 0 };
-let lastScreenPointer = { x: 0, y: 0 };
+let lastDrawingPointer = { x: 0, y: 0 };
 
 function updateStatus(): void {
 	const w = lastWorldPointer;
@@ -75,12 +75,12 @@ exclusiveBar.bar.addEventListener("change", () => {
 // Movimiento del ratón
 drawing.addEventListener("pointermove", (e: PointerEvent) => {
 	const rect = drawing.getBoundingClientRect();
-	lastScreenPointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-	lastWorldPointer = camera.screenToWorld(lastScreenPointer);
+	lastDrawingPointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+	lastWorldPointer = camera.screenToWorld(lastDrawingPointer);
 	if (rejilla.pressed && imanes.pressed) {
-		const snapped = gridLayer.snap(lastScreenPointer, DIST_IMAN);   // imán de 8 px
+		const snapped = gridLayer.snap(lastDrawingPointer, DIST_IMAN);   // imán de 8 px
 		if (snapped) {
-			lastScreenPointer = snapped;
+			lastDrawingPointer = snapped;
 			lastWorldPointer = camera.screenToWorld(snapped);
 		}
 	}
@@ -96,7 +96,7 @@ drawing.addEventListener("pointerdown", (e: PointerEvent) => {
 // Zoom con la rueda
 drawing.addEventListener("wheel", (e: WheelEvent) => {
 		e.preventDefault();
-		camera.incZoom(lastScreenPointer, e.deltaY < 0 ? 1 : -1);
+		camera.incZoom(lastDrawingPointer, e.deltaY < 0 ? 1 : -1);
 	},
 	{ passive: false },
 );

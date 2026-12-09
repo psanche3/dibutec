@@ -113,6 +113,11 @@ export class SvgDrawer {
 	#preview: SVGElement[] = [];
 	#strong: boolean = false;
 
+	#shapePoints: Point[] = [];	// Puntos de la figura que se está creando (coordenadas del mundo)
+	// TODO: crear método para guardar los shapePoints, 
+	// convertirlos a coordenadas de pantalla (drawing), 
+	// convertir a SVG y dibujar
+
 	constructor(svg: SVGSVGElement, options: SvgDrawerOptions = {}) {
 		this.svg = svg;
 		this.layer = options.layer ?? svg;
@@ -130,7 +135,7 @@ export class SvgDrawer {
 	get tool(): string | null {
 		return this.#tool;
 	}
-	
+
 	set tool(value: string) {
 		this.cancel();
 		this.#tool = value;

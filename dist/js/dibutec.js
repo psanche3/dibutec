@@ -19,7 +19,7 @@ new ResizeObserver(syncViewportSize).observe(drawing);
 syncViewportSize();
 let prevWorldPointer = { x: 0, y: 0 };
 let lastWorldPointer = { x: 0, y: 0 };
-let lastScreenPointer = { x: 0, y: 0 };
+let lastDrawingPointer = { x: 0, y: 0 };
 function updateStatus() {
     const w = lastWorldPointer;
     posicion.textContent = `${formatearNumero(w.x, 4)}, ${formatearNumero(w.y, 4)}`;
@@ -46,12 +46,12 @@ exclusiveBar.bar.addEventListener("change", () => {
 });
 drawing.addEventListener("pointermove", (e) => {
     const rect = drawing.getBoundingClientRect();
-    lastScreenPointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    lastWorldPointer = camera.screenToWorld(lastScreenPointer);
+    lastDrawingPointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    lastWorldPointer = camera.screenToWorld(lastDrawingPointer);
     if (rejilla.pressed && imanes.pressed) {
-        const snapped = gridLayer.snap(lastScreenPointer, DIST_IMAN);
+        const snapped = gridLayer.snap(lastDrawingPointer, DIST_IMAN);
         if (snapped) {
-            lastScreenPointer = snapped;
+            lastDrawingPointer = snapped;
             lastWorldPointer = camera.screenToWorld(snapped);
         }
     }
@@ -65,7 +65,7 @@ drawing.addEventListener("pointerdown", (e) => {
 });
 drawing.addEventListener("wheel", (e) => {
     e.preventDefault();
-    camera.incZoom(lastScreenPointer, e.deltaY < 0 ? 1 : -1);
+    camera.incZoom(lastDrawingPointer, e.deltaY < 0 ? 1 : -1);
 }, { passive: false });
 workspace.addEventListener("keydown", (ev) => {
     if (ev.key != "+" && ev.key != "-")
