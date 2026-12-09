@@ -15,10 +15,9 @@ export function angle(c: Point, p: Point): number {
 	return Math.atan2(p.y - c.y, p.x - c.x) * 180 / Math.PI;
 }
 
-export const onCircle = (c: Point, r: number, a: number): Point => ({
-	x: c.x + r * Math.cos(a),
-	y: c.y + r * Math.sin(a),
-});
+export function onCircle(c: Point, r: number, a: number): Point { 
+	return { x: c.x + r * Math.cos(a), y: c.y + r * Math.sin(a) }
+}
 
 export function el<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, number | string>, ...classes: string[]): SVGElementTagNameMap[K] {
 	const e = document.createElementNS(SVG_NS, tag);
@@ -52,6 +51,7 @@ export function arcPath(c: Point, r: number, a0: number, a1: number, ccw: boolea
 function mod(a: number): number { 
 	return ((a % TAU) + TAU) % TAU; 
 }
+
 function round(n: number): number { 
 	return Math.round(n * 1000) / 1000; 
 }

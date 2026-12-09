@@ -130,6 +130,7 @@ export class SvgDrawer {
 	get tool(): string | null {
 		return this.#tool;
 	}
+	
 	set tool(value: string) {
 		this.cancel();
 		this.#tool = value;

@@ -9,10 +9,9 @@ export function radians(c, p) {
 export function angle(c, p) {
     return Math.atan2(p.y - c.y, p.x - c.x) * 180 / Math.PI;
 }
-export const onCircle = (c, r, a) => ({
-    x: c.x + r * Math.cos(a),
-    y: c.y + r * Math.sin(a),
-});
+export function onCircle(c, r, a) {
+    return { x: c.x + r * Math.cos(a), y: c.y + r * Math.sin(a) };
+}
 export function el(tag, attrs, ...classes) {
     const e = document.createElementNS(SVG_NS, tag);
     for (const [k, v] of Object.entries(attrs)) {

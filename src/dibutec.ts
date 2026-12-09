@@ -64,6 +64,7 @@ updateStatus();
 nuevo.addEventListener("click", () => {
 	draw.innerHTML = "";
 	command.value = "";
+	drawer.cancel();
 });
 
 // Seleccionar figura
@@ -93,7 +94,7 @@ drawing.addEventListener("pointerdown", (e: PointerEvent) => {
 });
 
 // Zoom con la rueda
-workspace.addEventListener("wheel", (e: WheelEvent) => {
+drawing.addEventListener("wheel", (e: WheelEvent) => {
 		e.preventDefault();
 		camera.incZoom(lastScreenPointer, e.deltaY < 0 ? 1 : -1);
 	},

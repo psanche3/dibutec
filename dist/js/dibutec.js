@@ -39,6 +39,7 @@ updateStatus();
 nuevo.addEventListener("click", () => {
     draw.innerHTML = "";
     command.value = "";
+    drawer.cancel();
 });
 exclusiveBar.bar.addEventListener("change", () => {
     drawer.tool = exclusiveBar.selected.id;
@@ -62,7 +63,7 @@ drawing.addEventListener("pointerdown", (e) => {
     prevWorldPointer = lastWorldPointer;
     updateStatus();
 });
-workspace.addEventListener("wheel", (e) => {
+drawing.addEventListener("wheel", (e) => {
     e.preventDefault();
     camera.incZoom(lastScreenPointer, e.deltaY < 0 ? 1 : -1);
 }, { passive: false });
