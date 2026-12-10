@@ -16,6 +16,8 @@
  * Estilos por defecto en svg-drawer.css.
  */
 
+import { Camera } from "../vista/Camera.js";
+import { GridLayer } from "../vista/GridLayer.js";
 import { radians, arcPath, dist, el, guideLine, onCircle } from "./SvgAuxiliar.js";
 
 export type SvgDrawerOptions = {
@@ -27,6 +29,10 @@ export type SvgDrawerOptions = {
 	minDistance?: number;
 	/** Sentido del arco desde el ángulo inicial al final. Por defecto "counterclockwise". */
 	arcDirection?: "clockwise" | "counterclockwise";
+
+	//rejilla?: GridLayer;
+	//camara?: Camera;
+	snap?: (p: Point) => Point;
 }
 
 // ---------- Definición de cada herramienta ----------
@@ -107,11 +113,15 @@ export class SvgDrawer {
 	readonly #minDistance: number;
 	readonly #ccw: boolean;
 	readonly #onCreate?: SvgDrawerOptions["onCreate"];
+	//readonly #rejilla: GridLayer;
+	//readonly #camara: Camera;
 
 	#tool: string | null = null;
 	#points: Point[] = [];
 	#preview: SVGElement[] = [];
 	#strong: boolean = false;
+
+	#snap: (p: Point) => Point;	// Función para enganchar el punto al imán más cercano
 
 	#shapePoints: Point[] = [];	// Puntos de la figura que se está creando (coordenadas del mundo)
 	// TODO: crear método para guardar los shapePoints, 
@@ -124,6 +134,9 @@ export class SvgDrawer {
 		this.#minDistance = options.minDistance ?? 1e-6;
 		this.#ccw = (options.arcDirection ?? "counterclockwise") === "counterclockwise";
 		this.#onCreate = options.onCreate;
+		//this.#rejilla = options.rejilla!;
+		//this.#camara = options.camara!;
+		this.#snap = options.snap!;
 
 		const opts = { signal: this.#abort.signal };
 		svg.addEventListener("click", this.#onClick, opts);
@@ -158,6 +171,7 @@ export class SvgDrawer {
 	/** Descarta la figura en curso. */
 	cancel(): void {
 		this.#points = [];
+		this.#shapePoints = [];
 		this.#clearPreview();
 	}
 
@@ -170,11 +184,9 @@ export class SvgDrawer {
 	// ---------- Internos ----------
 
 	/** Coordenadas del ratón en el sistema de la capa (respeta viewBox, zoom y transformaciones). */
-	#toPoint(e: MouseEvent): Point {
-		const m = this.layer.getScreenCTM();
-		if (!m) return { x: e.clientX, y: e.clientY };
-		const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
-		return { x: p.x, y: p.y };
+	#toSnapPoint(e: MouseEvent): Point {
+		const rect = this.svg.getBoundingClientRect();
+		return this.#snap({ x: e.clientX - rect.left, y: e.clientY - rect.top });
 	}
 
 	#onClick = (e: MouseEvent): void => {
@@ -183,7 +195,7 @@ export class SvgDrawer {
 		const tool = TOOLS[this.#tool];
 		if (!tool) return;
 
-		const p = this.#toPoint(e);
+		const p = this.#toSnapPoint(e);
 
 		// Ignorar un clic en el mismo punto que el anterior
 		if (this.#points.length > 0 && dist(p, this.#points[this.#points.length - 1]) < this.#minDistance) return;
@@ -212,7 +224,7 @@ export class SvgDrawer {
 		const def = TOOLS[this.#tool];
 
 		this.#clearPreview();
-		this.#preview = def.preview([...this.#points, this.#toPoint(e)], { ccw: this.#ccw });
+		this.#preview = def.preview([...this.#points, this.#toSnapPoint(e)], { ccw: this.#ccw });
 		for (const item of this.#preview) {
 			item.classList.add("svg-preview");
 			this.layer.appendChild(item);
@@ -220,9 +232,9 @@ export class SvgDrawer {
 	};
 
 	#onContextMenu = (e: MouseEvent): void => {
-		if (!this.drawing) return; // sin figura en curso, se deja el menú contextual normal
-		e.preventDefault();        // evita que aparezca el menú del navegador
-		this.cancel();
+		if (!this.drawing) return;	// sin figura en curso, se deja el menú contextual normal
+		e.preventDefault();			// evita que aparezca el menú del navegador
+		this.cancel();				// cancela la figura que se estaba construyendo
 	};
 
 	#clearPreview(): void {

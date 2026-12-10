@@ -1,4 +1,4 @@
-import { createUser } from "../simulacion/GhostUser.js";
+import { createUser } from "./GhostUser.js";
 
 export async function simulacio() {
 	// Modo rápido para CI (sin esperas ni animaciones):

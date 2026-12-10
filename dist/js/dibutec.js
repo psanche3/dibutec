@@ -2,18 +2,27 @@ import { Camera } from "./vista/Camera.js";
 import { GridLayer } from "./vista/GridLayer.js";
 import { SvgDrawer } from "./SVG/SvgDrawer.js";
 import { drawing, grid, draw, test, nuevo, command, exclusiveBar, posicion, rejilla, imanes, invertir, grosor, workspace, distancia } from "./vista/vista.js";
-import { simulacio } from "./vista/simulacio.js";
+import { simulacio } from "./simulacion/simulacio.js";
 import { dist, angle } from "./SVG/SvgAuxiliar.js";
 const DIST_IMAN = 12;
-const camera = new Camera({ zoomLevel: 0, minZoomLevel: -32, maxZoomLevel: 48 });
-const gridLayer = new GridLayer(grid, camera);
+const camara = new Camera({ zoomLevel: 0, minZoomLevel: -32, maxZoomLevel: 48 });
+const gridLayer = new GridLayer(grid, camara);
 const drawer = new SvgDrawer(document.querySelector("svg"), {
     onCreate: (shape, tool) => console.log("Creado:", tool, shape),
-    layer: draw
+    layer: draw,
+    snap
 });
+function snap(p) {
+    if (rejilla.pressed && imanes.pressed) {
+        const snapped = gridLayer.snap(p, DIST_IMAN);
+        if (snapped)
+            return snapped;
+    }
+    return p;
+}
 drawer.tool = "select";
 function syncViewportSize() {
-    camera.setViewportSize(drawing.clientWidth, drawing.clientHeight);
+    camara.setViewportSize(drawing.clientWidth, drawing.clientHeight);
 }
 new ResizeObserver(syncViewportSize).observe(drawing);
 syncViewportSize();
@@ -34,7 +43,7 @@ function formatearNumero(num, precision = 4) {
         return num.toExponential(precision - 1);
     return num.toPrecision(precision);
 }
-camera.subscribe(updateStatus);
+camara.subscribe(updateStatus);
 updateStatus();
 nuevo.addEventListener("click", () => {
     draw.innerHTML = "";
@@ -47,12 +56,12 @@ exclusiveBar.bar.addEventListener("change", () => {
 drawing.addEventListener("pointermove", (e) => {
     const rect = drawing.getBoundingClientRect();
     lastDrawingPointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    lastWorldPointer = camera.screenToWorld(lastDrawingPointer);
+    lastWorldPointer = camara.screenToWorld(lastDrawingPointer);
     if (rejilla.pressed && imanes.pressed) {
         const snapped = gridLayer.snap(lastDrawingPointer, DIST_IMAN);
         if (snapped) {
             lastDrawingPointer = snapped;
-            lastWorldPointer = camera.screenToWorld(snapped);
+            lastWorldPointer = camara.screenToWorld(snapped);
         }
     }
     updateStatus();
@@ -65,13 +74,13 @@ drawing.addEventListener("pointerdown", (e) => {
 });
 drawing.addEventListener("wheel", (e) => {
     e.preventDefault();
-    camera.incZoom(lastDrawingPointer, e.deltaY < 0 ? 1 : -1);
+    camara.incZoom(lastDrawingPointer, e.deltaY < 0 ? 1 : -1);
 }, { passive: false });
 workspace.addEventListener("keydown", (ev) => {
     if (ev.key != "+" && ev.key != "-")
         return;
     const delta = ev.key == "+" ? 1 : -1;
-    camera.incZoom({ x: camera.width / 2, y: camera.height / 2 }, delta);
+    camara.incZoom({ x: camara.width / 2, y: camara.height / 2 }, delta);
 });
 window.addEventListener("resize", syncViewportSize);
 window.addEventListener("keydown", (ev) => {

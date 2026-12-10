@@ -34,7 +34,7 @@ export class Camera {
 		this.maxZoomLevel = options.maxZoomLevel ?? (3 * ZOOM_FACTOR);	// 1000
 		this.zoomLevel = this.clampZoomLevel(options.zoomLevel ?? 0);
 		this._scale = Math.pow(10, this.zoomLevel / ZOOM_FACTOR);
-		this._center = { ...(options.center ?? { x: 0, y: 0 }) };
+		this._center = options.center ?? { x: 0, y: 0 };
 	}
 
 	get scale(): number {
@@ -42,7 +42,7 @@ export class Camera {
 	}
 
 	get center(): Point {
-		return { ...this._center };
+		return this._center;
 	}
 
 	get width(): number {
@@ -95,12 +95,12 @@ export class Camera {
 		this.notify();
 	}
 
-	/** Desplaza la vista (para el pan futuro). Los argumentos están en píxeles de pantalla. */
-	panBy(dxScreen: number, dyScreen: number): void {
-		if (dxScreen === 0 && dyScreen === 0) return;
+	/** Desplaza la vista. El argumento está en píxeles de pantalla. */
+	offsetBy(offset: Point): void {
+		if (offset.x === 0 && offset.y === 0) return;
 		this._center = {
-			x: this._center.x - dxScreen / this._scale,
-			y: this._center.y + dyScreen / this._scale,
+			x: this._center.x - offset.x / this._scale,
+			y: this._center.y + offset.y / this._scale,
 		};
 		this.notify();
 	}

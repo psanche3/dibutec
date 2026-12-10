@@ -62,6 +62,7 @@ export class SvgDrawer {
     #points = [];
     #preview = [];
     #strong = false;
+    #snap;
     #shapePoints = [];
     constructor(svg, options = {}) {
         this.svg = svg;
@@ -69,6 +70,7 @@ export class SvgDrawer {
         this.#minDistance = options.minDistance ?? 1e-6;
         this.#ccw = (options.arcDirection ?? "counterclockwise") === "counterclockwise";
         this.#onCreate = options.onCreate;
+        this.#snap = options.snap;
         const opts = { signal: this.#abort.signal };
         svg.addEventListener("click", this.#onClick, opts);
         svg.addEventListener("pointermove", this.#onMove, opts);
@@ -93,18 +95,16 @@ export class SvgDrawer {
     }
     cancel() {
         this.#points = [];
+        this.#shapePoints = [];
         this.#clearPreview();
     }
     dispose() {
         this.#tool = null;
         this.#abort.abort();
     }
-    #toPoint(e) {
-        const m = this.layer.getScreenCTM();
-        if (!m)
-            return { x: e.clientX, y: e.clientY };
-        const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
-        return { x: p.x, y: p.y };
+    #toSnapPoint(e) {
+        const rect = this.svg.getBoundingClientRect();
+        return this.#snap({ x: e.clientX - rect.left, y: e.clientY - rect.top });
     }
     #onClick = (e) => {
         if (!this.#tool)
@@ -112,7 +112,7 @@ export class SvgDrawer {
         const tool = TOOLS[this.#tool];
         if (!tool)
             return;
-        const p = this.#toPoint(e);
+        const p = this.#toSnapPoint(e);
         if (this.#points.length > 0 && dist(p, this.#points[this.#points.length - 1]) < this.#minDistance)
             return;
         const pts = [...this.#points, p];
@@ -137,7 +137,7 @@ export class SvgDrawer {
             return;
         const def = TOOLS[this.#tool];
         this.#clearPreview();
-        this.#preview = def.preview([...this.#points, this.#toPoint(e)], { ccw: this.#ccw });
+        this.#preview = def.preview([...this.#points, this.#toSnapPoint(e)], { ccw: this.#ccw });
         for (const item of this.#preview) {
             item.classList.add("svg-preview");
             this.layer.appendChild(item);

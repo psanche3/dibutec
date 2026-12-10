@@ -13,13 +13,13 @@ export class Camera {
         this.maxZoomLevel = options.maxZoomLevel ?? (3 * ZOOM_FACTOR);
         this.zoomLevel = this.clampZoomLevel(options.zoomLevel ?? 0);
         this._scale = Math.pow(10, this.zoomLevel / ZOOM_FACTOR);
-        this._center = { ...(options.center ?? { x: 0, y: 0 }) };
+        this._center = options.center ?? { x: 0, y: 0 };
     }
     get scale() {
         return this._scale;
     }
     get center() {
-        return { ...this._center };
+        return this._center;
     }
     get width() {
         return this._width;
@@ -63,12 +63,12 @@ export class Camera {
         };
         this.notify();
     }
-    panBy(dxScreen, dyScreen) {
-        if (dxScreen === 0 && dyScreen === 0)
+    offsetBy(offset) {
+        if (offset.x === 0 && offset.y === 0)
             return;
         this._center = {
-            x: this._center.x - dxScreen / this._scale,
-            y: this._center.y + dyScreen / this._scale,
+            x: this._center.x - offset.x / this._scale,
+            y: this._center.y + offset.y / this._scale,
         };
         this.notify();
     }
