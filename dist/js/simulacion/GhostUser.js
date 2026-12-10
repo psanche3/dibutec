@@ -73,6 +73,12 @@ export class GhostUser {
             await this.pause();
         });
     }
+    wheel(deltaY, target, options = {}) {
+        return this.enqueue(async () => {
+            await this.doWheel(target, options.deltaX ?? 0, deltaY);
+            await this.pause();
+        });
+    }
     type(text, target) {
         return this.enqueue(async () => {
             if (target !== undefined) {
@@ -321,6 +327,47 @@ export class GhostUser {
         else
             this.fire(el, "contextmenu", { button: 2, detail });
     }
+    async doWheel(target, deltaX, deltaY) {
+        if (target !== undefined)
+            await this.doMove(target);
+        const TICK = 100;
+        const ticks = Math.max(1, Math.ceil(Math.max(Math.abs(deltaX), Math.abs(deltaY)) / TICK));
+        const dx = deltaX / ticks;
+        const dy = deltaY / ticks;
+        for (let i = 0; i < ticks; i++) {
+            this.checkAbort();
+            const el = this.elementAtCursor();
+            if (!el)
+                throw new GhostUserError("No hay ningún elemento bajo el cursor");
+            const notCancelled = this.fire(el, "wheel", { deltaX: dx, deltaY: dy, deltaMode: 0 });
+            if (notCancelled) {
+                this.defaultScroll(el, dx, dy);
+                this.hoverAt(this.x, this.y);
+            }
+            await this.sleep(40);
+        }
+    }
+    defaultScroll(el, dx, dy) {
+        for (let n = el; n && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+            if (this.canScroll(n, dx, dy)) {
+                n.scrollLeft += dx;
+                n.scrollTop += dy;
+                return;
+            }
+        }
+        const root = document.scrollingElement ?? document.documentElement;
+        root.scrollLeft += dx;
+        root.scrollTop += dy;
+    }
+    canScroll(el, dx, dy) {
+        const s = getComputedStyle(el);
+        const scrollable = /(auto|scroll|overlay)/;
+        const y = dy !== 0 && scrollable.test(s.overflowY) &&
+            (dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0);
+        const x = dx !== 0 && scrollable.test(s.overflowX) &&
+            (dx > 0 ? el.scrollLeft + el.clientWidth < el.scrollWidth - 1 : el.scrollLeft > 0);
+        return y || x;
+    }
     focusFromClick(el) {
         const focusable = el.closest(FOCUSABLE);
         if (focusable) {
@@ -386,9 +433,11 @@ export class GhostUser {
             clientY: this.y,
             ...init,
         };
-        const ev = type.startsWith("pointer") && typeof PointerEvent !== "undefined"
-            ? new PointerEvent(type, { ...base, pointerId: 1, pointerType: "mouse", isPrimary: true })
-            : new MouseEvent(type, base);
+        const ev = type === "wheel"
+            ? new WheelEvent(type, base)
+            : type.startsWith("pointer") && typeof PointerEvent !== "undefined"
+                ? new PointerEvent(type, { ...base, pointerId: 1, pointerType: "mouse", isPrimary: true })
+                : new MouseEvent(type, base);
         return el.dispatchEvent(ev);
     }
     async keystroke(key, mods = {}) {

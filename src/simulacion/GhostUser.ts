@@ -137,6 +137,22 @@ export class GhostUser implements PromiseLike<void> {
 	}
 
 	/**
+	 * Gira la rueda del ratón. `deltaY` > 0 baja, < 0 sube (100 = un "toque" de rueda).
+	 * Si se pasa un destino, el cursor se mueve primero hasta él.
+	 * Para scroll horizontal usa `options.deltaX`.
+	 *
+	 *   user.wheel(300)                       // baja 300px donde esté el cursor
+	 *   user.wheel(-500, "#lista")            // sube 500px sobre #lista
+	 *   user.wheel(0, "#tabla", { deltaX: 200 })
+	 */
+	wheel(deltaY: number, target?: Target, options: { deltaX?: number } = {}): this {
+		return this.enqueue(async () => {
+			await this.doWheel(target, options.deltaX ?? 0, deltaY);
+			await this.pause();
+		});
+	}
+
+	/**
 	 * Escribe texto en el elemento con foco (o en `target`, haciendo clic antes).
 	 * Caracteres especiales: "\n" = Enter, "\t" = Tab, "\b" = Backspace, \x7f = Delete, \x1b = Escape.
 	 */
@@ -431,6 +447,59 @@ export class GhostUser implements PromiseLike<void> {
 		if (button === 0) this.fire(el, "click", { button: 0, detail });
 		else this.fire(el, "contextmenu", { button: 2, detail });
 	}
+	
+	/** Dispara varios "toques" de rueda de ~100px y hace el scroll por defecto si nadie lo cancela. */
+	private async doWheel(target: Target | undefined, deltaX: number, deltaY: number): Promise<void> {
+		if (target !== undefined) await this.doMove(target);
+
+		const TICK = 100; // lo que suele valer un toque de rueda en Chrome
+		const ticks = Math.max(1, Math.ceil(Math.max(Math.abs(deltaX), Math.abs(deltaY)) / TICK));
+		const dx = deltaX / ticks;
+		const dy = deltaY / ticks;
+
+		for (let i = 0; i < ticks; i++) {
+			this.checkAbort();
+			const el = this.elementAtCursor();
+			if (!el) throw new GhostUserError("No hay ningún elemento bajo el cursor");
+
+			const notCancelled = this.fire(el, "wheel", { deltaX: dx, deltaY: dy, deltaMode: 0 });
+			if (notCancelled) {
+				this.defaultScroll(el, dx, dy);
+				this.hoverAt(this.x, this.y); // al moverse el contenido, cambia lo que hay bajo el cursor
+			}
+			await this.sleep(40);
+		}
+	}
+
+	/** Scroll "nativo" que el navegador no hace con eventos sintéticos. Sube por los ancestros (scroll chaining). */
+	private defaultScroll(el: Element, dx: number, dy: number): void {
+		for (
+			let n: Element | null = el;
+			n && n !== document.body && n !== document.documentElement;
+			n = n.parentElement
+		) {
+			if (this.canScroll(n, dx, dy)) {
+				n.scrollLeft += dx;
+				n.scrollTop += dy;
+				return;
+			}
+		}
+		const root = document.scrollingElement ?? document.documentElement;
+		root.scrollLeft += dx;
+		root.scrollTop += dy;
+	}
+
+	private canScroll(el: Element, dx: number, dy: number): boolean {
+		const s = getComputedStyle(el);
+		const scrollable = /(auto|scroll|overlay)/;
+		const y =
+			dy !== 0 && scrollable.test(s.overflowY) &&
+			(dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0);
+		const x =
+			dx !== 0 && scrollable.test(s.overflowX) &&
+			(dx > 0 ? el.scrollLeft + el.clientWidth < el.scrollWidth - 1 : el.scrollLeft > 0);
+		return y || x;
+	}
 
 	private focusFromClick(el: Element): void {
 		const focusable = el.closest<HTMLElement>(FOCUSABLE);
@@ -494,6 +563,7 @@ export class GhostUser implements PromiseLike<void> {
 		}
 	}
 
+	/*
 	private fire(el: Element, type: string, init: MouseEventInit = {}): boolean {
 		const noBubble = /enter$|leave$/.test(type);
 		const base: MouseEventInit = {
@@ -509,6 +579,27 @@ export class GhostUser implements PromiseLike<void> {
 			type.startsWith("pointer") && typeof PointerEvent !== "undefined"
 				? new PointerEvent(type, { ...base, pointerId: 1, pointerType: "mouse", isPrimary: true })
 				: new MouseEvent(type, base);
+		return el.dispatchEvent(ev);
+	}
+	*/
+
+	private fire(el: Element, type: string, init: WheelEventInit = {}): boolean {
+		const noBubble = /enter$|leave$/.test(type);
+		const base: WheelEventInit = {
+			bubbles: !noBubble,
+			cancelable: !noBubble,
+			composed: true,
+			view: window,
+			clientX: this.x,
+			clientY: this.y,
+			...init,
+		};
+		const ev =
+			type === "wheel"
+				? new WheelEvent(type, base)
+				: type.startsWith("pointer") && typeof PointerEvent !== "undefined"
+					? new PointerEvent(type, { ...base, pointerId: 1, pointerType: "mouse", isPrimary: true })
+					: new MouseEvent(type, base);
 		return el.dispatchEvent(ev);
 	}
 
