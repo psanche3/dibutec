@@ -1,7 +1,7 @@
 import { Camera } from "./vista/Camera.js";
 import { GridLayer } from "./vista/GridLayer.js";
 import { SvgDrawer } from "./SVG/SvgDrawer.js";
-import { drawing, grid, draw, test, nuevo, command, exclusiveBar, posicion, rejilla, imanes, invertir, grosor, workspace, distancia } from "./vista/vista.js";
+import { drawing, grid, draw, test, nuevo, command, exclusiveBar, posicion, rejilla, imanes, invertir, grosor, workspace, distancia, enablerBar } from "./vista/vista.js";
 import { simulacio } from "./simulacion/simulacio.js";
 import { dist, angle } from "./SVG/SvgAuxiliar.js";
 const DIST_IMAN = 12;
@@ -98,7 +98,7 @@ if (localStorage.getItem("grosor")) {
     drawer.setStrong(true);
 }
 if (localStorage.getItem("imanes"))
-    imanes.pressed = true;
+    enablerBar.active = true;
 invertir.addEventListener("change", () => {
     localStorage.setItem("invertir", invertir.pressed ? "pressed" : "");
     if (invertir.pressed)

@@ -46,9 +46,7 @@ export class EnablerToggleBar extends ToggleBar {
 		super(bar);
 		this.bar.addEventListener(
 			"change",
-			(e) => {
-				if (e.target === this.master) this.refresh();
-			},
+			(e) => { if (e.target === this.master) this.refresh(); },
 			{ signal: this.signal }
 		);
 		this.refresh();
@@ -64,7 +62,7 @@ export class EnablerToggleBar extends ToggleBar {
 		return this.buttons.slice(1);
 	}
 
-	/** true si el resto de botones está habilitado. */
+	/** true si el master está apretado (y por tanto, el resto estan habilitados). */
 	get active(): boolean {
 		return this.master?.pressed ?? false;
 	}

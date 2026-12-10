@@ -21,10 +21,8 @@ export class ToggleBar {
 export class EnablerToggleBar extends ToggleBar {
     constructor(bar) {
         super(bar);
-        this.bar.addEventListener("change", (e) => {
-            if (e.target === this.master)
-                this.refresh();
-        }, { signal: this.signal });
+        this.bar.addEventListener("change", (e) => { if (e.target === this.master)
+            this.refresh(); }, { signal: this.signal });
         this.refresh();
     }
     get master() {
