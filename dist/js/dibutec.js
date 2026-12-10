@@ -49,6 +49,7 @@ function formatearNumero(num, precision = 4) {
     return num.toPrecision(precision);
 }
 function redibujar() {
+    gridLayer.render();
     const f = figures.map(f => {
         const points = f.points.map(p => camara.worldToScreen(p));
         return { tool: f.tool, points };
@@ -57,9 +58,10 @@ function redibujar() {
 }
 nuevo.addEventListener("click", () => {
     figures.length = 0;
-    draw.innerHTML = "";
     command.value = "";
     drawer.cancel();
+    camara.reset();
+    redibujar();
 });
 exclusiveBar.bar.addEventListener("change", () => {
     drawer.tool = exclusiveBar.selected.id;

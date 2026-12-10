@@ -67,7 +67,6 @@ export class GridLayer {
 	private readonly minor: DotPattern;
 	private readonly major: DotPattern;
 	private readonly axes: Axes;
-	private readonly unsubscribe: () => void;
 	private readonly options: Required<GridOptions>;
 
 	constructor(private readonly layer: SVGGElement, private readonly camera: Camera, options: GridOptions = {}) {
@@ -91,7 +90,6 @@ export class GridLayer {
 
 		this.layer.append(defs, this.minor.rect, this.major.rect, this.axes.xAxis, this.axes.yAxis);
 
-		this.unsubscribe = camera.subscribe(() => this.render());
 		this.render();
 	}
 
@@ -125,7 +123,6 @@ export class GridLayer {
 	}
 
 	dispose(): void {
-		this.unsubscribe();
 		this.layer.replaceChildren();
 	}
 
@@ -160,7 +157,7 @@ export class GridLayer {
 		return { xAxis, yAxis }
 	}
 
-	private render(): void {
+	render(): void {
 		const { camera } = this;
 		if (camera.width === 0 || camera.height === 0) return;
 

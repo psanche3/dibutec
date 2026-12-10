@@ -27,7 +27,6 @@ export class Camera {
 	private _center: Point;
 	private _width = 0;
 	private _height = 0;
-	private readonly listeners = new Set<CameraListener>();
 
 	constructor(options: CameraOptions = {}) {
 		this.minZoomLevel = options.minZoomLevel ?? (-2 * ZOOM_FACTOR);	// 0.01
@@ -53,17 +52,10 @@ export class Camera {
 		return this._height;
 	}
 
-	/** Suscribe un listener a los cambios. Devuelve la función para cancelar la suscripción. */
-	subscribe(listener: CameraListener): () => void {
-		this.listeners.add(listener);
-		return () => this.listeners.delete(listener);
-	}
-
 	setViewportSize(width: number, height: number): void {
 		if (width === this._width && height === this._height) return;
 		this._width = width;
 		this._height = height;
-		this.notify();
 	}
 
 	worldToScreen(p: Point): Point {
@@ -80,6 +72,12 @@ export class Camera {
 		};
 	}
 
+	reset() {
+		this.zoomLevel = 0;
+		this._center = { x: 0, y: 0 };
+		this._scale = 1;
+	}
+
 	incZoom(screenPoint: Point, inc: number) {
 		const newZoomLevel = this.clampZoomLevel(this.zoomLevel + inc);
 		if (newZoomLevel === this.zoomLevel) return;
@@ -92,7 +90,6 @@ export class Camera {
 			x: anchorPoint.x - (screenPoint.x - this._width / 2) / this._scale,
 			y: anchorPoint.y + (screenPoint.y - this._height / 2) / this._scale,
 		};
-		this.notify();
 	}
 
 	/** Desplaza la vista. El argumento está en píxeles de pantalla. */
@@ -102,14 +99,9 @@ export class Camera {
 			x: this._center.x - offset.x / this._scale,
 			y: this._center.y + offset.y / this._scale,
 		};
-		this.notify();
 	}
 
 	private clampZoomLevel(zoomLevel: number): number {
 		return Math.min(this.maxZoomLevel, Math.max(this.minZoomLevel, zoomLevel));
-	}
-
-	private notify(): void {
-		for (const listener of this.listeners) listener();
 	}
 }

@@ -22,7 +22,6 @@ export class GridLayer {
     minor;
     major;
     axes;
-    unsubscribe;
     options;
     constructor(layer, camera, options = {}) {
         this.layer = layer;
@@ -44,7 +43,6 @@ export class GridLayer {
         this.axes = this.createAxes();
         defs.append(this.minor.pattern, this.major.pattern);
         this.layer.append(defs, this.minor.rect, this.major.rect, this.axes.xAxis, this.axes.yAxis);
-        this.unsubscribe = camera.subscribe(() => this.render());
         this.render();
     }
     showGrid(show) {
@@ -66,7 +64,6 @@ export class GridLayer {
         return dist <= maxDistancePx ? screen : null;
     }
     dispose() {
-        this.unsubscribe();
         this.layer.replaceChildren();
     }
     createDotPattern(id, radius, color) {

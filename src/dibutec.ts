@@ -67,6 +67,10 @@ function formatearNumero(num: number, precision = 4) {
 }
 
 function redibujar() {
+	// Dibujar rejilla
+	gridLayer.render();
+
+	// Dibujar figuras
 	const f = figures.map(f => {
 		const points = f.points.map(p => camara.worldToScreen(p));
 		return {tool: f.tool, points}
@@ -82,9 +86,10 @@ function redibujar() {
 // TODO: detectar si ha habido cambios y preguntar si se quiere guardar
 nuevo.addEventListener("click", () => {
 	figures.length = 0;
-	draw.innerHTML = "";
 	command.value = "";
 	drawer.cancel();
+	camara.reset();
+	redibujar();
 });
 
 // Seleccionar figura
@@ -98,7 +103,6 @@ drawing.addEventListener("wheel", (e: WheelEvent) => {
 		const rect = drawing.getBoundingClientRect();
 		const point = snap({ x: e.clientX - rect.left, y: e.clientY - rect.top });
 		camara.incZoom(point, e.deltaY < 0 ? 1 : -1);
-
 		redibujar();
 	},
 	{ passive: false },
