@@ -28,5 +28,6 @@ type SArc = {
 //type SShape = SPoint | SLine | SCircle | SArc;
 type SShape = {
 	tool: string;
+	strong: boolean;
 	points: Point[];
 }

@@ -19,10 +19,10 @@ const gridLayer = new GridLayer(grid, camara);
 const drawer = new SvgDrawer(
 	document.querySelector("svg")!,
 	{
-		onCreate: (tool, points) => {
+		onCreate: (tool, strong, points) => {
 			for (let i = 0; i < points.length; ++i) points[i] = camara.screenToWorld(points[i]);
 			//console.log("Creado:", tool, points);
-			figures.push({tool, points});
+			figures.push({tool, strong, points});
 		},
 		layer: draw,
 		snap,
@@ -73,7 +73,7 @@ function redibujar() {
 	// Dibujar figuras
 	const f = figures.map(f => {
 		const points = f.points.map(p => camara.worldToScreen(p));
-		return {tool: f.tool, points}
+		return {tool: f.tool, strong: f.strong, points}
 	});
 	drawer.draw(f);
 }

@@ -23,7 +23,7 @@ export type SvgDrawerOptions = {
 	/** Grupo donde se añaden las figuras (por defecto, el propio <svg>). */
 	layer?: SVGGElement | SVGSVGElement;
 	/** Se llama cada vez que se completa una figura. */
-	onCreate?: (tool: string, points: Point[]) => void;
+	onCreate?: (tool: string, strong: boolean, points: Point[]) => void;
 	/** Distancia mínima (en unidades del SVG) respecto al primer punto. Por defecto 1. */
 	minDistance?: number;
 	/** Sentido del arco desde el ángulo inicial al final. Por defecto "counterclockwise". */
@@ -168,7 +168,7 @@ export class SvgDrawer {
 			const shape = tool.create(f.points, { ccw: this.#ccw });
 			if (!shape) return; // degenerada (p. ej. arco con ángulo final == inicial)
 			shape.classList.add("svg-shape");
-			//if (this.#strong) shape.classList.add("strong");
+			if (f.strong) shape.classList.add("strong");
 			this.layer.appendChild(shape);
 		}
 	}
@@ -218,7 +218,7 @@ export class SvgDrawer {
 		const shape = tool.create(pts, { ccw: this.#ccw });
 		if (!shape) return; // degenerada (p. ej. arco con ángulo final == inicial)
 
-		this.#onCreate?.(this.#tool, pts);
+		this.#onCreate?.(this.#tool, this.#strong, pts);
 		this.cancel();
 		shape.classList.add("svg-shape");
 		if (this.#strong) shape.classList.add("strong");

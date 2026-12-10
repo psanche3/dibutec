@@ -1,4 +1,3 @@
-Al reiniciar dibuix, centrar i posar escala 1:1
 Crear array de punts singulars
 
 Poder posar dades amb el teclat (i ESC)

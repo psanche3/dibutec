@@ -99,6 +99,8 @@ export class SvgDrawer {
             if (!shape)
                 return;
             shape.classList.add("svg-shape");
+            if (f.strong)
+                shape.classList.add("strong");
             this.layer.appendChild(shape);
         }
     }
@@ -134,7 +136,7 @@ export class SvgDrawer {
         const shape = tool.create(pts, { ccw: this.#ccw });
         if (!shape)
             return;
-        this.#onCreate?.(this.#tool, pts);
+        this.#onCreate?.(this.#tool, this.#strong, pts);
         this.cancel();
         shape.classList.add("svg-shape");
         if (this.#strong)
