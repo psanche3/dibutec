@@ -63,7 +63,7 @@ export class SvgDrawer {
     #preview = [];
     #strong = false;
     #snap;
-    #shapePoints = [];
+    #updatePosition;
     constructor(svg, options = {}) {
         this.svg = svg;
         this.layer = options.layer ?? svg;
@@ -71,6 +71,7 @@ export class SvgDrawer {
         this.#ccw = (options.arcDirection ?? "counterclockwise") === "counterclockwise";
         this.#onCreate = options.onCreate;
         this.#snap = options.snap;
+        this.#updatePosition = options.updatePosition;
         const opts = { signal: this.#abort.signal };
         svg.addEventListener("click", this.#onClick, opts);
         svg.addEventListener("pointermove", this.#onMove, opts);
@@ -95,7 +96,6 @@ export class SvgDrawer {
     }
     cancel() {
         this.#points = [];
-        this.#shapePoints = [];
         this.#clearPreview();
     }
     dispose() {
@@ -133,15 +133,19 @@ export class SvgDrawer {
             this.#points = [p];
     };
     #onMove = (e) => {
-        if (!this.#tool || this.#points.length === 0)
+        const lastPoint = this.#toSnapPoint(e);
+        if (!this.#tool || this.#points.length === 0) {
+            this.#updatePosition(lastPoint, lastPoint);
             return;
+        }
         const def = TOOLS[this.#tool];
         this.#clearPreview();
-        this.#preview = def.preview([...this.#points, this.#toSnapPoint(e)], { ccw: this.#ccw });
+        this.#preview = def.preview([...this.#points, lastPoint], { ccw: this.#ccw });
         for (const item of this.#preview) {
             item.classList.add("svg-preview");
             this.layer.appendChild(item);
         }
+        this.#updatePosition(this.#points[0], lastPoint);
     };
     #onContextMenu = (e) => {
         if (!this.drawing)

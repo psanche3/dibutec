@@ -77,7 +77,7 @@ export class Camera {
     }
     notify() {
         for (const listener of this.listeners)
-            listener(this);
+            listener();
     }
 }
 //# sourceMappingURL=Camera.js.map

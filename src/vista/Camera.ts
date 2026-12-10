@@ -1,4 +1,4 @@
-export type CameraListener = (camera: Camera) => void;
+export type CameraListener = Function;
 
 export type CameraOptions = {
 	minZoomLevel?: number;
@@ -110,6 +110,6 @@ export class Camera {
 	}
 
 	private notify(): void {
-		for (const listener of this.listeners) listener(this);
+		for (const listener of this.listeners) listener();
 	}
 }

@@ -19,9 +19,8 @@ const drawer = new SvgDrawer(
 	{
 		onCreate: (shape, tool) => console.log("Creado:", tool, shape),
 		layer: draw,
-		//rejilla: gridLayer,
-		//camara,
-		snap
+		snap,
+		updatePosition
 	});
 
 function snap(p: Point): Point {
@@ -42,15 +41,12 @@ function syncViewportSize(): void {
 new ResizeObserver(syncViewportSize).observe(drawing);
 syncViewportSize();
 
-let prevWorldPointer = { x: 0, y: 0 };
-let lastWorldPointer = { x: 0, y: 0 };
-let lastDrawingPointer = { x: 0, y: 0 };
-
-function updateStatus(): void {
-	const w = lastWorldPointer;
-	posicion.textContent = `${formatearNumero(w.x, 4)}, ${formatearNumero(w.y, 4)}`;
-	const d = dist(prevWorldPointer, lastWorldPointer);
-	const a = angle(prevWorldPointer, lastWorldPointer);
+function updatePosition(prev: Point, last: Point): void {
+	prev = camara.screenToWorld(prev);
+	last = camara.screenToWorld(last);
+	posicion.textContent = `${formatearNumero(last.x, 4)}, ${formatearNumero(last.y, 4)}`;
+	const d = dist(prev, last);
+	const a = angle(prev, last);
 	distancia.innerHTML = `D ${formatearNumero(d, 4)} &nbsp; A ${formatearNumero(a, 4)}`;
 }
 
@@ -62,10 +58,6 @@ function formatearNumero(num: number, precision = 4) {
 
 	return num.toPrecision(precision);
 }
-
-
-camara.subscribe(updateStatus);
-updateStatus();
 
 
 // GESTORES DE EVENTOS
@@ -83,36 +75,17 @@ exclusiveBar.bar.addEventListener("change", () => {
 	drawer.tool = exclusiveBar.selected!.id;
 });
 
-// Movimiento del ratón
-drawing.addEventListener("pointermove", (e: PointerEvent) => {
-	const rect = drawing.getBoundingClientRect();
-	lastDrawingPointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-	lastWorldPointer = camara.screenToWorld(lastDrawingPointer);
-	if (rejilla.pressed && imanes.pressed) {
-		const snapped = gridLayer.snap(lastDrawingPointer, DIST_IMAN);   // imán de 12 px
-		if (snapped) {
-			lastDrawingPointer = snapped;
-			lastWorldPointer = camara.screenToWorld(snapped);
-		}
-	}
-	updateStatus();
-});
-
-drawing.addEventListener("pointerdown", (e: PointerEvent) => {
-	if (drawer.tool === "arc" && drawer.points.length == 1) return;
-	prevWorldPointer = lastWorldPointer;
-	updateStatus();
-	//console.log("Update: "+lastWorldPointer.x+","+lastWorldPointer.y);
-});
-
 // Zoom con la rueda
 drawing.addEventListener("wheel", (e: WheelEvent) => {
 		e.preventDefault();
-		camara.incZoom(lastDrawingPointer, e.deltaY < 0 ? 1 : -1);
+		const rect = drawing.getBoundingClientRect();
+		const point = snap({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+		camara.incZoom(point, e.deltaY < 0 ? 1 : -1);
 	},
 	{ passive: false },
 );
 
+// Tecla cuando el workspace tiene el foco (ampliar y reducir)
 workspace.addEventListener("keydown", (ev) => {
 	if (ev.key != "+" && ev.key != "-") return;
 		
@@ -123,6 +96,7 @@ workspace.addEventListener("keydown", (ev) => {
 // Redimensionar ventana
 window.addEventListener("resize", syncViewportSize);
 
+// Tecla en cualquier lugar de la ventana (Escape, ...)
 window.addEventListener("keydown", (ev) => {
 	if (ev.key === "Escape" && drawer.drawing) drawer.cancel();
 });

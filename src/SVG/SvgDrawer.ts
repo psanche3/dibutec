@@ -17,7 +17,6 @@
  */
 
 import { Camera } from "../vista/Camera.js";
-import { GridLayer } from "../vista/GridLayer.js";
 import { radians, arcPath, dist, el, guideLine, onCircle } from "./SvgAuxiliar.js";
 
 export type SvgDrawerOptions = {
@@ -30,9 +29,9 @@ export type SvgDrawerOptions = {
 	/** Sentido del arco desde el ángulo inicial al final. Por defecto "counterclockwise". */
 	arcDirection?: "clockwise" | "counterclockwise";
 
-	//rejilla?: GridLayer;
 	//camara?: Camera;
 	snap?: (p: Point) => Point;
+	updatePosition?: (prev: Point, last: Point) => void;
 }
 
 // ---------- Definición de cada herramienta ----------
@@ -113,8 +112,6 @@ export class SvgDrawer {
 	readonly #minDistance: number;
 	readonly #ccw: boolean;
 	readonly #onCreate?: SvgDrawerOptions["onCreate"];
-	//readonly #rejilla: GridLayer;
-	//readonly #camara: Camera;
 
 	#tool: string | null = null;
 	#points: Point[] = [];
@@ -122,8 +119,9 @@ export class SvgDrawer {
 	#strong: boolean = false;
 
 	#snap: (p: Point) => Point;	// Función para enganchar el punto al imán más cercano
+	#updatePosition: (prev: Point, last: Point) => void;	// Función para actualizar posición, distancia y angulo
 
-	#shapePoints: Point[] = [];	// Puntos de la figura que se está creando (coordenadas del mundo)
+	//#shapePoints: Point[] = [];	// Puntos de la figura que se está creando (coordenadas del mundo)
 	// TODO: crear método para guardar los shapePoints, 
 	// convertirlos a coordenadas de pantalla (drawing), 
 	// convertir a SVG y dibujar
@@ -134,9 +132,8 @@ export class SvgDrawer {
 		this.#minDistance = options.minDistance ?? 1e-6;
 		this.#ccw = (options.arcDirection ?? "counterclockwise") === "counterclockwise";
 		this.#onCreate = options.onCreate;
-		//this.#rejilla = options.rejilla!;
-		//this.#camara = options.camara!;
 		this.#snap = options.snap!;
+		this.#updatePosition = options.updatePosition!;
 
 		const opts = { signal: this.#abort.signal };
 		svg.addEventListener("click", this.#onClick, opts);
@@ -171,7 +168,7 @@ export class SvgDrawer {
 	/** Descarta la figura en curso. */
 	cancel(): void {
 		this.#points = [];
-		this.#shapePoints = [];
+		//this.#shapePoints = [];
 		this.#clearPreview();
 	}
 
@@ -220,15 +217,20 @@ export class SvgDrawer {
 	};
 
 	#onMove = (e: MouseEvent): void => {
-		if (!this.#tool || this.#points.length === 0) return;
-		const def = TOOLS[this.#tool];
+		const lastPoint = this.#toSnapPoint(e);
+		if (!this.#tool || this.#points.length === 0) {
+			this.#updatePosition(lastPoint, lastPoint);
+			return;
+		}
 
+		const def = TOOLS[this.#tool];
 		this.#clearPreview();
-		this.#preview = def.preview([...this.#points, this.#toSnapPoint(e)], { ccw: this.#ccw });
+		this.#preview = def.preview([...this.#points, lastPoint], { ccw: this.#ccw });
 		for (const item of this.#preview) {
 			item.classList.add("svg-preview");
 			this.layer.appendChild(item);
 		}
+		this.#updatePosition(this.#points[0], lastPoint);
 	};
 
 	#onContextMenu = (e: MouseEvent): void => {

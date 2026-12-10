@@ -10,7 +10,8 @@ const gridLayer = new GridLayer(grid, camara);
 const drawer = new SvgDrawer(document.querySelector("svg"), {
     onCreate: (shape, tool) => console.log("Creado:", tool, shape),
     layer: draw,
-    snap
+    snap,
+    updatePosition
 });
 function snap(p) {
     if (rejilla.pressed && imanes.pressed) {
@@ -26,14 +27,12 @@ function syncViewportSize() {
 }
 new ResizeObserver(syncViewportSize).observe(drawing);
 syncViewportSize();
-let prevWorldPointer = { x: 0, y: 0 };
-let lastWorldPointer = { x: 0, y: 0 };
-let lastDrawingPointer = { x: 0, y: 0 };
-function updateStatus() {
-    const w = lastWorldPointer;
-    posicion.textContent = `${formatearNumero(w.x, 4)}, ${formatearNumero(w.y, 4)}`;
-    const d = dist(prevWorldPointer, lastWorldPointer);
-    const a = angle(prevWorldPointer, lastWorldPointer);
+function updatePosition(prev, last) {
+    prev = camara.screenToWorld(prev);
+    last = camara.screenToWorld(last);
+    posicion.textContent = `${formatearNumero(last.x, 4)}, ${formatearNumero(last.y, 4)}`;
+    const d = dist(prev, last);
+    const a = angle(prev, last);
     distancia.innerHTML = `D ${formatearNumero(d, 4)} &nbsp; A ${formatearNumero(a, 4)}`;
 }
 function formatearNumero(num, precision = 4) {
@@ -43,8 +42,6 @@ function formatearNumero(num, precision = 4) {
         return num.toExponential(precision - 1);
     return num.toPrecision(precision);
 }
-camara.subscribe(updateStatus);
-updateStatus();
 nuevo.addEventListener("click", () => {
     draw.innerHTML = "";
     command.value = "";
@@ -53,28 +50,11 @@ nuevo.addEventListener("click", () => {
 exclusiveBar.bar.addEventListener("change", () => {
     drawer.tool = exclusiveBar.selected.id;
 });
-drawing.addEventListener("pointermove", (e) => {
-    const rect = drawing.getBoundingClientRect();
-    lastDrawingPointer = { x: e.clientX - rect.left, y: e.clientY - rect.top };
-    lastWorldPointer = camara.screenToWorld(lastDrawingPointer);
-    if (rejilla.pressed && imanes.pressed) {
-        const snapped = gridLayer.snap(lastDrawingPointer, DIST_IMAN);
-        if (snapped) {
-            lastDrawingPointer = snapped;
-            lastWorldPointer = camara.screenToWorld(snapped);
-        }
-    }
-    updateStatus();
-});
-drawing.addEventListener("pointerdown", (e) => {
-    if (drawer.tool === "arc" && drawer.points.length == 1)
-        return;
-    prevWorldPointer = lastWorldPointer;
-    updateStatus();
-});
 drawing.addEventListener("wheel", (e) => {
     e.preventDefault();
-    camara.incZoom(lastDrawingPointer, e.deltaY < 0 ? 1 : -1);
+    const rect = drawing.getBoundingClientRect();
+    const point = snap({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+    camara.incZoom(point, e.deltaY < 0 ? 1 : -1);
 }, { passive: false });
 workspace.addEventListener("keydown", (ev) => {
     if (ev.key != "+" && ev.key != "-")
