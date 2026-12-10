@@ -1,6 +1,5 @@
 Al reiniciar dibuix, centrar i posar escala 1:1
-Crear array d'elements i punts singulars
-Redibuixar elements a escala al redimensionar i reescalar
+Crear array de punts singulars
 
 Poder posar dades amb el teclat (i ESC)
 Mostrar les diferents opcions segons en quin pas estem al dibuixar la figura
@@ -9,7 +8,7 @@ Mostrar els punts iman amb diferents dibuixos (creu, triangle, cercle...) segons
 Mostrar escala actual
 
 Afegir botó per tornar a escala 1:1 i centrar eixos
-Afegir botó per adaptar l'escala i el centre al dibuix existen (si no hi ha cap figura, fer el mateix que l'anterior)
+Afegir botó per adaptar l'escala i el centre al dibuix existent (si no hi ha cap figura, fer el mateix que l'anterior)
 
 Afegir botons per fer paral·leles i perpendiculars
 Afegir botons per fer acotacions (i text?)

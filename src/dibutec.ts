@@ -11,13 +11,19 @@ const DIST_IMAN = 12;
 // Escala 1, (0,0) en el centro de la vista, Y hacia arriba.
 const camara = new Camera({ zoomLevel: 0, minZoomLevel: -32, maxZoomLevel: 48 });
 
+const figures: SShape[] = [];
+
 // Capas
 const gridLayer = new GridLayer(grid, camara);
 
 const drawer = new SvgDrawer(
 	document.querySelector("svg")!,
 	{
-		onCreate: (shape, tool) => console.log("Creado:", tool, shape),
+		onCreate: (tool, points) => {
+			for (let i = 0; i < points.length; ++i) points[i] = camara.screenToWorld(points[i]);
+			//console.log("Creado:", tool, points);
+			figures.push({tool, points});
+		},
 		layer: draw,
 		snap,
 		updatePosition
@@ -36,6 +42,7 @@ drawer.tool = "select";
 // Tamaño del área de dibujo
 function syncViewportSize(): void {
 	camara.setViewportSize(drawing.clientWidth, drawing.clientHeight);
+	redibujar();
 }
 
 new ResizeObserver(syncViewportSize).observe(drawing);
@@ -59,12 +66,22 @@ function formatearNumero(num: number, precision = 4) {
 	return num.toPrecision(precision);
 }
 
+function redibujar() {
+	const f = figures.map(f => {
+		const points = f.points.map(p => camara.worldToScreen(p));
+		return {tool: f.tool, points}
+	});
+	drawer.draw(f);
+}
+
+
 
 // GESTORES DE EVENTOS
 
 // Reiniciar
 // TODO: detectar si ha habido cambios y preguntar si se quiere guardar
 nuevo.addEventListener("click", () => {
+	figures.length = 0;
 	draw.innerHTML = "";
 	command.value = "";
 	drawer.cancel();
@@ -81,6 +98,8 @@ drawing.addEventListener("wheel", (e: WheelEvent) => {
 		const rect = drawing.getBoundingClientRect();
 		const point = snap({ x: e.clientX - rect.left, y: e.clientY - rect.top });
 		camara.incZoom(point, e.deltaY < 0 ? 1 : -1);
+
+		redibujar();
 	},
 	{ passive: false },
 );
@@ -113,7 +132,6 @@ if (localStorage.getItem("rejilla")) {
 	rejilla.pressed = true;
 	gridLayer.showGrid(true);
 }
-//gridLayer.showGrid(rejilla.pressed);
 if (localStorage.getItem("grosor")) {
 	grosor.pressed = true;
 	drawer.setStrong(true);

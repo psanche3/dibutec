@@ -91,6 +91,17 @@ export class SvgDrawer {
     get drawing() {
         return this.#points.length > 0;
     }
+    draw(figures) {
+        this.layer.innerHTML = "";
+        for (let f of figures) {
+            const tool = TOOLS[f.tool];
+            const shape = tool.create(f.points, { ccw: this.#ccw });
+            if (!shape)
+                return;
+            shape.classList.add("svg-shape");
+            this.layer.appendChild(shape);
+        }
+    }
     setStrong(strong) {
         this.#strong = strong;
     }
@@ -123,12 +134,12 @@ export class SvgDrawer {
         const shape = tool.create(pts, { ccw: this.#ccw });
         if (!shape)
             return;
+        this.#onCreate?.(this.#tool, pts);
         this.cancel();
         shape.classList.add("svg-shape");
         if (this.#strong)
             shape.classList.add("strong");
         this.layer.appendChild(shape);
-        this.#onCreate?.(shape, this.#tool);
         if (this.#tool == "line")
             this.#points = [p];
     };

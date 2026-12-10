@@ -23,7 +23,7 @@ export type SvgDrawerOptions = {
 	/** Grupo donde se añaden las figuras (por defecto, el propio <svg>). */
 	layer?: SVGGElement | SVGSVGElement;
 	/** Se llama cada vez que se completa una figura. */
-	onCreate?: (shape: SVGElement, tool: string) => void;
+	onCreate?: (tool: string, points: Point[]) => void;
 	/** Distancia mínima (en unidades del SVG) respecto al primer punto. Por defecto 1. */
 	minDistance?: number;
 	/** Sentido del arco desde el ángulo inicial al final. Por defecto "counterclockwise". */
@@ -161,6 +161,18 @@ export class SvgDrawer {
 		return this.#points.length > 0;
 	}
 
+	draw(figures: SShape[]): void {
+		this.layer.innerHTML = "";
+		for (let f of figures) {
+			const tool = TOOLS[f.tool];
+			const shape = tool.create(f.points, { ccw: this.#ccw });
+			if (!shape) return; // degenerada (p. ej. arco con ángulo final == inicial)
+			shape.classList.add("svg-shape");
+			//if (this.#strong) shape.classList.add("strong");
+			this.layer.appendChild(shape);
+		}
+	}
+
 	setStrong(strong: boolean) {
 		this.#strong = strong;
 	}
@@ -206,11 +218,11 @@ export class SvgDrawer {
 		const shape = tool.create(pts, { ccw: this.#ccw });
 		if (!shape) return; // degenerada (p. ej. arco con ángulo final == inicial)
 
+		this.#onCreate?.(this.#tool, pts);
 		this.cancel();
 		shape.classList.add("svg-shape");
 		if (this.#strong) shape.classList.add("strong");
 		this.layer.appendChild(shape);
-		this.#onCreate?.(shape, this.#tool);
 
 		// Si es una linea, añadir primer punto para la siguiente
 		if (this.#tool == "line") this.#points = [p];

@@ -6,9 +6,14 @@ import { simulacio } from "./simulacion/simulacio.js";
 import { dist, angle } from "./SVG/SvgAuxiliar.js";
 const DIST_IMAN = 12;
 const camara = new Camera({ zoomLevel: 0, minZoomLevel: -32, maxZoomLevel: 48 });
+const figures = [];
 const gridLayer = new GridLayer(grid, camara);
 const drawer = new SvgDrawer(document.querySelector("svg"), {
-    onCreate: (shape, tool) => console.log("Creado:", tool, shape),
+    onCreate: (tool, points) => {
+        for (let i = 0; i < points.length; ++i)
+            points[i] = camara.screenToWorld(points[i]);
+        figures.push({ tool, points });
+    },
     layer: draw,
     snap,
     updatePosition
@@ -24,6 +29,7 @@ function snap(p) {
 drawer.tool = "select";
 function syncViewportSize() {
     camara.setViewportSize(drawing.clientWidth, drawing.clientHeight);
+    redibujar();
 }
 new ResizeObserver(syncViewportSize).observe(drawing);
 syncViewportSize();
@@ -42,7 +48,15 @@ function formatearNumero(num, precision = 4) {
         return num.toExponential(precision - 1);
     return num.toPrecision(precision);
 }
+function redibujar() {
+    const f = figures.map(f => {
+        const points = f.points.map(p => camara.worldToScreen(p));
+        return { tool: f.tool, points };
+    });
+    drawer.draw(f);
+}
 nuevo.addEventListener("click", () => {
+    figures.length = 0;
     draw.innerHTML = "";
     command.value = "";
     drawer.cancel();
@@ -55,6 +69,7 @@ drawing.addEventListener("wheel", (e) => {
     const rect = drawing.getBoundingClientRect();
     const point = snap({ x: e.clientX - rect.left, y: e.clientY - rect.top });
     camara.incZoom(point, e.deltaY < 0 ? 1 : -1);
+    redibujar();
 }, { passive: false });
 workspace.addEventListener("keydown", (ev) => {
     if (ev.key != "+" && ev.key != "-")
