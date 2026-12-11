@@ -98,6 +98,10 @@ export class GridLayer {
 		this.render();
 	}
 
+	get visible() {
+		return this.options.showGrid;
+	}
+
 	/** Paso menor actual de la rejilla, en unidades del mundo. */
 	get step(): number {
 		return computeGridSteps(this.camera.scale, this.options.minSpacingPx).minor;

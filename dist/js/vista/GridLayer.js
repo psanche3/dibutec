@@ -49,6 +49,9 @@ export class GridLayer {
         this.options.showGrid = show;
         this.render();
     }
+    get visible() {
+        return this.options.showGrid;
+    }
     get step() {
         return computeGridSteps(this.camera.scale, this.options.minSpacingPx).minor;
     }

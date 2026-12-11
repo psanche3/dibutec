@@ -69,7 +69,6 @@ if (localStorage.getItem("invertir")) {
 }
 if (localStorage.getItem("rejilla")) {
 	rejilla.pressed = true;
-	//gridLayer.showGrid(true);
 	drawer.showGrid(true);
 }
 if (localStorage.getItem("grosor")) {
@@ -88,7 +87,6 @@ invertir.addEventListener("change", () => {
 
 rejilla.addEventListener("change", () => {
 	localStorage.setItem("rejilla", rejilla.pressed ? "pressed" : "");
-	//gridLayer.showGrid(rejilla.pressed);
 	drawer.showGrid(rejilla.pressed);
 });
 

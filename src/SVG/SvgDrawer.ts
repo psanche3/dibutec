@@ -25,7 +25,7 @@ export type SvgDrawerOptions = {
 	minDistance?: number;
 	/** Sentido del arco desde el ángulo inicial al final. Por defecto "counterclockwise". */
 	arcDirection?: "clockwise" | "counterclockwise";
-
+	/** Método para mostrar la posición del ratón en la vista */
 	updatePosition?: (prev: Point, last: Point) => void;
 }
 
@@ -122,17 +122,12 @@ export class SvgDrawer {
 
 	#updatePosition: (prev: Point, last: Point) => void;	// Función para actualizar posición, distancia y angulo
 
-	//#shapePoints: Point[] = [];	// Puntos de la figura que se está creando (coordenadas del mundo)
-	// TODO: crear método para guardar los shapePoints, 
-	// convertirlos a coordenadas de pantalla (drawing), 
-	// convertir a SVG y dibujar
-
 	constructor(svg: SVGElement, grid: SVGGElement, layer: SVGGElement, options: SvgDrawerOptions = {}) {
 		this.#camara = new Camera();
 		this.#svg = svg;
 		this.#grid = new GridLayer(grid, this.#camara);
 		this.#layer = layer;
-		this.#minDistance = options.minDistance ?? 1e-6;
+		this.#minDistance = options.minDistance ?? 1;
 		this.#ccw = (options.arcDirection ?? "counterclockwise") === "counterclockwise";
 		this.#updatePosition = options.updatePosition!;
 
@@ -237,11 +232,11 @@ export class SvgDrawer {
 	}
 
 	#snap(p: Point): Point {
-		// TODO: obtenir les dades de grid (i de imans quan es configuri aquí)
-		//if (rejilla.pressed && imanes.pressed) {
+		// TODO: obtenir les dades de imans quan es configuri
+		if (this.#grid.visible/* && imanes.pressed*/) {
 			const snapped = this.#grid.snap(p, DIST_IMAN);   // imán de 12 px
 			if (snapped) return snapped;
-		//}
+		}
 		return p;
 	}
 
@@ -261,12 +256,10 @@ export class SvgDrawer {
 		const tool = TOOLS[this.#tool];
 		if (!tool) return;
 
-		let p = this.#toSnapPoint(e);
+		const p = this.#camara.screenToWorld(this.#toSnapPoint(e));
 
 		// Ignorar un clic en el mismo punto que el anterior
-		//if (this.#points.length > 0 && dist(p, this.#points[this.#points.length - 1]) < this.#minDistance) return;
-
-		p = this.#camara.screenToWorld(p);
+		if (this.#points.length > 0 && dist(this.#camara.worldToScreen(p), this.#camara.worldToScreen(this.#points[this.#points.length - 1])) < this.#minDistance) return;
 
 		const pts = [...this.#points, p];
 		if (pts.length < tool.clicks) {

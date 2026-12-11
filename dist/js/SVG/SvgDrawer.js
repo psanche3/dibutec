@@ -74,7 +74,7 @@ export class SvgDrawer {
         this.#svg = svg;
         this.#grid = new GridLayer(grid, this.#camara);
         this.#layer = layer;
-        this.#minDistance = options.minDistance ?? 1e-6;
+        this.#minDistance = options.minDistance ?? 1;
         this.#ccw = (options.arcDirection ?? "counterclockwise") === "counterclockwise";
         this.#updatePosition = options.updatePosition;
         const opts = { signal: this.#abort.signal };
@@ -151,9 +151,11 @@ export class SvgDrawer {
         }
     }
     #snap(p) {
-        const snapped = this.#grid.snap(p, DIST_IMAN);
-        if (snapped)
-            return snapped;
+        if (this.#grid.visible) {
+            const snapped = this.#grid.snap(p, DIST_IMAN);
+            if (snapped)
+                return snapped;
+        }
         return p;
     }
     #toSnapPoint(e) {
@@ -169,8 +171,9 @@ export class SvgDrawer {
         const tool = TOOLS[this.#tool];
         if (!tool)
             return;
-        let p = this.#toSnapPoint(e);
-        p = this.#camara.screenToWorld(p);
+        const p = this.#camara.screenToWorld(this.#toSnapPoint(e));
+        if (this.#points.length > 0 && dist(this.#camara.worldToScreen(p), this.#camara.worldToScreen(this.#points[this.#points.length - 1])) < this.#minDistance)
+            return;
         const pts = [...this.#points, p];
         if (pts.length < tool.clicks) {
             this.#points = pts;
