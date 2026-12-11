@@ -44,6 +44,12 @@ export class Camera {
             y: this._center.y - (p.y - this._height / 2) / this._scale,
         };
     }
+    pointsToScreen(points) {
+        return points.map(p => this.worldToScreen(p));
+    }
+    pointsToWorld(points) {
+        return points.map(p => this.screenToWorld(p));
+    }
     reset() {
         this.zoomLevel = 0;
         this._center = { x: 0, y: 0 };

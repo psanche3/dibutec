@@ -72,6 +72,14 @@ export class Camera {
 		};
 	}
 
+	pointsToScreen(points: Point[]) {
+		return points.map(p => this.worldToScreen(p));
+	}
+
+	pointsToWorld(points: Point[]) {
+		return points.map(p => this.screenToWorld(p));
+	}
+
 	reset() {
 		this.zoomLevel = 0;
 		this._center = { x: 0, y: 0 };

@@ -114,8 +114,7 @@ export class SvgDrawer {
         this.#layer.innerHTML = "";
         for (let f of this.#figures) {
             const tool = TOOLS[f.tool];
-            const p = f.points.map(p => this.#camara.worldToScreen(p));
-            const shape = tool.create(p, { ccw: this.#ccw });
+            const shape = tool.create(this.#camara.pointsToScreen(f.points), { ccw: this.#ccw });
             if (!shape)
                 return;
             shape.classList.add("svg-shape");
@@ -148,10 +147,7 @@ export class SvgDrawer {
         return this.#snap({ x: e.clientX - rect.left, y: e.clientY - rect.top });
     }
     #onCreate(tool, strong, points) {
-        const p = [];
-        for (let i = 0; i < points.length; ++i)
-            p.push(this.#camara.screenToWorld(points[i]));
-        this.#figures.push({ tool, strong, points: p });
+        this.#figures.push({ tool, strong, points: this.#camara.pointsToWorld(points) });
     }
     #onClick = (e) => {
         if (!this.#tool)
@@ -170,7 +166,7 @@ export class SvgDrawer {
         const shape = tool.create(pts, { ccw: this.#ccw });
         if (!shape)
             return;
-        this.#onCreate?.(this.#tool, this.#strong, pts);
+        this.#onCreate(this.#tool, this.#strong, pts);
         this.cancel();
         shape.classList.add("svg-shape");
         if (this.#strong)
@@ -185,9 +181,9 @@ export class SvgDrawer {
             this.#updatePosition(this.#camara.screenToWorld(lastPoint), this.#camara.screenToWorld(lastPoint));
             return;
         }
-        const def = TOOLS[this.#tool];
+        const tool = TOOLS[this.#tool];
         this.#clearPreview();
-        this.#preview = def.preview([...this.#points, lastPoint], { ccw: this.#ccw });
+        this.#preview = tool.preview([...this.#points, lastPoint], { ccw: this.#ccw });
         for (const item of this.#preview) {
             item.classList.add("svg-preview");
             this.#layer.appendChild(item);

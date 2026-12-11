@@ -192,8 +192,7 @@ export class SvgDrawer {
 		this.#layer.innerHTML = "";
 		for (let f of this.#figures) {
 			const tool = TOOLS[f.tool];
-			const p = f.points.map(p => this.#camara.worldToScreen(p));
-			const shape = tool.create(p, { ccw: this.#ccw });
+			const shape = tool.create(this.#camara.pointsToScreen(f.points), { ccw: this.#ccw });
 			if (!shape) return; // degenerada (p. ej. arco con ángulo final == inicial)
 			shape.classList.add("svg-shape");
 			if (f.strong) shape.classList.add("strong");
@@ -223,6 +222,7 @@ export class SvgDrawer {
 	// ---------- Internos ----------
 
 	#snap(p: Point): Point {
+		// TODO: obtenir les dades de grid (i de imans quan es configuri aquí)
 		//if (rejilla.pressed && imanes.pressed) {
 			const snapped = this.#grid.snap(p, DIST_IMAN);   // imán de 12 px
 			if (snapped) return snapped;
@@ -238,9 +238,7 @@ export class SvgDrawer {
 
 	#onCreate(tool: string, strong: boolean, points: Point[]) {
 		// TODO: cuando se guarden los puntos en coordenades del mundo no será necesario convertirlos
-		const p = [];
-		for (let i = 0; i < points.length; ++i) p.push(this.#camara.screenToWorld(points[i]));
-		this.#figures.push({tool, strong, points: p});
+		this.#figures.push({tool, strong, points: this.#camara.pointsToWorld(points)});
 	}
 
 	#onClick = (e: MouseEvent): void => {
@@ -263,7 +261,7 @@ export class SvgDrawer {
 		const shape = tool.create(pts, { ccw: this.#ccw });
 		if (!shape) return; // degenerada (p. ej. arco con ángulo final == inicial)
 
-		this.#onCreate?.(this.#tool, this.#strong, pts);
+		this.#onCreate(this.#tool, this.#strong, pts);
 		this.cancel();
 		shape.classList.add("svg-shape");
 		if (this.#strong) shape.classList.add("strong");
@@ -280,9 +278,9 @@ export class SvgDrawer {
 			return;
 		}
 
-		const def = TOOLS[this.#tool];
+		const tool = TOOLS[this.#tool];
 		this.#clearPreview();
-		this.#preview = def.preview([...this.#points, lastPoint], { ccw: this.#ccw });
+		this.#preview = tool.preview([...this.#points, lastPoint], { ccw: this.#ccw });
 		for (const item of this.#preview) {
 			item.classList.add("svg-preview");
 			this.#layer.appendChild(item);
