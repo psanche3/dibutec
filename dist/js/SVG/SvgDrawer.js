@@ -65,6 +65,7 @@ export class SvgDrawer {
     #ccw;
     #tool = null;
     #points = [];
+    #lastPoint = { x: 0, y: 0 };
     #preview = [];
     #strong = false;
     #updatePosition;
@@ -122,6 +123,8 @@ export class SvgDrawer {
                 shape.classList.add("strong");
             this.#layer.appendChild(shape);
         }
+        if (this.drawing)
+            this.#drawPreview();
     }
     setStrong(strong) {
         this.#strong = strong;
@@ -136,6 +139,17 @@ export class SvgDrawer {
         this.#camara.reset();
         this.draw();
     }
+    #drawPreview() {
+        if (!this.#tool)
+            return;
+        const tool = TOOLS[this.#tool];
+        this.#clearPreview();
+        this.#preview = tool.preview(this.#camara.pointsToScreen([...this.#points, this.#lastPoint]), { ccw: this.#ccw });
+        for (const item of this.#preview) {
+            item.classList.add("svg-preview");
+            this.#layer.appendChild(item);
+        }
+    }
     #snap(p) {
         const snapped = this.#grid.snap(p, DIST_IMAN);
         if (snapped)
@@ -147,7 +161,7 @@ export class SvgDrawer {
         return this.#snap({ x: e.clientX - rect.left, y: e.clientY - rect.top });
     }
     #onCreate(tool, strong, points) {
-        this.#figures.push({ tool, strong, points: this.#camara.pointsToWorld(points) });
+        this.#figures.push({ tool, strong, points });
     }
     #onClick = (e) => {
         if (!this.#tool)
@@ -155,15 +169,14 @@ export class SvgDrawer {
         const tool = TOOLS[this.#tool];
         if (!tool)
             return;
-        const p = this.#toSnapPoint(e);
-        if (this.#points.length > 0 && dist(p, this.#points[this.#points.length - 1]) < this.#minDistance)
-            return;
+        let p = this.#toSnapPoint(e);
+        p = this.#camara.screenToWorld(p);
         const pts = [...this.#points, p];
         if (pts.length < tool.clicks) {
             this.#points = pts;
             return;
         }
-        const shape = tool.create(pts, { ccw: this.#ccw });
+        const shape = tool.create(this.#camara.pointsToScreen(pts), { ccw: this.#ccw });
         if (!shape)
             return;
         this.#onCreate(this.#tool, this.#strong, pts);
@@ -176,19 +189,13 @@ export class SvgDrawer {
             this.#points = [p];
     };
     #onMove = (e) => {
-        const lastPoint = this.#toSnapPoint(e);
+        this.#lastPoint = this.#camara.screenToWorld(this.#toSnapPoint(e));
         if (!this.#tool || this.#points.length === 0) {
-            this.#updatePosition(this.#camara.screenToWorld(lastPoint), this.#camara.screenToWorld(lastPoint));
+            this.#updatePosition(this.#lastPoint, this.#lastPoint);
             return;
         }
-        const tool = TOOLS[this.#tool];
-        this.#clearPreview();
-        this.#preview = tool.preview([...this.#points, lastPoint], { ccw: this.#ccw });
-        for (const item of this.#preview) {
-            item.classList.add("svg-preview");
-            this.#layer.appendChild(item);
-        }
-        this.#updatePosition(this.#camara.screenToWorld(this.#points[0]), this.#camara.screenToWorld(lastPoint));
+        this.#drawPreview();
+        this.#updatePosition(this.#points[0], this.#lastPoint);
     };
     #onContextMenu = (e) => {
         if (!this.drawing)
