@@ -1,4 +1,7 @@
+import { Camera } from "../vista/Camera.js";
+import { GridLayer } from "../vista/GridLayer.js";
 import { radians, arcPath, dist, el, guideLine, onCircle } from "./SvgAuxiliar.js";
+const DIST_IMAN = 12;
 const TOOLS = {
     point: {
         clicks: 1,
@@ -52,30 +55,38 @@ const TOOLS = {
     },
 };
 export class SvgDrawer {
-    svg;
-    layer;
+    #camara;
+    #svg;
+    #grid;
+    #layer;
+    #figures = [];
     #abort = new AbortController();
     #minDistance;
     #ccw;
-    #onCreate;
     #tool = null;
     #points = [];
     #preview = [];
     #strong = false;
-    #snap;
     #updatePosition;
-    constructor(svg, options = {}) {
-        this.svg = svg;
-        this.layer = options.layer ?? svg;
+    constructor(svg, grid, layer, options = {}) {
+        this.#camara = new Camera();
+        this.#svg = svg;
+        this.#grid = new GridLayer(grid, this.#camara);
+        this.#layer = layer;
         this.#minDistance = options.minDistance ?? 1e-6;
         this.#ccw = (options.arcDirection ?? "counterclockwise") === "counterclockwise";
-        this.#onCreate = options.onCreate;
-        this.#snap = options.snap;
         this.#updatePosition = options.updatePosition;
         const opts = { signal: this.#abort.signal };
         svg.addEventListener("click", this.#onClick, opts);
         svg.addEventListener("pointermove", this.#onMove, opts);
         svg.addEventListener("contextmenu", this.#onContextMenu, opts);
+        svg.addEventListener("wheel", (e) => {
+            e.preventDefault();
+            const rect = svg.getBoundingClientRect();
+            const point = this.#snap({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+            this.#camara.incZoom(point, e.deltaY < 0 ? 1 : -1);
+            this.draw();
+        }, { passive: false });
     }
     get tool() {
         return this.#tool;
@@ -83,7 +94,7 @@ export class SvgDrawer {
     set tool(value) {
         this.cancel();
         this.#tool = value;
-        this.svg.classList.toggle("svg-drawer-active", value !== null);
+        this.#svg.classList.toggle("svg-drawer-active", value !== null);
     }
     get points() {
         return this.#points;
@@ -91,17 +102,26 @@ export class SvgDrawer {
     get drawing() {
         return this.#points.length > 0;
     }
-    draw(figures) {
-        this.layer.innerHTML = "";
-        for (let f of figures) {
+    showGrid(show) {
+        this.#grid.showGrid(show);
+    }
+    changeZoom(delta) {
+        this.#camara.incZoom({ x: this.#camara.width / 2, y: this.#camara.height / 2 }, delta);
+    }
+    draw() {
+        this.#camara.setViewportSize(this.#svg.clientWidth, this.#svg.clientHeight);
+        this.#grid.render();
+        this.#layer.innerHTML = "";
+        for (let f of this.#figures) {
             const tool = TOOLS[f.tool];
-            const shape = tool.create(f.points, { ccw: this.#ccw });
+            const p = f.points.map(p => this.#camara.worldToScreen(p));
+            const shape = tool.create(p, { ccw: this.#ccw });
             if (!shape)
                 return;
             shape.classList.add("svg-shape");
             if (f.strong)
                 shape.classList.add("strong");
-            this.layer.appendChild(shape);
+            this.#layer.appendChild(shape);
         }
     }
     setStrong(strong) {
@@ -111,13 +131,27 @@ export class SvgDrawer {
         this.#points = [];
         this.#clearPreview();
     }
-    dispose() {
-        this.#tool = null;
-        this.#abort.abort();
+    clean() {
+        this.#figures.length = 0;
+        this.cancel();
+        this.#camara.reset();
+        this.draw();
+    }
+    #snap(p) {
+        const snapped = this.#grid.snap(p, DIST_IMAN);
+        if (snapped)
+            return snapped;
+        return p;
     }
     #toSnapPoint(e) {
-        const rect = this.svg.getBoundingClientRect();
+        const rect = this.#svg.getBoundingClientRect();
         return this.#snap({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+    }
+    #onCreate(tool, strong, points) {
+        const p = [];
+        for (let i = 0; i < points.length; ++i)
+            p.push(this.#camara.screenToWorld(points[i]));
+        this.#figures.push({ tool, strong, points: p });
     }
     #onClick = (e) => {
         if (!this.#tool)
@@ -141,14 +175,14 @@ export class SvgDrawer {
         shape.classList.add("svg-shape");
         if (this.#strong)
             shape.classList.add("strong");
-        this.layer.appendChild(shape);
+        this.#layer.appendChild(shape);
         if (this.#tool == "line")
             this.#points = [p];
     };
     #onMove = (e) => {
         const lastPoint = this.#toSnapPoint(e);
         if (!this.#tool || this.#points.length === 0) {
-            this.#updatePosition(lastPoint, lastPoint);
+            this.#updatePosition(this.#camara.screenToWorld(lastPoint), this.#camara.screenToWorld(lastPoint));
             return;
         }
         const def = TOOLS[this.#tool];
@@ -156,9 +190,9 @@ export class SvgDrawer {
         this.#preview = def.preview([...this.#points, lastPoint], { ccw: this.#ccw });
         for (const item of this.#preview) {
             item.classList.add("svg-preview");
-            this.layer.appendChild(item);
+            this.#layer.appendChild(item);
         }
-        this.#updatePosition(this.#points[0], lastPoint);
+        this.#updatePosition(this.#camara.screenToWorld(this.#points[0]), this.#camara.screenToWorld(lastPoint));
     };
     #onContextMenu = (e) => {
         if (!this.drawing)

@@ -17,20 +17,15 @@
  */
 
 import { Camera } from "../vista/Camera.js";
+import { GridLayer } from "../vista/GridLayer.js";
 import { radians, arcPath, dist, el, guideLine, onCircle } from "./SvgAuxiliar.js";
 
 export type SvgDrawerOptions = {
-	/** Grupo donde se añaden las figuras (por defecto, el propio <svg>). */
-	layer?: SVGGElement | SVGSVGElement;
-	/** Se llama cada vez que se completa una figura. */
-	onCreate?: (tool: string, strong: boolean, points: Point[]) => void;
 	/** Distancia mínima (en unidades del SVG) respecto al primer punto. Por defecto 1. */
 	minDistance?: number;
 	/** Sentido del arco desde el ángulo inicial al final. Por defecto "counterclockwise". */
 	arcDirection?: "clockwise" | "counterclockwise";
 
-	//camara?: Camera;
-	snap?: (p: Point) => Point;
 	updatePosition?: (prev: Point, last: Point) => void;
 }
 
@@ -48,6 +43,9 @@ type ToolDef = {
 	/** Figura definitiva con `clicks` puntos, o null si queda degenerada. */
 	create(pts: Point[], ctx: Ctx): SVGElement | null;
 }
+
+/** Sensibilidad del zoom: factor = exp(-delta * k). Una muesca de ratón (~100) ≈ ×1.1. */
+const DIST_IMAN = 12;
 
 const TOOLS: Record<string, ToolDef> = {
 	point: {
@@ -105,20 +103,22 @@ const TOOLS: Record<string, ToolDef> = {
 // ---------- Clase principal ----------
 
 export class SvgDrawer {
-	readonly svg: SVGSVGElement;
-	readonly layer: SVGGElement | SVGSVGElement;
+	#camara: Camera;
+	#svg: SVGElement;
+	#grid: GridLayer;
+	#layer: SVGGElement;
+
+	#figures: SShape[] = [];
 
 	readonly #abort = new AbortController();
 	readonly #minDistance: number;
 	readonly #ccw: boolean;
-	readonly #onCreate?: SvgDrawerOptions["onCreate"];
 
 	#tool: string | null = null;
 	#points: Point[] = [];
 	#preview: SVGElement[] = [];
 	#strong: boolean = false;
 
-	#snap: (p: Point) => Point;	// Función para enganchar el punto al imán más cercano
 	#updatePosition: (prev: Point, last: Point) => void;	// Función para actualizar posición, distancia y angulo
 
 	//#shapePoints: Point[] = [];	// Puntos de la figura que se está creando (coordenadas del mundo)
@@ -126,19 +126,31 @@ export class SvgDrawer {
 	// convertirlos a coordenadas de pantalla (drawing), 
 	// convertir a SVG y dibujar
 
-	constructor(svg: SVGSVGElement, options: SvgDrawerOptions = {}) {
-		this.svg = svg;
-		this.layer = options.layer ?? svg;
+	constructor(svg: SVGElement, grid: SVGGElement, layer: SVGGElement, options: SvgDrawerOptions = {}) {
+		this.#camara = new Camera();
+		this.#svg = svg;
+		this.#grid = new GridLayer(grid, this.#camara);
+		this.#layer = layer;
 		this.#minDistance = options.minDistance ?? 1e-6;
 		this.#ccw = (options.arcDirection ?? "counterclockwise") === "counterclockwise";
-		this.#onCreate = options.onCreate;
-		this.#snap = options.snap!;
 		this.#updatePosition = options.updatePosition!;
 
 		const opts = { signal: this.#abort.signal };
 		svg.addEventListener("click", this.#onClick, opts);
 		svg.addEventListener("pointermove", this.#onMove, opts);
 		svg.addEventListener("contextmenu", this.#onContextMenu, opts);
+
+		// Zoom con la rueda
+		svg.addEventListener("wheel", (e: WheelEvent) => {
+				e.preventDefault();
+				const rect = svg.getBoundingClientRect();
+				const point = this.#snap({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+				this.#camara.incZoom(point, e.deltaY < 0 ? 1 : -1);
+				this.draw();
+			},
+			{ passive: false },
+		);
+		
 	}
 
 	/** Herramienta activa, o null si no se dibuja. */
@@ -149,7 +161,7 @@ export class SvgDrawer {
 	set tool(value: string) {
 		this.cancel();
 		this.#tool = value;
-		this.svg.classList.toggle("svg-drawer-active", value !== null);
+		this.#svg.classList.toggle("svg-drawer-active", value !== null);
 	}
 
 	get points(): Point[] {
@@ -161,15 +173,31 @@ export class SvgDrawer {
 		return this.#points.length > 0;
 	}
 
-	draw(figures: SShape[]): void {
-		this.layer.innerHTML = "";
-		for (let f of figures) {
+	showGrid(show: boolean) {
+		this.#grid.showGrid(show);
+	}
+
+	// Canviar zoom amb les tecles '+' i '-'
+	changeZoom(delta: number) {
+		this.#camara.incZoom({ x: this.#camara.width / 2, y: this.#camara.height / 2 }, delta);
+	}
+
+	draw(): void {
+		this.#camara.setViewportSize(this.#svg.clientWidth, this.#svg.clientHeight);
+
+		// Dibujar rejilla
+		this.#grid.render();
+
+		// Dibujar figuras
+		this.#layer.innerHTML = "";
+		for (let f of this.#figures) {
 			const tool = TOOLS[f.tool];
-			const shape = tool.create(f.points, { ccw: this.#ccw });
+			const p = f.points.map(p => this.#camara.worldToScreen(p));
+			const shape = tool.create(p, { ccw: this.#ccw });
 			if (!shape) return; // degenerada (p. ej. arco con ángulo final == inicial)
 			shape.classList.add("svg-shape");
 			if (f.strong) shape.classList.add("strong");
-			this.layer.appendChild(shape);
+			this.#layer.appendChild(shape);
 		}
 	}
 
@@ -185,17 +213,34 @@ export class SvgDrawer {
 	}
 
 	/** Desactiva la herramienta y retira todos los listeners. */
-	dispose(): void {
-		this.#tool = null;
-		this.#abort.abort();
+	clean(): void {
+		this.#figures.length = 0;
+		this.cancel();
+		this.#camara.reset();
+		this.draw();
 	}
 
 	// ---------- Internos ----------
 
+	#snap(p: Point): Point {
+		//if (rejilla.pressed && imanes.pressed) {
+			const snapped = this.#grid.snap(p, DIST_IMAN);   // imán de 12 px
+			if (snapped) return snapped;
+		//}
+		return p;
+	}
+
 	/** Coordenadas del ratón en el sistema de la capa (respeta viewBox, zoom y transformaciones). */
 	#toSnapPoint(e: MouseEvent): Point {
-		const rect = this.svg.getBoundingClientRect();
+		const rect = this.#svg.getBoundingClientRect();
 		return this.#snap({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+	}
+
+	#onCreate(tool: string, strong: boolean, points: Point[]) {
+		// TODO: cuando se guarden los puntos en coordenades del mundo no será necesario convertirlos
+		const p = [];
+		for (let i = 0; i < points.length; ++i) p.push(this.#camara.screenToWorld(points[i]));
+		this.#figures.push({tool, strong, points: p});
 	}
 
 	#onClick = (e: MouseEvent): void => {
@@ -222,7 +267,7 @@ export class SvgDrawer {
 		this.cancel();
 		shape.classList.add("svg-shape");
 		if (this.#strong) shape.classList.add("strong");
-		this.layer.appendChild(shape);
+		this.#layer.appendChild(shape);
 
 		// Si es una linea, añadir primer punto para la siguiente
 		if (this.#tool == "line") this.#points = [p];
@@ -231,7 +276,7 @@ export class SvgDrawer {
 	#onMove = (e: MouseEvent): void => {
 		const lastPoint = this.#toSnapPoint(e);
 		if (!this.#tool || this.#points.length === 0) {
-			this.#updatePosition(lastPoint, lastPoint);
+			this.#updatePosition(this.#camara.screenToWorld(lastPoint), this.#camara.screenToWorld(lastPoint));
 			return;
 		}
 
@@ -240,9 +285,9 @@ export class SvgDrawer {
 		this.#preview = def.preview([...this.#points, lastPoint], { ccw: this.#ccw });
 		for (const item of this.#preview) {
 			item.classList.add("svg-preview");
-			this.layer.appendChild(item);
+			this.#layer.appendChild(item);
 		}
-		this.#updatePosition(this.#points[0], lastPoint);
+		this.#updatePosition(this.#camara.screenToWorld(this.#points[0]), this.#camara.screenToWorld(lastPoint));
 	};
 
 	#onContextMenu = (e: MouseEvent): void => {
