@@ -62,12 +62,12 @@ export class SvgDrawer {
     #figures = [];
     #abort = new AbortController();
     #minDistance;
-    #ccw;
     #tool = null;
     #points = [];
     #lastPoint = { x: 0, y: 0 };
     #preview = [];
     #strong = false;
+    #ccw;
     #updatePosition;
     constructor(svg, grid, layer, options = {}) {
         this.#camara = new Camera();
@@ -75,10 +75,10 @@ export class SvgDrawer {
         this.#grid = new GridLayer(grid, this.#camara);
         this.#layer = layer;
         this.#minDistance = options.minDistance ?? 1;
-        this.#ccw = (options.arcDirection ?? "counterclockwise") === "counterclockwise";
+        this.#ccw = true;
         this.#updatePosition = options.updatePosition;
         const opts = { signal: this.#abort.signal };
-        svg.addEventListener("click", this.#onClick, opts);
+        svg.addEventListener("pointerdown", this.#onClick, opts);
         svg.addEventListener("pointermove", this.#onMove, opts);
         svg.addEventListener("contextmenu", this.#onContextMenu, opts);
         svg.addEventListener("wheel", (e) => {
@@ -88,6 +88,25 @@ export class SvgDrawer {
             this.#camara.incZoom(point, e.deltaY < 0 ? 1 : -1);
             this.draw();
         }, { passive: false });
+        svg.parentElement.addEventListener("keydown", (e) => {
+            if (e.key !== 'Shift')
+                return;
+            this.#ccw = false;
+            if (this.drawing)
+                this.#drawPreview();
+        });
+        svg.parentElement.addEventListener("keyup", (e) => {
+            if (e.key !== 'Shift')
+                return;
+            this.#ccw = true;
+            if (this.drawing)
+                this.#drawPreview();
+        });
+        svg.parentElement.addEventListener("blur", () => {
+            this.#ccw = true;
+            if (this.drawing)
+                this.#drawPreview();
+        });
     }
     get tool() {
         return this.#tool;
@@ -115,7 +134,7 @@ export class SvgDrawer {
         this.#layer.innerHTML = "";
         for (let f of this.#figures) {
             const tool = TOOLS[f.tool];
-            const shape = tool.create(this.#camara.pointsToScreen(f.points), { ccw: this.#ccw });
+            const shape = tool.create(this.#camara.pointsToScreen(f.points), { ccw: true });
             if (!shape)
                 return;
             shape.classList.add("svg-shape");
@@ -163,6 +182,11 @@ export class SvgDrawer {
         return this.#snap({ x: e.clientX - rect.left, y: e.clientY - rect.top });
     }
     #onCreate(tool, strong, points) {
+        if (tool === 'arc' && !this.#ccw) {
+            let t = points[points.length - 1];
+            points[points.length - 1] = points[points.length - 2];
+            points[points.length - 2] = t;
+        }
         this.#figures.push({ tool, strong, points });
     }
     #onClick = (e) => {

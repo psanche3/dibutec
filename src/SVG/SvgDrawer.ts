@@ -112,13 +112,13 @@ export class SvgDrawer {
 
 	readonly #abort = new AbortController();
 	readonly #minDistance: number;
-	readonly #ccw: boolean;
 
 	#tool: string | null = null;
 	#points: Point[] = [];
 	#lastPoint: Point = {x: 0 , y: 0};
 	#preview: SVGElement[] = [];
 	#strong: boolean = false;
+	#ccw: boolean;
 
 	#updatePosition: (prev: Point, last: Point) => void;	// Función para actualizar posición, distancia y angulo
 
@@ -128,11 +128,11 @@ export class SvgDrawer {
 		this.#grid = new GridLayer(grid, this.#camara);
 		this.#layer = layer;
 		this.#minDistance = options.minDistance ?? 1;
-		this.#ccw = (options.arcDirection ?? "counterclockwise") === "counterclockwise";
+		this.#ccw = true; //(options.arcDirection ?? "counterclockwise") === "counterclockwise";
 		this.#updatePosition = options.updatePosition!;
 
 		const opts = { signal: this.#abort.signal };
-		svg.addEventListener("click", this.#onClick, opts);
+		svg.addEventListener("pointerdown", this.#onClick, opts);
 		svg.addEventListener("pointermove", this.#onMove, opts);
 		svg.addEventListener("contextmenu", this.#onContextMenu, opts);
 
@@ -146,7 +146,23 @@ export class SvgDrawer {
 			},
 			{ passive: false },
 		);
+
+		svg.parentElement!.addEventListener("keydown", (e: KeyboardEvent) => {
+			if (e.key !== 'Shift') return;
+			this.#ccw = false;
+			if (this.drawing) this.#drawPreview();
+		});
 		
+		svg.parentElement!.addEventListener("keyup", (e: KeyboardEvent) => {
+			if (e.key !== 'Shift') return;
+			this.#ccw = true;
+			if (this.drawing) this.#drawPreview();
+		});
+		
+		svg.parentElement!.addEventListener("blur", () => {
+			this.#ccw = true;
+			if (this.drawing) this.#drawPreview();
+		});
 	}
 
 	/** Herramienta activa, o null si no se dibuja. */
@@ -188,7 +204,7 @@ export class SvgDrawer {
 		this.#layer.innerHTML = "";
 		for (let f of this.#figures) {
 			const tool = TOOLS[f.tool];
-			const shape = tool.create(this.#camara.pointsToScreen(f.points), { ccw: this.#ccw });
+			const shape = tool.create(this.#camara.pointsToScreen(f.points), { ccw: true });
 			if (!shape) return; // degenerada (p. ej. arco con ángulo final == inicial)
 			shape.classList.add("svg-shape");
 			if (f.strong) shape.classList.add("strong");
@@ -247,6 +263,11 @@ export class SvgDrawer {
 	}
 
 	#onCreate(tool: string, strong: boolean, points: Point[]) {
+		if (tool === 'arc' && !this.#ccw) {
+			let t = points[points.length -1];
+			points[points.length -1] = points[points.length -2];
+			points[points.length -2] = t;
+		}
 		this.#figures.push({tool, strong, points/*: this.#camara.pointsToWorld(points)*/});
 	}
 
