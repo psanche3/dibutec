@@ -57,6 +57,15 @@ window.addEventListener("resize", syncViewportSize);
 // Tecla en cualquier lugar de la ventana (Escape, ...)
 window.addEventListener("keydown", (ev) => {
 	if (ev.key === "Escape" && drawer.drawing) drawer.cancel();
+	if (ev.key === 'Shift') drawer.ccw = false;
+});
+
+window.addEventListener("keyup", (ev: KeyboardEvent) => {
+	if (ev.key === 'Shift') drawer.ccw = true;
+});
+
+window.addEventListener("blur", () => {
+	drawer.ccw = true;
 });
 
 // Test

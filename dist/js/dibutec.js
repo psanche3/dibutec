@@ -36,6 +36,15 @@ window.addEventListener("resize", syncViewportSize);
 window.addEventListener("keydown", (ev) => {
     if (ev.key === "Escape" && drawer.drawing)
         drawer.cancel();
+    if (ev.key === 'Shift')
+        drawer.ccw = false;
+});
+window.addEventListener("keyup", (ev) => {
+    if (ev.key === 'Shift')
+        drawer.ccw = true;
+});
+window.addEventListener("blur", () => {
+    drawer.ccw = true;
 });
 test.addEventListener("click", simulacio);
 if (localStorage.getItem("invertir")) {

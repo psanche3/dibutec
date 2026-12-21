@@ -88,25 +88,6 @@ export class SvgDrawer {
             this.#camara.incZoom(point, e.deltaY < 0 ? 1 : -1);
             this.draw();
         }, { passive: false });
-        svg.parentElement.addEventListener("keydown", (e) => {
-            if (e.key !== 'Shift')
-                return;
-            this.#ccw = false;
-            if (this.drawing)
-                this.#drawPreview();
-        });
-        svg.parentElement.addEventListener("keyup", (e) => {
-            if (e.key !== 'Shift')
-                return;
-            this.#ccw = true;
-            if (this.drawing)
-                this.#drawPreview();
-        });
-        svg.parentElement.addEventListener("blur", () => {
-            this.#ccw = true;
-            if (this.drawing)
-                this.#drawPreview();
-        });
     }
     get tool() {
         return this.#tool;
@@ -121,6 +102,11 @@ export class SvgDrawer {
     }
     get drawing() {
         return this.#points.length > 0;
+    }
+    set ccw(ccw) {
+        this.#ccw = ccw;
+        if (this.drawing)
+            this.#drawPreview();
     }
     showGrid(show) {
         this.#grid.showGrid(show);

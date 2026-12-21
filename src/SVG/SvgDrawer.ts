@@ -146,23 +146,6 @@ export class SvgDrawer {
 			},
 			{ passive: false },
 		);
-
-		svg.parentElement!.addEventListener("keydown", (e: KeyboardEvent) => {
-			if (e.key !== 'Shift') return;
-			this.#ccw = false;
-			if (this.drawing) this.#drawPreview();
-		});
-		
-		svg.parentElement!.addEventListener("keyup", (e: KeyboardEvent) => {
-			if (e.key !== 'Shift') return;
-			this.#ccw = true;
-			if (this.drawing) this.#drawPreview();
-		});
-		
-		svg.parentElement!.addEventListener("blur", () => {
-			this.#ccw = true;
-			if (this.drawing) this.#drawPreview();
-		});
 	}
 
 	/** Herramienta activa, o null si no se dibuja. */
@@ -183,6 +166,11 @@ export class SvgDrawer {
 	/** true si hay una figura a medias. */
 	get drawing(): boolean {
 		return this.#points.length > 0;
+	}
+
+	set ccw(ccw: boolean) {
+		this.#ccw = ccw;
+		if (this.drawing) this.#drawPreview();
 	}
 
 	showGrid(show: boolean) {
