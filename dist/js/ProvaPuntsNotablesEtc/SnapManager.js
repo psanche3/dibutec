@@ -10,9 +10,9 @@ export class SnapManager {
     constructor(store) {
         this.#store = store;
     }
-    snap(pointer, viewport, options = {}) {
+    snap(pointer, zoom, options = {}) {
         const radiusPx = options.radiusPx ?? 12;
-        const radiusWorld = radiusPx / viewport.zoom;
+        const radiusWorld = radiusPx / zoom;
         const allowVirtual = { ...DEFAULT_VIRTUAL, ...options.allowVirtual };
         const kinds = options.kinds ? new Set(options.kinds) : null;
         const roles = options.roles ? new Set(options.roles) : null;
@@ -44,7 +44,7 @@ export class SnapManager {
                         point,
                         position: point.position,
                         distanceWorld: distance,
-                        distancePx: distance * viewport.zoom,
+                        distancePx: distance * zoom,
                         matchedRelations: matched,
                     },
                 };

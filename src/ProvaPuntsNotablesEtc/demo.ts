@@ -7,12 +7,12 @@ const check = (cond: boolean, msg: string) => {
 
 const store = new GeometryStore();
 const snap = new SnapManager(store);
-const view = { zoom: 10 }; // 10 px por unidad de mundo → radio 12px = 1.2 unidades
+const zoom = 10; // 10 px por unidad de mundo → radio 12px = 1.2 unidades
 
 // 1) Intersección virtual entre dos segmentos (B no llega al eje de A)
 const A = store.addFigure({ type: 'line', a: { x: 0, y: 0 }, b: { x: 10, y: 0 } });
 const B = store.addFigure({ type: 'line', a: { x: 5, y: 5 }, b: { x: 5, y: 2 } });
-let hit = snap.snap({ x: 5.1, y: 0.1 }, view);
+let hit = snap.snap({ x: 5.1, y: 0.1 }, zoom);
 check(!!hit, 'snap cerca de (5,0)');
 check(hit!.matchedRelations.some((r) => r.kind === 'intersection'), 'es intersección (virtual en B)');
 check(hit!.matchedRelations.some((r) => r.kind === 'notable' && r.participants[0]!.role === 'midpoint'),
@@ -22,7 +22,7 @@ check(store.getFiguresOfPoint(hit!.point.id).length === 2, 'punto → 2 figuras'
 // 2) Tangencia línea–círculo
 const C = store.addFigure({ type: 'line', a: { x: 15, y: -5 }, b: { x: 15, y: 5 } });
 const O = store.addFigure({ type: 'circle', center: { x: 20, y: 0 }, radius: 5 });
-hit = snap.snap({ x: 15, y: 0.2 }, view, { kinds: ['tangency'] });
+hit = snap.snap({ x: 15, y: 0.2 }, zoom, { kinds: ['tangency'] });
 check(!!hit && hit.matchedRelations[0]!.kind === 'tangency', 'tangencia línea–círculo detectada');
 
 // 3) Arco: intersección real y virtual; filtrado por allowVirtual
@@ -30,22 +30,22 @@ const arc = store.addFigure({
 	type: 'arc', center: { x: 0, y: 0 }, radius: 5, startAngle: 0, sweepAngle: Math.PI / 2,
 });
 const L = store.addFigure({ type: 'line', a: { x: -10, y: 0 }, b: { x: 10, y: 0 } });
-check(!!snap.snap({ x: -5, y: 0 }, view, { kinds: ['intersection'] }),
+check(!!snap.snap({ x: -5, y: 0 }, zoom, { kinds: ['intersection'] }),
 	'intersección virtual con la circunferencia del arco (fuera del arco)');
-check(!snap.snap({ x: -5, y: 0 }, view, { kinds: ['intersection'], allowVirtual: { intersection: false } }),
+check(!snap.snap({ x: -5, y: 0 }, zoom, { kinds: ['intersection'], allowVirtual: { intersection: false } }),
 	'con allowVirtual=false no se captura');
 
 // 4) Radio constante en píxeles: con zoom 100 el mismo desplazamiento ya no captura
-check(!snap.snap({ x: 5.5, y: 0 }, { zoom: 100 }, { kinds: ['intersection'] }),
+check(!snap.snap({ x: 5.5, y: 0 }, 100, { kinds: ['intersection'] }),
 	'radio en px constante (zoom 100 → 0.12 unidades)');
 
 // 5) Mover: los puntos se recalculan
 store.transformFigures([A.id], translation(0, 10));
-check(!snap.snap({ x: 5, y: 0 }, view, { kinds: ['intersection'] }) ||
-	snap.snap({ x: 5, y: 0 }, view, { kinds: ['intersection'] })!.matchedRelations.every((r) =>
+check(!snap.snap({ x: 5, y: 0 }, zoom, { kinds: ['intersection'] }) ||
+	snap.snap({ x: 5, y: 0 }, zoom, { kinds: ['intersection'] })!.matchedRelations.every((r) =>
 		!r.participants.some((p) => p.figureId === A.id)),
 	'tras mover A, ya no hay intersección A×B en (5,0)');
-check(!!snap.snap({ x: 5, y: 10 }, view, { kinds: ['intersection'] }), 'nueva intersección en (5,10)');
+check(!!snap.snap({ x: 5, y: 10 }, zoom, { kinds: ['intersection'] }), 'nueva intersección en (5,10)');
 
 // 6) Grupo: rotar + escalar alrededor de un centro
 store.transformFigures([B.id, C.id], compose(scaling({ x: 0, y: 0 }, 2), rotation({ x: 0, y: 0 }, Math.PI / 2)));

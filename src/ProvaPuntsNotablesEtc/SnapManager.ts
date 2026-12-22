@@ -2,11 +2,6 @@ import type { GeometryStore } from './GeometryStore.js';
 import { isRealRelation } from './types.js';
 import type { GeometricPoint, GeometricRelation, Id, PointKind, PointRole } from './types.js';
 
-export type Viewport = {
-	/** Píxeles de pantalla por unidad del mundo. */
-	zoom: number;
-}
-
 export type SnapOptions = {
 	/** Radio de captura en PÍXELES (constante con cualquier zoom). Por defecto 12. */
 	radiusPx?: number;
@@ -44,9 +39,9 @@ export class SnapManager {
 		this.#store = store;
 	}
 
-	snap(pointer: Point, viewport: Viewport, options: SnapOptions = {}): SnapResult | null {
+	snap(pointer: Point, zoom: number, options: SnapOptions = {}): SnapResult | null {
 		const radiusPx = options.radiusPx ?? 12;
-		const radiusWorld = radiusPx / viewport.zoom; // radio constante en píxeles
+		const radiusWorld = radiusPx / zoom; // radio constante en píxeles
 		const allowVirtual = { ...DEFAULT_VIRTUAL, ...options.allowVirtual };
 		const kinds = options.kinds ? new Set(options.kinds) : null;
 		const roles = options.roles ? new Set(options.roles) : null;
@@ -81,7 +76,7 @@ export class SnapManager {
 						point,
 						position: point.position,
 						distanceWorld: distance,
-						distancePx: distance * viewport.zoom,
+						distancePx: distance * zoom,
 						matchedRelations: matched,
 					},
 				};
