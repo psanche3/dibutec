@@ -99,8 +99,8 @@ export class SvgDrawer {
 
 	#figures: SShape[] = [];
 
-	readonly #abort = new AbortController();
-	readonly #minDistance: number;
+	#abort = new AbortController();
+	#minDistance: number;
 
 	#tool: string | null = null;
 	#points: Point[] = [];

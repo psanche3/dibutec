@@ -20,9 +20,9 @@
  *             estado. No se emite al cambiar `pressed` por código.
  */
 export class ToggleButton extends HTMLElement {
-	static readonly observedAttributes = ["src", "alt", "pressed", "disabled"];
+	static observedAttributes = ["src", "alt", "pressed", "disabled"];
 
-	readonly #img: HTMLImageElement;
+	#img: HTMLImageElement;
 	#spaceDown = false;
 
 	constructor() {

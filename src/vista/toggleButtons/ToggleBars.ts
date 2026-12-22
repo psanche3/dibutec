@@ -7,8 +7,8 @@ import { ToggleButton } from "./ToggleButton.js";
  * quiten después de crear el objeto también se ven.
  */
 export class ToggleBar {
-	readonly bar: HTMLElement;
-	readonly #abort = new AbortController();
+	bar: HTMLElement;
+	#abort = new AbortController();
 
 	constructor(bar: HTMLElement) {
 		this.bar = bar;

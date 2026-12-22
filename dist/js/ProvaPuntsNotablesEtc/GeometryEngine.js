@@ -1,17 +1,15 @@
-import { TWO_PI, add, sub, mul, dot, cross, len, dist, lerp, normalizeAngle, pointOnCircle, } from './math.js';
+import { TWO_PI, add, sub, mul, dot, cross, len, dist, lerp, normalizeAngle, pointOnCircle } from './math.js';
 import { applyToPoint, scaleOf, rotationOf } from './similarity.js';
 const isCurve = (g) => g.type === 'circle' || g.type === 'arc';
 const QUADRANTS = [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2];
 const part = (role, membership = 'real') => ({ role, membership });
-const cand = (position, kind, ...participants) => ({
-    position, kind, participants,
-});
+const cand = (position, kind, ...participants) => ({ position, kind, participants });
 export class GeometryEngine {
-    eps;
-    tangentTol;
+    #eps;
+    #tangentTol;
     constructor(options = {}) {
-        this.eps = options.epsilon ?? 1e-9;
-        this.tangentTol = options.tangentTolerance ?? 1e-7;
+        this.#eps = options.epsilon ?? 1e-9;
+        this.#tangentTol = options.tangentTolerance ?? 1e-7;
     }
     computeNotablePoints(g) {
         switch (g.type) {
@@ -38,7 +36,7 @@ export class GeometryEngine {
                     cand(pointOnCircle(g.center, g.radius, mid), 'notable', part('midpoint')),
                     ...QUADRANTS.map((q) => {
                         const p = pointOnCircle(g.center, g.radius, q);
-                        return cand(p, 'notable', part('quadrant', this.curveMembership(g, p)));
+                        return cand(p, 'notable', part('quadrant', this.#curveMembership(g, p)));
                     }),
                 ];
             }
@@ -48,16 +46,16 @@ export class GeometryEngine {
         if (a.type === 'point' || b.type === 'point')
             return [];
         if (a.type === 'line' && b.type === 'line')
-            return this.lineLine(a, b);
+            return this.#lineLine(a, b);
         if (a.type === 'line' && isCurve(b))
-            return this.lineCurve(a, b);
+            return this.#lineCurve(a, b);
         if (isCurve(a) && b.type === 'line')
-            return this.lineCurve(b, a).map(swap);
+            return this.#lineCurve(b, a).map(swap);
         if (isCurve(a) && isCurve(b))
-            return this.curveCurve(a, b);
+            return this.#curveCurve(a, b);
         return [];
     }
-    lineLine(l1, l2) {
+    #lineLine(l1, l2) {
         const d1 = sub(l1.b, l1.a);
         const d2 = sub(l2.b, l2.a);
         const denom = cross(d1, d2);
@@ -68,10 +66,10 @@ export class GeometryEngine {
         const t = cross(w, d2) / denom;
         const s = cross(w, d1) / denom;
         return [
-            cand(add(l1.a, mul(d1, t)), 'intersection', part('intersection', this.paramMembership(t)), part('intersection', this.paramMembership(s))),
+            cand(add(l1.a, mul(d1, t)), 'intersection', part('intersection', this.#paramMembership(t)), part('intersection', this.#paramMembership(s))),
         ];
     }
-    lineCurve(line, curve) {
+    #lineCurve(line, curve) {
         const dir = sub(line.b, line.a);
         const len2 = dot(dir, dir);
         if (len2 === 0)
@@ -80,8 +78,8 @@ export class GeometryEngine {
         const t0 = dot(sub(c, line.a), dir) / len2;
         const foot = add(line.a, mul(dir, t0));
         const d = dist(c, foot);
-        const tol = this.tangentTol * Math.max(1, r);
-        const make = (t, p, kind, role) => cand(p, kind, part(role, this.paramMembership(t)), part(role, this.curveMembership(curve, p)));
+        const tol = this.#tangentTol * Math.max(1, r);
+        const make = (t, p, kind, role) => cand(p, kind, part(role, this.#paramMembership(t)), part(role, this.#curveMembership(curve, p)));
         if (d > r + tol)
             return [];
         if (Math.abs(d - r) <= tol)
@@ -89,7 +87,7 @@ export class GeometryEngine {
         const dt = Math.sqrt(r * r - d * d) / Math.sqrt(len2);
         return [t0 - dt, t0 + dt].map((t) => make(t, add(line.a, mul(dir, t)), 'intersection', 'intersection'));
     }
-    curveCurve(c1, c2) {
+    #curveCurve(c1, c2) {
         const dv = sub(c2.center, c1.center);
         const d = len(dv);
         const r1 = c1.radius;
@@ -97,8 +95,8 @@ export class GeometryEngine {
         if (d === 0)
             return [];
         const u = mul(dv, 1 / d);
-        const tol = this.tangentTol * Math.max(1, r1, r2);
-        const make = (p, kind, role) => cand(p, kind, part(role, this.curveMembership(c1, p)), part(role, this.curveMembership(c2, p)));
+        const tol = this.#tangentTol * Math.max(1, r1, r2);
+        const make = (p, kind, role) => cand(p, kind, part(role, this.#curveMembership(c1, p)), part(role, this.#curveMembership(c2, p)));
         if (d > r1 + r2 + tol || d < Math.abs(r1 - r2) - tol)
             return [];
         if (Math.abs(d - (r1 + r2)) <= tol) {
@@ -114,15 +112,15 @@ export class GeometryEngine {
         const n = { x: -u.y, y: u.x };
         return [add(p0, mul(n, h)), sub(p0, mul(n, h))].map((p) => make(p, 'intersection', 'intersection'));
     }
-    paramMembership(t) {
-        return t >= -this.eps && t <= 1 + this.eps ? 'real' : 'virtual';
+    #paramMembership(t) {
+        return t >= -this.#eps && t <= 1 + this.#eps ? 'real' : 'virtual';
     }
-    curveMembership(g, p) {
+    #curveMembership(g, p) {
         if (g.type === 'circle')
             return 'real';
         const angle = Math.atan2(p.y - g.center.y, p.x - g.center.x);
         const t = normalizeAngle(angle - g.startAngle);
-        return t <= g.sweepAngle + this.eps || t >= TWO_PI - this.eps ? 'real' : 'virtual';
+        return t <= g.sweepAngle + this.#eps || t >= TWO_PI - this.#eps ? 'real' : 'virtual';
     }
     transformGeometry(g, t) {
         const s = scaleOf(t);
@@ -144,8 +142,5 @@ export class GeometryEngine {
         }
     }
 }
-const swap = (c) => ({
-    ...c,
-    participants: [...c.participants].reverse(),
-});
+const swap = (c) => ({ ...c, participants: [...c.participants].reverse() });
 //# sourceMappingURL=GeometryEngine.js.map

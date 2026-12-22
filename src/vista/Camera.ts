@@ -19,56 +19,56 @@ const ZOOM_FACTOR = 16;
  * - `center` = punto del mundo situado en el centro de la vista.
  */
 export class Camera {
-	private minZoomLevel: number;
-	private maxZoomLevel: number;
-	private zoomLevel: number;
+	#minZoomLevel: number;
+	#maxZoomLevel: number;
+	#zoomLevel: number;
 
-	private _scale: number;
-	private _center: Point;
-	private _width = 0;
-	private _height = 0;
+	#_scale: number;
+	#_center: Point;
+	#_width = 0;
+	#_height = 0;
 
 	constructor(options: CameraOptions = {}) {
-		this.minZoomLevel = options.minZoomLevel ?? (-2 * ZOOM_FACTOR);	// 0.01
-		this.maxZoomLevel = options.maxZoomLevel ?? (3 * ZOOM_FACTOR);	// 1000
-		this.zoomLevel = this.clampZoomLevel(options.zoomLevel ?? 0);
-		this._scale = Math.pow(10, this.zoomLevel / ZOOM_FACTOR);
-		this._center = options.center ?? { x: 0, y: 0 };
+		this.#minZoomLevel = options.minZoomLevel ?? (-2 * ZOOM_FACTOR);	// 0.01
+		this.#maxZoomLevel = options.maxZoomLevel ?? (3 * ZOOM_FACTOR);	// 1000
+		this.#zoomLevel = this.#clampZoomLevel(options.zoomLevel ?? 0);
+		this.#_scale = Math.pow(10, this.#zoomLevel / ZOOM_FACTOR);
+		this.#_center = options.center ?? { x: 0, y: 0 };
 	}
 
 	get scale(): number {
-		return this._scale;
+		return this.#_scale;
 	}
 
 	get center(): Point {
-		return this._center;
+		return this.#_center;
 	}
 
 	get width(): number {
-		return this._width;
+		return this.#_width;
 	}
 
 	get height(): number {
-		return this._height;
+		return this.#_height;
 	}
 
 	setViewportSize(width: number, height: number): void {
-		if (width === this._width && height === this._height) return;
-		this._width = width;
-		this._height = height;
+		if (width === this.#_width && height === this.#_height) return;
+		this.#_width = width;
+		this.#_height = height;
 	}
 
 	worldToScreen(p: Point): Point {
 		return {
-			x: this._width / 2 + (p.x - this._center.x) * this._scale,
-			y: this._height / 2 - (p.y - this._center.y) * this._scale,
+			x: this.#_width / 2 + (p.x - this.#_center.x) * this.#_scale,
+			y: this.#_height / 2 - (p.y - this.#_center.y) * this.#_scale,
 		};
 	}
 
 	screenToWorld(p: Point): Point {
 		return {
-			x: this._center.x + (p.x - this._width / 2) / this._scale,
-			y: this._center.y - (p.y - this._height / 2) / this._scale,
+			x: this.#_center.x + (p.x - this.#_width / 2) / this.#_scale,
+			y: this.#_center.y - (p.y - this.#_height / 2) / this.#_scale,
 		};
 	}
 
@@ -81,35 +81,35 @@ export class Camera {
 	}
 
 	reset() {
-		this.zoomLevel = 0;
-		this._center = { x: 0, y: 0 };
-		this._scale = 1;
+		this.#zoomLevel = 0;
+		this.#_center = { x: 0, y: 0 };
+		this.#_scale = 1;
 	}
 
 	incZoom(screenPoint: Point, inc: number) {
-		const newZoomLevel = this.clampZoomLevel(this.zoomLevel + inc);
-		if (newZoomLevel === this.zoomLevel) return;
+		const newZoomLevel = this.#clampZoomLevel(this.#zoomLevel + inc);
+		if (newZoomLevel === this.#zoomLevel) return;
 
-		this.zoomLevel = newZoomLevel;
+		this.#zoomLevel = newZoomLevel;
 
 		const anchorPoint = this.screenToWorld(screenPoint);
-		this._scale = Math.pow(10, this.zoomLevel / ZOOM_FACTOR);
-		this._center = {
-			x: anchorPoint.x - (screenPoint.x - this._width / 2) / this._scale,
-			y: anchorPoint.y + (screenPoint.y - this._height / 2) / this._scale,
+		this.#_scale = Math.pow(10, this.#zoomLevel / ZOOM_FACTOR);
+		this.#_center = {
+			x: anchorPoint.x - (screenPoint.x - this.#_width / 2) / this.#_scale,
+			y: anchorPoint.y + (screenPoint.y - this.#_height / 2) / this.#_scale,
 		};
 	}
 
 	/** Desplaza la vista. El argumento está en píxeles de pantalla. */
 	offsetBy(offset: Point): void {
 		if (offset.x === 0 && offset.y === 0) return;
-		this._center = {
-			x: this._center.x - offset.x / this._scale,
-			y: this._center.y + offset.y / this._scale,
+		this.#_center = {
+			x: this.#_center.x - offset.x / this.#_scale,
+			y: this.#_center.y + offset.y / this.#_scale,
 		};
 	}
 
-	private clampZoomLevel(zoomLevel: number): number {
-		return Math.min(this.maxZoomLevel, Math.max(this.minZoomLevel, zoomLevel));
+	#clampZoomLevel(zoomLevel: number): number {
+		return Math.min(this.#maxZoomLevel, Math.max(this.#minZoomLevel, zoomLevel));
 	}
 }

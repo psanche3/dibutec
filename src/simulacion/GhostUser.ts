@@ -34,25 +34,25 @@ import { ancestors, codeFor, DEFAULTS, DELAY, easeInOut, editField, FOCUSABLE, f
 // ---------------------------------------------------------------------------
 
 export class GhostUser implements PromiseLike<void> {
-	private readonly opts: GhostUserOptions;
-	private x: number;
-	private y: number;
-	private hovered: Element | null = null;
-	private queue: Promise<void> = Promise.resolve();
+	#opts: GhostUserOptions;
+	#x: number;
+	#y: number;
+	#hovered: Element | null = null;
+	#queue: Promise<void> = Promise.resolve();
 
-	private cursorRoot?: HTMLDivElement;
-	private cursorSvg?: HTMLElement;
+	#cursorRoot?: HTMLDivElement;
+	#cursorSvg?: HTMLElement;
 
 	constructor(options: Partial<GhostUserOptions> = {}) {
-		this.opts = { ...DEFAULTS, ...options };
-		this.x = window.innerWidth / 2;
-		this.y = window.innerHeight / 2;
-		if (this.opts.showCursor) this.createCursor();
+		this.#opts = { ...DEFAULTS, ...options };
+		this.#x = window.innerWidth / 2;
+		this.#y = window.innerHeight / 2;
+		if (this.#opts.showCursor) this.#createCursor();
 	}
 
 	/** Posición actual del cursor. */
 	get position(): { x: number; y: number } {
-		return { x: this.x, y: this.y };
+		return { x: this.#x, y: this.#y };
 	}
 
 	// ------------------------------------------------------------------ cadena
@@ -65,14 +65,14 @@ export class GhostUser implements PromiseLike<void> {
 		onfulfilled?: ((value: void) => R1 | PromiseLike<R1>) | null,
 		onrejected?: ((reason: unknown) => R2 | PromiseLike<R2>) | null,
 	): Promise<R1 | R2> {
-		const q = this.queue;
-		this.queue = Promise.resolve();
+		const q = this.#queue;
+		this.#queue = Promise.resolve();
 		return q.then(onfulfilled, onrejected);
 	}
 
-	private enqueue(task: () => Promise<void>): this {
-		this.queue = this.queue.then(() => {
-			this.checkAbort();
+	#enqueue(task: () => Promise<void>): this {
+		this.#queue = this.#queue.then(() => {
+			this.#checkAbort();
 			return task();
 		});
 		return this;
@@ -82,57 +82,57 @@ export class GhostUser implements PromiseLike<void> {
 
 	/** Espera `ms` milisegundos (escalados por timeScale). */
 	wait(ms: number = DELAY): this {
-		return this.enqueue(() => this.sleep(ms));
+		return this.#enqueue(() => this.#sleep(ms));
 	}
 
 	/** Espera a que exista (y sea visible) el elemento. */
 	waitFor(selector: string, options: { timeout?: number; visible?: boolean } = {}): this {
-		return this.enqueue(async () => {
-			await this.waitForElement(selector, options);
+		return this.#enqueue(async () => {
+			await this.#waitForElement(selector, options);
 		});
 	}
 
 	/** Mueve el cursor hasta el selector, elemento o coordenadas. */
 	move(target: Target): this {
-		return this.enqueue(async () => {
-			await this.doMove(target);
-			await this.pause();
+		return this.#enqueue(async () => {
+			await this.#doMove(target);
+			await this.#pause();
 		});
 	}
 
 	moveOffset(ix: number, iy: number): this {
-		return this.enqueue(async () => {
-			await this.doMove({ x: this.x + ix, y: this.y + iy });
-			await this.pause();
+		return this.#enqueue(async () => {
+			await this.#doMove({ x: this.#x + ix, y: this.#y + iy });
+			await this.#pause();
 		});
 	}
 
 	/** Clic. Si se pasa un destino, se mueve primero hacia él. */
 	click(target?: Target): this {
-		return this.enqueue(async () => {
-			await this.doClick(target, 0, 1);
-			await this.pause();
+		return this.#enqueue(async () => {
+			await this.#doClick(target, 0, 1);
+			await this.#pause();
 		});
 	}
 
 	clickOffset(ix: number, iy: number): this {
-		return this.enqueue(async () => {
-			await this.doClick({ x: this.x + ix, y: this.y + iy }, 0, 1);
-			await this.pause();
+		return this.#enqueue(async () => {
+			await this.#doClick({ x: this.#x + ix, y: this.#y + iy }, 0, 1);
+			await this.#pause();
 		});
 	}
 
 	doubleClick(target?: Target): this {
-		return this.enqueue(async () => {
-			await this.doClick(target, 0, 2);
-			await this.pause();
+		return this.#enqueue(async () => {
+			await this.#doClick(target, 0, 2);
+			await this.#pause();
 		});
 	}
 
 	rightClick(target?: Target): this {
-		return this.enqueue(async () => {
-			await this.doClick(target, 2, 1);
-			await this.pause();
+		return this.#enqueue(async () => {
+			await this.#doClick(target, 2, 1);
+			await this.#pause();
 		});
 	}
 
@@ -146,9 +146,9 @@ export class GhostUser implements PromiseLike<void> {
 	 *   user.wheel(0, "#tabla", { deltaX: 200 })
 	 */
 	wheel(deltaY: number, target?: Target, options: { deltaX?: number } = {}): this {
-		return this.enqueue(async () => {
-			await this.doWheel(target, options.deltaX ?? 0, deltaY);
-			await this.pause();
+		return this.#enqueue(async () => {
+			await this.#doWheel(target, options.deltaX ?? 0, deltaY);
+			await this.#pause();
 		});
 	}
 
@@ -157,48 +157,48 @@ export class GhostUser implements PromiseLike<void> {
 	 * Caracteres especiales: "\n" = Enter, "\t" = Tab, "\b" = Backspace, \x7f = Delete, \x1b = Escape.
 	 */
 	type(text: string, target?: Target): this {
-		return this.enqueue(async () => {
+		return this.#enqueue(async () => {
 			if (target !== undefined) {
-				await this.doClick(target, 0, 1);
-				await this.pause();
+				await this.#doClick(target, 0, 1);
+				await this.#pause();
 			}
 			for (const ch of text) {
-				this.checkAbort();
+				this.#checkAbort();
 				const key = ch === "\n" ? "Enter" : ch === "\t" ? "Tab" : ch === "\b" ? "Backspace" : ch === "\x7f" ? "Delete" : ch === "\x1b" ? "Escape" : ch;
-				await this.keystroke(key);
-				await this.sleep(this.opts.typeDelay * (0.7 + Math.random() * 0.6));
+				await this.#keystroke(key);
+				await this.#sleep(this.#opts.typeDelay * (0.7 + Math.random() * 0.6));
 			}
-			await this.pause();
+			await this.#pause();
 		});
 	}
 
 	/** Pulsa una tecla o combinación: "Enter", "Escape", "Shift+Tab", "Ctrl+A"... */
 	press(combo: string): this {
-		return this.enqueue(async () => {
+		return this.#enqueue(async () => {
 			const { key, mods } = parseCombo(combo);
-			await this.keystroke(key, mods);
-			await this.pause();
+			await this.#keystroke(key, mods);
+			await this.#pause();
 		});
 	}
 
 	/** Vacía el campo (clic opcional + Ctrl+A + Backspace). */
 	clear(target?: Target): this {
-		return this.enqueue(async () => {
+		return this.#enqueue(async () => {
 			if (target !== undefined) {
-				await this.doClick(target, 0, 1);
-				await this.pause();
+				await this.#doClick(target, 0, 1);
+				await this.#pause();
 			}
-			await this.keystroke("a", { ctrlKey: true });
-			await this.keystroke("Backspace");
-			await this.pause();
+			await this.#keystroke("a", { ctrlKey: true });
+			await this.#keystroke("Backspace");
+			await this.#pause();
 		});
 	}
 
 	/** Elige una opción de un <select> por valor o por texto visible. */
 	select(target: Target, valueOrLabel: string): this {
-		return this.enqueue(async () => {
-			await this.doClick(target, 0, 1);
-			const { el } = await this.resolve(target);
+		return this.#enqueue(async () => {
+			await this.#doClick(target, 0, 1);
+			const { el } = await this.#resolve(target);
 			if (!(el instanceof HTMLSelectElement)) {
 				throw new GhostUserError("select() necesita un elemento <select>");
 			}
@@ -209,27 +209,27 @@ export class GhostUser implements PromiseLike<void> {
 			el.value = opt.value;
 			el.dispatchEvent(new Event("input", { bubbles: true }));
 			el.dispatchEvent(new Event("change", { bubbles: true }));
-			await this.pause();
+			await this.#pause();
 		});
 	}
 
 	/** Quita el cursor falso del DOM. */
 	destroy(): void {
-		this.cursorRoot?.remove();
-		this.cursorRoot = undefined;
-		this.cursorSvg = undefined;
+		this.#cursorRoot?.remove();
+		this.#cursorRoot = undefined;
+		this.#cursorSvg = undefined;
 	}
 
 	// ----------------------------------------------------------- tiempo/abort
 
-	private checkAbort(): void {
-		const s = this.opts.signal;
+	#checkAbort(): void {
+		const s = this.#opts.signal;
 		if (s?.aborted) throw s.reason ?? new DOMException("Secuencia cancelada", "AbortError");
 	}
 
-	private sleep(ms: number): Promise<void> {
-		const signal = this.opts.signal;
-		const real = Math.max(0, ms * this.opts.timeScale);
+	#sleep(ms: number): Promise<void> {
+		const signal = this.#opts.signal;
+		const real = Math.max(0, ms * this.#opts.timeScale);
 		return new Promise<void>((resolve, reject) => {
 			if (signal?.aborted) {
 				reject(signal.reason ?? new DOMException("Secuencia cancelada", "AbortError"));
@@ -247,19 +247,19 @@ export class GhostUser implements PromiseLike<void> {
 		});
 	}
 
-	private pause(): Promise<void> {
-		return this.sleep(this.opts.delay);
+	#pause(): Promise<void> {
+		return this.#sleep(this.#opts.delay);
 	}
 
 	// -------------------------------------------------------------- elementos
 
-	private waitForElement(
+	#waitForElement(
 		selector: string,
 		o: { timeout?: number; visible?: boolean } = {},
 	): Promise<Element> {
-		const timeout = o.timeout ?? this.opts.timeout;
+		const timeout = o.timeout ?? this.#opts.timeout;
 		const visible = o.visible ?? true;
-		const signal = this.opts.signal;
+		const signal = this.#opts.signal;
 
 		const find = (): Element | null => {
 			const el = document.querySelector(selector);
@@ -301,15 +301,15 @@ export class GhostUser implements PromiseLike<void> {
 	}
 
 	/** Convierte un Target en elemento + coordenadas (haciendo scroll si hace falta). */
-	private async resolve(target: Target): Promise<{ el: Element | null; x: number; y: number }> {
-		const t = typeof target === "string" ? await this.waitForElement(target) : target;
+	async #resolve(target: Target): Promise<{ el: Element | null; x: number; y: number }> {
+		const t = typeof target === "string" ? await this.#waitForElement(target) : target;
 
 		if (t instanceof Element) {
 			let r = t.getBoundingClientRect();
 			const inView = r.top >= 0 && r.left >= 0 && r.bottom <= window.innerHeight && r.right <= window.innerWidth;
 			if (!inView) {
 				t.scrollIntoView({ block: "center", inline: "center" });
-				await this.sleep(80);
+				await this.#sleep(80);
 				r = t.getBoundingClientRect();
 			}
 			return { el: t, x: r.left + r.width / 2, y: r.top + r.height / 2 };
@@ -317,61 +317,61 @@ export class GhostUser implements PromiseLike<void> {
 
 		if (!t.element) return { el: null, x: t.x, y: t.y };
 
-		const el = typeof t.element === "string" ? await this.waitForElement(t.element) : t.element;
+		const el = typeof t.element === "string" ? await this.#waitForElement(t.element) : t.element;
 		let r = el.getBoundingClientRect();
 		const inView = r.top >= 0 && r.left >= 0 && r.bottom <= window.innerHeight && r.right <= window.innerWidth;
 		if (!inView) {
 			el.scrollIntoView({ block: "center", inline: "center" });
-			await this.sleep(80);
+			await this.#sleep(80);
 			r = el.getBoundingClientRect();
 		}
 		return { el, x: r.left + t.x, y: r.top + t.y };
 	}
 
-	private elementAtCursor(): Element | null {
-		return document.elementFromPoint(this.x, this.y);
+	#elementAtCursor(): Element | null {
+		return document.elementFromPoint(this.#x, this.#y);
 	}
 
 	// ----------------------------------------------------------------- ratón
 
-	private async doMove(target: Target): Promise<Element | null> {
-		const { el, x, y } = await this.resolve(target);
-		await this.glide(x, y);
-		this.setPos(x, y);
-		this.hoverAt(x, y);
+	async #doMove(target: Target): Promise<Element | null> {
+		const { el, x, y } = await this.#resolve(target);
+		await this.#glide(x, y);
+		this.#setPos(x, y);
+		this.#hoverAt(x, y);
 		return el;
 	}
 
 	/** Movimiento por tiempo, con curva y easing, disparando hover por el camino. */
-	private async glide(x1: number, y1: number): Promise<void> {
-		const x0 = this.x;
-		const y0 = this.y;
+	async #glide(x1: number, y1: number): Promise<void> {
+		const x0 = this.#x;
+		const y0 = this.#y;
 		const dist = Math.hypot(x1 - x0, y1 - y0);
 
-		if (this.opts.timeScale === 0 || dist < 1) return;
+		if (this.#opts.timeScale === 0 || dist < 1) return;
 
 		const duration =
-			this.opts.moveDuration * this.opts.timeScale *
+			this.#opts.moveDuration * this.#opts.timeScale *
 			Math.min(1.6, 0.4 + dist / 800) * (0.9 + Math.random() * 0.2);
 
 		// Punto de control perpendicular a la recta -> trayectoria curva.
 		const nx = -(y1 - y0) / dist;
 		const ny = (x1 - x0) / dist;
-		const off = (Math.random() * 2 - 1) * dist * this.opts.curve;
+		const off = (Math.random() * 2 - 1) * dist * this.#opts.curve;
 		const cx = (x0 + x1) / 2 + nx * off;
 		const cy = (y0 + y1) / 2 + ny * off;
 
 		const start = performance.now();
 		await new Promise<void>((resolve, reject) => {
 			const tick = (now: number) => {
-				try { this.checkAbort(); } catch (e) { reject(e); return; }
+				try { this.#checkAbort(); } catch (e) { reject(e); return; }
 				const t = Math.min(Math.max((now - start) / duration, 0), 1);
 				const e = easeInOut(t);
 				const u = 1 - e;
 				const x = u * u * x0 + 2 * u * e * cx + e * e * x1;
 				const y = u * u * y0 + 2 * u * e * cy + e * e * y1;
-				this.setPos(x, y);
-				this.hoverAt(x, y);
+				this.#setPos(x, y);
+				this.#hoverAt(x, y);
 				if (t < 1) requestAnimationFrame(tick);
 				else resolve();
 			};
@@ -379,11 +379,11 @@ export class GhostUser implements PromiseLike<void> {
 		});
 	}
 
-	private async doClick(target: Target | undefined, button: 0 | 2, clicks: 1 | 2): Promise<void> {
+	async #doClick(target: Target | undefined, button: 0 | 2, clicks: 1 | 2): Promise<void> {
 		let expected: Element | null = null;
-		if (target !== undefined) expected = await this.doMove(target);
+		if (target !== undefined) expected = await this.#doMove(target);
 
-		const el = this.elementAtCursor();
+		const el = this.#elementAtCursor();
 		if (!el) throw new GhostUserError("No hay ningún elemento bajo el cursor");
 		if (expected && !expected.contains(el)) {
 			throw new GhostUserError(
@@ -395,22 +395,22 @@ export class GhostUser implements PromiseLike<void> {
 		}
 
 		for (let i = 1; i <= clicks; i++) {
-			await this.pressButton(el, button, i);
-			if (i < clicks) await this.sleep(60);
+			await this.#pressButton(el, button, i);
+			if (i < clicks) await this.#sleep(60);
 		}
 		if (clicks === 2 && button === 0) {
-			this.fire(el, "dblclick", { detail: 2 });
+			this.#fire(el, "dblclick", { detail: 2 });
 			// Selecciona la palabra donde se ha hecho el doble clic
 			const focusable = el.closest<HTMLElement>(FOCUSABLE);
 			if (focusable) {
 				if (focusable instanceof HTMLInputElement || focusable instanceof HTMLTextAreaElement) {
-					if (focusable.selectionStart) this.selectWord(focusable, focusable.selectionStart);
+					if (focusable.selectionStart) this.#selectWord(focusable, focusable.selectionStart);
 				}
 			}
 		}
 	}
 
-	private selectWord(element: HTMLInputElement | HTMLTextAreaElement, position: number) {
+	#selectWord(element: HTMLInputElement | HTMLTextAreaElement, position: number) {
 		const text = element.value;
 
 		// Buscar el inicio de la palabra
@@ -430,27 +430,27 @@ export class GhostUser implements PromiseLike<void> {
 	}
 
 	/** pointerdown → mousedown → focus → pointerup → mouseup → click/contextmenu */
-	private async pressButton(el: Element, button: 0 | 2, detail: number): Promise<void> {
+	async #pressButton(el: Element, button: 0 | 2, detail: number): Promise<void> {
 		const down = button === 0 ? 1 : 2;
-		this.setPressed(true);
+		this.#setPressed(true);
 
-		this.fire(el, "pointerdown", { button, buttons: down });
-		const ok = this.fire(el, "mousedown", { button, buttons: down, detail });
-		if (ok && button === 0) this.focusFromClick(el);
+		this.#fire(el, "pointerdown", { button, buttons: down });
+		const ok = this.#fire(el, "mousedown", { button, buttons: down, detail });
+		if (ok && button === 0) this.#focusFromClick(el);
 
-		await this.sleep(80);
-		this.setPressed(false);
-		this.ripple();
+		await this.#sleep(80);
+		this.#setPressed(false);
+		this.#ripple();
 
-		this.fire(el, "pointerup", { button, buttons: 0 });
-		this.fire(el, "mouseup", { button, buttons: 0, detail });
-		if (button === 0) this.fire(el, "click", { button: 0, detail });
-		else this.fire(el, "contextmenu", { button: 2, detail });
+		this.#fire(el, "pointerup", { button, buttons: 0 });
+		this.#fire(el, "mouseup", { button, buttons: 0, detail });
+		if (button === 0) this.#fire(el, "click", { button: 0, detail });
+		else this.#fire(el, "contextmenu", { button: 2, detail });
 	}
 	
 	/** Dispara varios "toques" de rueda de ~100px y hace el scroll por defecto si nadie lo cancela. */
-	private async doWheel(target: Target | undefined, deltaX: number, deltaY: number): Promise<void> {
-		if (target !== undefined) await this.doMove(target);
+	async #doWheel(target: Target | undefined, deltaX: number, deltaY: number): Promise<void> {
+		if (target !== undefined) await this.#doMove(target);
 
 		const TICK = 100; // lo que suele valer un toque de rueda en Chrome
 		const ticks = Math.max(1, Math.ceil(Math.max(Math.abs(deltaX), Math.abs(deltaY)) / TICK));
@@ -458,27 +458,27 @@ export class GhostUser implements PromiseLike<void> {
 		const dy = deltaY / ticks;
 
 		for (let i = 0; i < ticks; i++) {
-			this.checkAbort();
-			const el = this.elementAtCursor();
+			this.#checkAbort();
+			const el = this.#elementAtCursor();
 			if (!el) throw new GhostUserError("No hay ningún elemento bajo el cursor");
 
-			const notCancelled = this.fire(el, "wheel", { deltaX: dx, deltaY: dy, deltaMode: 0 });
+			const notCancelled = this.#fire(el, "wheel", { deltaX: dx, deltaY: dy, deltaMode: 0 });
 			if (notCancelled) {
-				this.defaultScroll(el, dx, dy);
-				this.hoverAt(this.x, this.y); // al moverse el contenido, cambia lo que hay bajo el cursor
+				this.#defaultScroll(el, dx, dy);
+				this.#hoverAt(this.#x, this.#y); // al moverse el contenido, cambia lo que hay bajo el cursor
 			}
-			await this.sleep(40);
+			await this.#sleep(40);
 		}
 	}
 
 	/** Scroll "nativo" que el navegador no hace con eventos sintéticos. Sube por los ancestros (scroll chaining). */
-	private defaultScroll(el: Element, dx: number, dy: number): void {
+	#defaultScroll(el: Element, dx: number, dy: number): void {
 		for (
 			let n: Element | null = el;
 			n && n !== document.body && n !== document.documentElement;
 			n = n.parentElement
 		) {
-			if (this.canScroll(n, dx, dy)) {
+			if (this.#canScroll(n, dx, dy)) {
 				n.scrollLeft += dx;
 				n.scrollTop += dy;
 				return;
@@ -489,7 +489,7 @@ export class GhostUser implements PromiseLike<void> {
 		root.scrollTop += dy;
 	}
 
-	private canScroll(el: Element, dx: number, dy: number): boolean {
+	#canScroll(el: Element, dx: number, dy: number): boolean {
 		const s = getComputedStyle(el);
 		const scrollable = /(auto|scroll|overlay)/;
 		const y =
@@ -501,19 +501,19 @@ export class GhostUser implements PromiseLike<void> {
 		return y || x;
 	}
 
-	private focusFromClick(el: Element): void {
+	#focusFromClick(el: Element): void {
 		const focusable = el.closest<HTMLElement>(FOCUSABLE);
 		if (focusable) {
 			focusable.focus({ preventScroll: true });
 			// Situa el cursor de texto donde se ha hecho clic
 			if (focusable instanceof HTMLInputElement || focusable instanceof HTMLTextAreaElement) {
-				this.setCaretFromPoint(focusable, this.x, this.y);
+				this.#setCaretFromPoint(focusable, this.#x, this.#y);
 			}
 		}
 		else if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
 	}
 
-	private setCaretFromPoint(element: HTMLInputElement | HTMLTextAreaElement, x: number, y: number) {
+	#setCaretFromPoint(element: HTMLInputElement | HTMLTextAreaElement, x: number, y: number) {
 		let position;
 
 		if (document.caretPositionFromPoint) {
@@ -530,68 +530,48 @@ export class GhostUser implements PromiseLike<void> {
 	}
 
 	/** Dispara los eventos de entrada/salida/movimiento según el elemento bajo el cursor. */
-	private hoverAt(x: number, y: number): void {
+	#hoverAt(x: number, y: number): void {
 		const el = document.elementFromPoint(x, y);
-		const prev = this.hovered;
+		const prev = this.#hovered;
 
 		if (el !== prev) {
 			const prevChain = prev ? ancestors(prev) : [];
 			const nextChain = el ? ancestors(el) : [];
 
 			if (prev) {
-				this.fire(prev, "pointerout", { relatedTarget: el });
-				this.fire(prev, "mouseout", { relatedTarget: el });
+				this.#fire(prev, "pointerout", { relatedTarget: el });
+				this.#fire(prev, "mouseout", { relatedTarget: el });
 				for (const n of prevChain.filter(n => !nextChain.includes(n))) {
-					this.fire(n, "pointerleave", { relatedTarget: el });
-					this.fire(n, "mouseleave", { relatedTarget: el });
+					this.#fire(n, "pointerleave", { relatedTarget: el });
+					this.#fire(n, "mouseleave", { relatedTarget: el });
 				}
 			}
 			if (el) {
-				this.fire(el, "pointerover", { relatedTarget: prev });
-				this.fire(el, "mouseover", { relatedTarget: prev });
+				this.#fire(el, "pointerover", { relatedTarget: prev });
+				this.#fire(el, "mouseover", { relatedTarget: prev });
 				for (const n of nextChain.filter(n => !prevChain.includes(n)).reverse()) {
-					this.fire(n, "pointerenter", { relatedTarget: prev });
-					this.fire(n, "mouseenter", { relatedTarget: prev });
+					this.#fire(n, "pointerenter", { relatedTarget: prev });
+					this.#fire(n, "mouseenter", { relatedTarget: prev });
 				}
 			}
-			this.hovered = el;
+			this.#hovered = el;
 		}
 
 		if (el) {
-			this.fire(el, "pointermove");
-			this.fire(el, "mousemove");
+			this.#fire(el, "pointermove");
+			this.#fire(el, "mousemove");
 		}
 	}
 
-	/*
-	private fire(el: Element, type: string, init: MouseEventInit = {}): boolean {
-		const noBubble = /enter$|leave$/.test(type);
-		const base: MouseEventInit = {
-			bubbles: !noBubble,
-			cancelable: !noBubble,
-			composed: true,
-			view: window,
-			clientX: this.x,
-			clientY: this.y,
-			...init,
-		};
-		const ev =
-			type.startsWith("pointer") && typeof PointerEvent !== "undefined"
-				? new PointerEvent(type, { ...base, pointerId: 1, pointerType: "mouse", isPrimary: true })
-				: new MouseEvent(type, base);
-		return el.dispatchEvent(ev);
-	}
-	*/
-
-	private fire(el: Element, type: string, init: WheelEventInit = {}): boolean {
+	#fire(el: Element, type: string, init: WheelEventInit = {}): boolean {
 		const noBubble = /enter$|leave$/.test(type);
 		const base: WheelEventInit = {
 			bubbles: !noBubble,
 			cancelable: !noBubble,
 			composed: true,
 			view: window,
-			clientX: this.x,
-			clientY: this.y,
+			clientX: this.#x,
+			clientY: this.#y,
 			...init,
 		};
 		const ev =
@@ -606,8 +586,8 @@ export class GhostUser implements PromiseLike<void> {
 	// --------------------------------------------------------------- teclado
 
 	/** keydown → keypress → acción por defecto → keyup */
-	private async keystroke(key: string, mods: KeyboardEventInit = {}): Promise<void> {
-		this.checkAbort();
+	async #keystroke(key: string, mods: KeyboardEventInit = {}): Promise<void> {
+		this.#checkAbort();
 		const active = document.activeElement;
 		const target: Element = active && active !== document.body ? active : document.body;
 
@@ -632,22 +612,22 @@ export class GhostUser implements PromiseLike<void> {
 		if (proceed) {
 			const ctrl = !!(mods.ctrlKey || mods.metaKey);
 			if (key === "Tab") {
-				this.moveFocus(!!mods.shiftKey);
+				this.#moveFocus(!!mods.shiftKey);
 			} else if (key === "Enter") {
-				this.defaultEnter(target);
+				this.#defaultEnter(target);
 			} else if (key === "Escape") {
 				//this.defaultEscape(target);
 				//target.dispatchEvent(new KeyboardEvent("keyup", init));
 				//return;
 			} else if (key === "Backspace") {
-				this.defaultBackspace(target);
+				this.#defaultBackspace(target);
 			} else if (key === "Delete") {
-				this.defaultDelete(target);
+				this.#defaultDelete(target);
 			} else if (printable && ctrl) {
 				if (key.toLowerCase() === "a" && isTextField(target)) target.select();
 			} else if (printable) {
-				if (key === " " && this.isButtonLike(target)) clickAfterKeyup = true;
-				else this.insertText(target, key);
+				if (key === " " && this.#isButtonLike(target)) clickAfterKeyup = true;
+				else this.#insertText(target, key);
 			}
 		}
 
@@ -655,13 +635,13 @@ export class GhostUser implements PromiseLike<void> {
 		if (clickAfterKeyup && target instanceof HTMLElement) target.click();
 	}
 
-	private isButtonLike(el: Element): boolean {
+	#isButtonLike(el: Element): boolean {
 		if (el instanceof HTMLButtonElement) return true;
 		return el instanceof HTMLInputElement &&
 			["button", "submit", "reset", "checkbox", "radio"].includes(el.type);
 	}
 
-	private insertText(el: Element, text: string): void {
+	#insertText(el: Element, text: string): void {
 		if (isTextField(el)) {
 			editField(el, "insertText", text, (value, start, end) => ({
 				value: value.slice(0, start) + text + value.slice(end),
@@ -675,7 +655,7 @@ export class GhostUser implements PromiseLike<void> {
 		}
 	}
 
-	private defaultBackspace(el: Element): void {
+	#defaultBackspace(el: Element): void {
 		if (isTextField(el)) {
 			editField(el, "deleteContentBackward", null, (value, start, end) => {
 				if (start === end) {
@@ -689,7 +669,7 @@ export class GhostUser implements PromiseLike<void> {
 		}
 	}
 
-	private defaultDelete(el: Element): void {
+	#defaultDelete(el: Element): void {
 		if (isTextField(el)) {
 			editField(el, "deleteContentForward", null, (value, start, end) => {
 				if (start === end) {
@@ -703,7 +683,7 @@ export class GhostUser implements PromiseLike<void> {
 		}
 	}
 
-	private defaultEnter(el: Element): void {
+	#defaultEnter(el: Element): void {
 		if (el instanceof HTMLTextAreaElement) {
 			editField(el, "insertLineBreak", null, (value, start, end) => ({
 				value: value.slice(0, start) + "\n" + value.slice(end),
@@ -738,7 +718,7 @@ export class GhostUser implements PromiseLike<void> {
 	}
 
 	/** Tab / Shift+Tab (orden del DOM; no tiene en cuenta tabindex positivos). */
-	private moveFocus(back: boolean): void {
+	#moveFocus(back: boolean): void {
 		const list = focusables();
 		if (list.length === 0) return;
 		const idx = document.activeElement ? list.indexOf(document.activeElement as HTMLElement) : -1;
@@ -753,7 +733,7 @@ export class GhostUser implements PromiseLike<void> {
 
 	// ----------------------------------------------------------- cursor falso
 
-	private createCursor(): void {
+	#createCursor(): void {
 		const root = document.createElement("div");
 		root.setAttribute("data-ghost-cursor", "");
 		Object.assign(root.style, {
@@ -767,7 +747,7 @@ export class GhostUser implements PromiseLike<void> {
 			pointerEvents: "none", // imprescindible para que elementFromPoint lo ignore
 			zIndex: "2147483647",
 			willChange: "transform",
-			transform: `translate(${this.x}px, ${this.y}px)`,
+			transform: `translate(${this.#x}px, ${this.#y}px)`,
 		} satisfies Partial<CSSStyleDeclaration>);
 
 		const svgWrap = document.createElement("div");
@@ -782,27 +762,27 @@ export class GhostUser implements PromiseLike<void> {
 
 		root.appendChild(svgWrap);
 		document.body.appendChild(root);
-		this.cursorRoot = root;
-		this.cursorSvg = svgWrap;
+		this.#cursorRoot = root;
+		this.#cursorSvg = svgWrap;
 	}
 
-	private setPos(x: number, y: number): void {
-		this.x = x;
-		this.y = y;
-		if (this.cursorRoot) this.cursorRoot.style.transform = `translate(${x}px, ${y}px)`;
+	#setPos(x: number, y: number): void {
+		this.#x = x;
+		this.#y = y;
+		if (this.#cursorRoot) this.#cursorRoot.style.transform = `translate(${x}px, ${y}px)`;
 	}
 
-	private setPressed(pressed: boolean): void {
-		if (this.cursorSvg) this.cursorSvg.style.transform = pressed ? "scale(.82)" : "scale(1)";
+	#setPressed(pressed: boolean): void {
+		if (this.#cursorSvg) this.#cursorSvg.style.transform = pressed ? "scale(.82)" : "scale(1)";
 	}
 
-	private ripple(): void {
-		if (!this.cursorRoot || typeof this.cursorRoot.animate !== "function") return;
+	#ripple(): void {
+		if (!this.#cursorRoot || typeof this.#cursorRoot.animate !== "function") return;
 		const r = document.createElement("div");
 		Object.assign(r.style, {
 			position: "fixed",
-			left: `${this.x - 14}px`,
-			top: `${this.y - 14}px`,
+			left: `${this.#x - 14}px`,
+			top: `${this.#y - 14}px`,
 			width: "28px",
 			height: "28px",
 			borderRadius: "50%",
@@ -813,7 +793,7 @@ export class GhostUser implements PromiseLike<void> {
 		document.body.appendChild(r);
 		const anim = r.animate(
 			[{ transform: "scale(.4)", opacity: 0.9 }, { transform: "scale(1.6)", opacity: 0 }],
-			{ duration: 400 * Math.max(this.opts.timeScale, 0.1), easing: "ease-out" },
+			{ duration: 400 * Math.max(this.#opts.timeScale, 0.1), easing: "ease-out" },
 		);
 		anim.onfinish = () => r.remove();
 	}

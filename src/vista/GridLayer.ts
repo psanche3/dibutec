@@ -64,13 +64,17 @@ function cleanFloat(v: number): number {
  * el radio de los puntos está siempre en píxeles, independientemente del zoom.
  */
 export class GridLayer {
-	private readonly minor: DotPattern;
-	private readonly major: DotPattern;
-	private readonly axes: Axes;
-	private readonly options: Required<GridOptions>;
+	#layer: SVGGElement;
+	#camera: Camera;
+	#minor: DotPattern;
+	#major: DotPattern;
+	#axes: Axes;
+	#options: Required<GridOptions>;
 
-	constructor(private readonly layer: SVGGElement, private readonly camera: Camera, options: GridOptions = {}) {
-		this.options = {
+	constructor(layer: SVGGElement, camera: Camera, options: GridOptions = {}) {
+		this.#layer = layer;
+		this.#camera = camera;
+		this.#options = {
 			minSpacingPx: options.minSpacingPx ?? MIN_GRID_DIST,
 			dotRadius: options.dotRadius ?? 1,
 			dotColor: options.dotColor ?? "#a0a0a0",
@@ -81,30 +85,30 @@ export class GridLayer {
 
 		const id = `grid-${instanceCounter++}`;
 		const defs = document.createElementNS(SVG_NS, "defs");
-		this.minor = this.createDotPattern(`${id}-minor`, this.options.dotRadius, this.options.dotColor);
-		this.minor.circle.classList.add("grid", "minor");
-		this.major = this.createDotPattern(`${id}-major`, this.options.majorDotRadius, this.options.majorDotColor);
-		this.major.circle.classList.add("grid", "major");
-		this.axes = this.createAxes();
-		defs.append(this.minor.pattern, this.major.pattern);
+		this.#minor = this.#createDotPattern(`${id}-minor`, this.#options.dotRadius, this.#options.dotColor);
+		this.#minor.circle.classList.add("grid", "minor");
+		this.#major = this.#createDotPattern(`${id}-major`, this.#options.majorDotRadius, this.#options.majorDotColor);
+		this.#major.circle.classList.add("grid", "major");
+		this.#axes = this.#createAxes();
+		defs.append(this.#minor.pattern, this.#major.pattern);
 
-		this.layer.append(defs, this.minor.rect, this.major.rect, this.axes.xAxis, this.axes.yAxis);
+		this.#layer.append(defs, this.#minor.rect, this.#major.rect, this.#axes.xAxis, this.#axes.yAxis);
 
 		this.render();
 	}
 
 	showGrid(show: boolean) {
-		this.options.showGrid = show;
+		this.#options.showGrid = show;
 		this.render();
 	}
 
 	get visible() {
-		return this.options.showGrid;
+		return this.#options.showGrid;
 	}
 
 	/** Paso menor actual de la rejilla, en unidades del mundo. */
 	get step(): number {
-		return computeGridSteps(this.camera.scale, this.options.minSpacingPx).minor;
+		return computeGridSteps(this.#camera.scale, this.#options.minSpacingPx).minor;
 	}
 
 	/**
@@ -113,24 +117,24 @@ export class GridLayer {
 	 */
 	snap(screenPoint: Point, maxDistancePx = Infinity): Point | null {
 		const step = this.step;
-		const world = this.camera.screenToWorld(screenPoint);
+		const world = this.#camera.screenToWorld(screenPoint);
 
 		const snapped: Point = {
 			x: cleanFloat(Math.round(world.x / step) * step),
 			y: cleanFloat(Math.round(world.y / step) * step),
 		};
 
-		const screen = this.camera.worldToScreen(snapped);
+		const screen = this.#camera.worldToScreen(snapped);
 		const dist = Math.hypot(screen.x - screenPoint.x, screen.y - screenPoint.y);
 
 		return dist <= maxDistancePx ? screen : null;
 	}
 
 	dispose(): void {
-		this.layer.replaceChildren();
+		this.#layer.replaceChildren();
 	}
 
-	private createDotPattern(id: string, radius: number, color: string): DotPattern {
+	#createDotPattern(id: string, radius: number, color: string): DotPattern {
 		const pattern = document.createElementNS(SVG_NS, "pattern");
 		pattern.setAttribute("id", id);
 		pattern.setAttribute("patternUnits", "userSpaceOnUse");
@@ -149,7 +153,7 @@ export class GridLayer {
 		return { pattern, circle, rect };
 	}
 
-	private createAxes() {
+	#createAxes() {
 		const xAxis = document.createElementNS(SVG_NS, "line");
 		xAxis.setAttribute("pointer-events", "none");
 		xAxis.classList.add("svg-axis");
@@ -162,35 +166,35 @@ export class GridLayer {
 	}
 
 	render(): void {
-		const { camera } = this;
-		if (camera.width === 0 || camera.height === 0) return;
+		//const { camera } = this;
+		if (this.#camera.width === 0 || this.#camera.height === 0) return;
 
-		const origin = camera.worldToScreen({ x: 0, y: 0 });
+		const origin = this.#camera.worldToScreen({ x: 0, y: 0 });
 
-		this.updateRectangle(this.minor);
-		this.updateRectangle(this.major);
+		this.#updateRectangle(this.#minor);
+		this.#updateRectangle(this.#major);
 
-		if (this.options.showGrid) {
-			const steps = computeGridSteps(camera.scale, this.options.minSpacingPx);
+		if (this.#options.showGrid) {
+			const steps = computeGridSteps(this.#camera.scale, this.#options.minSpacingPx);
 
-			this.updatePattern(this.minor, steps.minor * camera.scale, origin.x, origin.y);
-			this.updatePattern(this.major, steps.major * camera.scale, origin.x, origin.y);
+			this.#updatePattern(this.#minor, steps.minor * this.#camera.scale, origin.x, origin.y);
+			this.#updatePattern(this.#major, steps.major * this.#camera.scale, origin.x, origin.y);
 
-			this.minor.rect.classList.remove("hide");
-			this.major.rect.classList.remove("hide");
+			this.#minor.rect.classList.remove("hide");
+			this.#major.rect.classList.remove("hide");
 		} else {
-			this.minor.rect.classList.add("hide");
-			this.major.rect.classList.add("hide");
+			this.#minor.rect.classList.add("hide");
+			this.#major.rect.classList.add("hide");
 		}
 
-		this.updateAxes(origin.x, origin.y);
+		this.#updateAxes(origin.x, origin.y);
 	}
 
 	/**
 	 * El punto se dibuja en el centro del tile, así que el tile se desplaza medio paso
 	 * para que el centro caiga exactamente sobre el origen del mundo (y sus múltiplos).
 	 */
-	private updatePattern(dp: DotPattern, stepPx: number, originX: number, originY: number): void {
+	#updatePattern(dp: DotPattern, stepPx: number, originX: number, originY: number): void {
 		const mod = (v: number) => ((v % stepPx) + stepPx) % stepPx;
 
 		dp.pattern.setAttribute("x", String(mod(originX - stepPx / 2)));
@@ -201,23 +205,23 @@ export class GridLayer {
 		dp.circle.setAttribute("cy", String(stepPx / 2));
 	}
 
-	private updateRectangle(dp: DotPattern) {
-		dp.rect.setAttribute("width", String(this.camera.width));
-		dp.rect.setAttribute("height", String(this.camera.height));
+	#updateRectangle(dp: DotPattern) {
+		dp.rect.setAttribute("width", String(this.#camera.width));
+		dp.rect.setAttribute("height", String(this.#camera.height));
 	}
 
-	private updateAxes(x0: number, y0: number) {
-		const width = this.minor.rect.getBoundingClientRect().width;
-		const height = this.minor.rect.getBoundingClientRect().height;
+	#updateAxes(x0: number, y0: number) {
+		const width = this.#minor.rect.getBoundingClientRect().width;
+		const height = this.#minor.rect.getBoundingClientRect().height;
 
-		this.axes.xAxis.setAttribute("x1", "0");
-		this.axes.xAxis.setAttribute("y1", String(y0));
-		this.axes.xAxis.setAttribute("x2", String(width));
-		this.axes.xAxis.setAttribute("y2", String(y0));
+		this.#axes.xAxis.setAttribute("x1", "0");
+		this.#axes.xAxis.setAttribute("y1", String(y0));
+		this.#axes.xAxis.setAttribute("x2", String(width));
+		this.#axes.xAxis.setAttribute("y2", String(y0));
 
-		this.axes.yAxis.setAttribute("x1", String(x0));
-		this.axes.yAxis.setAttribute("y1", "0");
-		this.axes.yAxis.setAttribute("x2", String(x0));
-		this.axes.yAxis.setAttribute("y2", String(height));
+		this.#axes.yAxis.setAttribute("x1", String(x0));
+		this.#axes.yAxis.setAttribute("y1", "0");
+		this.#axes.yAxis.setAttribute("x2", String(x0));
+		this.#axes.yAxis.setAttribute("y2", String(height));
 	}
 }

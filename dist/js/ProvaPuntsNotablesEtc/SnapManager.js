@@ -6,9 +6,9 @@ const ROLE_PRIORITY = {
     point: 0, endpoint: 0, intersection: 1, tangent: 2, center: 3, midpoint: 4, quadrant: 5,
 };
 export class SnapManager {
-    store;
+    #store;
     constructor(store) {
-        this.store = store;
+        this.#store = store;
     }
     snap(pointer, viewport, options = {}) {
         const radiusPx = options.radiusPx ?? 12;
@@ -29,8 +29,8 @@ export class SnapManager {
             return true;
         };
         let best = null;
-        for (const { point, distance } of this.store.queryPointsInRadius(pointer, radiusWorld)) {
-            const matched = this.store.getRelationsOfPoint(point.id).filter(accepts);
+        for (const { point, distance } of this.#store.queryPointsInRadius(pointer, radiusWorld)) {
+            const matched = this.#store.getRelationsOfPoint(point.id).filter(accepts);
             if (matched.length === 0)
                 continue;
             const priority = Math.min(...matched.flatMap((r) => r.participants.map((p) => ROLE_PRIORITY[p.role])));
