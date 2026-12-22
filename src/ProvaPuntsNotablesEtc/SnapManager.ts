@@ -2,12 +2,12 @@ import type { GeometryStore } from './GeometryStore.js';
 import { isRealRelation } from './types.js';
 import type { GeometricPoint, GeometricRelation, Id, PointKind, PointRole } from './types.js';
 
-export interface Viewport {
+export type Viewport = {
 	/** Píxeles de pantalla por unidad del mundo. */
 	zoom: number;
 }
 
-export interface SnapOptions {
+export type SnapOptions = {
 	/** Radio de captura en PÍXELES (constante con cualquier zoom). Por defecto 12. */
 	radiusPx?: number;
 	/** Tipos de relación activos. Por defecto todos. */
@@ -20,7 +20,7 @@ export interface SnapOptions {
 	excludeFigureIds?: Iterable<Id>;
 }
 
-export interface SnapResult {
+export type SnapResult = {
 	point: GeometricPoint;
 	position: Point;
 	distanceWorld: number;

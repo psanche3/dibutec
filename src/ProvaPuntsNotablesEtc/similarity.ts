@@ -5,7 +5,7 @@
  * escala = hypot(a,b), rotación = atan2(b,a).
  * Cubre mover, escalar y rotar (individual o en grupo) y su composición.
  */
-export interface Similarity {
+export type Similarity = {
 	a: number;
 	b: number;
 	tx: number;

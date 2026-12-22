@@ -11,7 +11,7 @@ const QUADRANTS = [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2];
 const part = (role: PointRole, membership: Membership = 'real'): Part => ({ role, membership });
 const cand = (position: Point, kind: PointKind, ...participants: Part[]): PointCandidate => ({ position, kind, participants });
 
-export interface EngineOptions {
+export type EngineOptions = {
 	/** Tolerancia para pertenencia a segmentos/arcos (parámetros). */
 	epsilon?: number;
 	/** Tolerancia relativa (× max(1, r)) para detectar tangencias. */

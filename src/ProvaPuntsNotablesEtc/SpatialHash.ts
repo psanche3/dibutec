@@ -1,7 +1,7 @@
 import { dist } from './math.js';
 import type { Id } from './types.js';
 
-export interface HashHit {
+export type HashHit = {
 	id: Id;
 	position: Point;
 	distance: number;

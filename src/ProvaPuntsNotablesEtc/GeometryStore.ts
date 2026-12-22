@@ -3,10 +3,10 @@ import { SpatialHash } from './SpatialHash.js';
 import { IDENTITY, Similarity } from './similarity.js';
 import type { Figure, GeometricPoint, GeometricRelation, Geometry, Id, PointCandidate } from './types.js';
 
-interface FigureRecord { id: Id; geometry: Geometry; pointIds: Set<Id> }
-interface PointRecord { id: Id; position: Point; relationIds: Set<Id> }
+type FigureRecord = { id: Id; geometry: Geometry; pointIds: Set<Id> }
+type PointRecord = { id: Id; position: Point; relationIds: Set<Id> }
 
-export interface StoreOptions {
+export type StoreOptions = {
 	engine?: GeometryEngine;
 	/** Tamaño de celda del spatial hash, en unidades del mundo. */
 	cellSize?: number;
