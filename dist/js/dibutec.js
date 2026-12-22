@@ -1,8 +1,8 @@
 import { SvgDrawer } from "./SVG/SvgDrawer.js";
-import { drawing, grid, draw, test, nuevo, command, exclusiveBar, posicion, rejilla, imanes, invertir, grosor, workspace, distancia, enablerBar } from "./vista/vista.js";
+import { drawing, grid, draw, test, nuevo, command, toolBar, posicion, rejilla, imanes, invertir, grosor, workspace, distancia, snapBar } from "./vista/vista.js";
 import { simulacio } from "./simulacion/simulacio.js";
 import { dist, angle } from "./SVG/SvgAuxiliar.js";
-const drawer = new SvgDrawer(drawing, grid, draw, { updatePosition });
+const drawer = new SvgDrawer(drawing, grid, draw, updatePosition);
 drawer.tool = "select";
 function syncViewportSize() { drawer.draw(); }
 new ResizeObserver(syncViewportSize).observe(drawing);
@@ -24,14 +24,10 @@ nuevo.addEventListener("click", () => {
     command.value = "";
     drawer.clean();
 });
-exclusiveBar.bar.addEventListener("change", () => {
-    drawer.tool = exclusiveBar.selected.id;
+toolBar.bar.addEventListener("change", () => {
+    drawer.tool = toolBar.selected.id;
 });
-workspace.addEventListener("keydown", (ev) => {
-    if (ev.key != "+" && ev.key != "-")
-        return;
-    drawer.changeZoom(ev.key == "+" ? 1 : -1);
-});
+test.addEventListener("click", simulacio);
 window.addEventListener("resize", syncViewportSize);
 window.addEventListener("keydown", (ev) => {
     if (ev.key === "Escape" && drawer.drawing)
@@ -46,21 +42,11 @@ window.addEventListener("keyup", (ev) => {
 window.addEventListener("blur", () => {
     drawer.ccw = true;
 });
-test.addEventListener("click", simulacio);
-if (localStorage.getItem("invertir")) {
-    invertir.pressed = true;
-    drawing.classList.add("invertir");
-}
-if (localStorage.getItem("rejilla")) {
-    rejilla.pressed = true;
-    drawer.showGrid(true);
-}
-if (localStorage.getItem("grosor")) {
-    grosor.pressed = true;
-    drawer.setStrong(true);
-}
-if (localStorage.getItem("imanes"))
-    enablerBar.active = true;
+workspace.addEventListener("keydown", (ev) => {
+    if (ev.key != "+" && ev.key != "-")
+        return;
+    drawer.changeZoom(ev.key == "+" ? 1 : -1);
+});
 invertir.addEventListener("change", () => {
     localStorage.setItem("invertir", invertir.pressed ? "pressed" : "");
     if (invertir.pressed)
@@ -79,4 +65,18 @@ grosor.addEventListener("change", () => {
 imanes.addEventListener("change", () => {
     localStorage.setItem("imanes", imanes.pressed ? "pressed" : "");
 });
+if (localStorage.getItem("invertir")) {
+    invertir.pressed = true;
+    drawing.classList.add("invertir");
+}
+if (localStorage.getItem("rejilla")) {
+    rejilla.pressed = true;
+    drawer.showGrid(true);
+}
+if (localStorage.getItem("grosor")) {
+    grosor.pressed = true;
+    drawer.setStrong(true);
+}
+if (localStorage.getItem("imanes"))
+    snapBar.active = true;
 //# sourceMappingURL=dibutec.js.map

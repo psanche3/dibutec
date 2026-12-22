@@ -1,10 +1,10 @@
 import { SvgDrawer } from "./SVG/SvgDrawer.js";
-import { drawing, grid, draw, test, nuevo, command, exclusiveBar, posicion, rejilla, imanes, invertir, grosor, workspace, distancia, enablerBar } from "./vista/vista.js";
+import { drawing, grid, draw, test, nuevo, command, toolBar, posicion, rejilla, imanes, invertir, grosor, workspace, distancia, snapBar } from "./vista/vista.js";
 import { simulacio } from "./simulacion/simulacio.js";
 import { dist, angle } from "./SVG/SvgAuxiliar.js";
 
-const drawer = new SvgDrawer(drawing, grid, draw, { updatePosition });
-
+// Crear area de dibujo (y gestor)
+const drawer = new SvgDrawer(drawing, grid, draw, updatePosition);
 drawer.tool = "select";
 
 // Detectar cambios en tamaño del área de dibujo
@@ -29,65 +29,52 @@ function formatearNumero(num: number, precision = 4) {
 }
 
 
+// Gestionar botones
 
-// GESTORES DE EVENTOS
-
-// Reiniciar
-// TODO: detectar si ha habido cambios y preguntar si se quiere guardar
+// Nuevo (reiniciar)
+// TODO: guardar si hay modificaciones
 nuevo.addEventListener("click", () => {
 	command.value = "";
 	drawer.clean();
 });
 
-// Seleccionar figura
-exclusiveBar.bar.addEventListener("change", () => {
-	drawer.tool = exclusiveBar.selected!.id;
+// Seleccionar herramienta
+toolBar.bar.addEventListener("change", () => {
+	drawer.tool = toolBar.selected!.id;
 });
 
-// Tecla cuando el workspace tiene el foco (ampliar y reducir)
+// Executar simulación al clicar el botón 'test'
+test.addEventListener("click", simulacio);
+
+
+// Gestionar eventos en la ventana: redimensionar, teclas y foco
+
+window.addEventListener("resize", syncViewportSize);
+
+window.addEventListener("keydown", (ev) => {
+	if (ev.key === "Escape" && drawer.drawing) drawer.cancel();	// Cancelar la figura que está a medio dibujar
+	if (ev.key === 'Shift') drawer.ccw = false;	// Cambiar sentido de dibujo de los arcos (sentido horario)
+});
+
+window.addEventListener("keyup", (ev: KeyboardEvent) => {
+	if (ev.key === 'Shift') drawer.ccw = true;	// Recuperar sentido de dibujo de los arcos (sentido anti-horario)
+});
+
+window.addEventListener("blur", () => {
+	drawer.ccw = true;							// Recuperar sentido de dibujo de los arcos (sentido anti-horario)
+});
+
+
+// Teclas '+' y '-' cuando el workspace tiene el foco (ampliar y reducir)
 workspace.addEventListener("keydown", (ev) => {
 	if (ev.key != "+" && ev.key != "-") return;
 
 	drawer.changeZoom(ev.key == "+" ? 1 : -1);
 });
 
-// Redimensionar ventana
-window.addEventListener("resize", syncViewportSize);
 
-// Tecla en cualquier lugar de la ventana (Escape, ...)
-window.addEventListener("keydown", (ev) => {
-	if (ev.key === "Escape" && drawer.drawing) drawer.cancel();
-	if (ev.key === 'Shift') drawer.ccw = false;
-});
+// Gestionar cambios en el estado de los botones y guardar estado en localStorage
 
-window.addEventListener("keyup", (ev: KeyboardEvent) => {
-	if (ev.key === 'Shift') drawer.ccw = true;
-});
-
-window.addEventListener("blur", () => {
-	drawer.ccw = true;
-});
-
-// Test
-test.addEventListener("click", simulacio);
-
-//
-if (localStorage.getItem("invertir")) {
-	invertir.pressed = true;
-	drawing.classList.add("invertir");
-}
-if (localStorage.getItem("rejilla")) {
-	rejilla.pressed = true;
-	drawer.showGrid(true);
-}
-if (localStorage.getItem("grosor")) {
-	grosor.pressed = true;
-	drawer.setStrong(true);
-}
-
-if (localStorage.getItem("imanes")) enablerBar.active = true;
-
-//
 invertir.addEventListener("change", () => {
 	localStorage.setItem("invertir", invertir.pressed ? "pressed" : "");
 	if (invertir.pressed) drawing.classList.add("invertir");
@@ -107,3 +94,21 @@ grosor.addEventListener("change", () => {
 imanes.addEventListener("change", () => {
 	localStorage.setItem("imanes", imanes.pressed ? "pressed" : "");
 });
+
+
+// Recuperar estado de los botones de localStorage
+
+if (localStorage.getItem("invertir")) {
+	invertir.pressed = true;
+	drawing.classList.add("invertir");
+}
+if (localStorage.getItem("rejilla")) {
+	rejilla.pressed = true;
+	drawer.showGrid(true);
+}
+if (localStorage.getItem("grosor")) {
+	grosor.pressed = true;
+	drawer.setStrong(true);
+}
+
+if (localStorage.getItem("imanes")) snapBar.active = true;

@@ -9,8 +9,10 @@
  *             (del 3.er punto solo importa el ángulo respecto al centro)
  *
  * Mientras se dibuja se muestra una vista previa que sigue al ratón.
- * Un clic a menos de `minDistance` del primer punto se ignora (así no se crean
- * líneas ni círculos de tamaño cero). Escape cancela el dibujo en curso.
+ * Un clic a menos de `minDistance` del primer punto se ignora (así no se crean líneas ni círculos de tamaño cero).
+ * 
+ * Escape cancela el dibujo en curso.
+ * La tecla Shift hace que se dibujen los arcos en sentido horario
  *
  * Los elementos se crean con las clases "svg-shape" y "svg-line" / "svg-circle" / "svg-arc".
  * Estilos por defecto en svg-drawer.css.
@@ -20,28 +22,15 @@ import { Camera } from "../vista/Camera.js";
 import { GridLayer } from "../vista/GridLayer.js";
 import { radians, arcPath, dist, el, guideLine, onCircle } from "./SvgAuxiliar.js";
 
-export type SvgDrawerOptions = {
-	/** Distancia mínima (en unidades del SVG) respecto al primer punto. Por defecto 1. */
-	minDistance?: number;
-	/** Sentido del arco desde el ángulo inicial al final. Por defecto "counterclockwise". */
-	arcDirection?: "clockwise" | "counterclockwise";
-	/** Método para mostrar la posición del ratón en la vista */
-	updatePosition?: (prev: Point, last: Point) => void;
-}
-
 // ---------- Definición de cada herramienta ----------
-
-type Ctx = {
-	ccw: boolean;
-}
 
 type ToolDef = {
 	/** Número de clics necesarios para completar la figura. */
 	clicks: number;
 	/** Elementos de vista previa. `pts` incluye la posición actual del ratón como último punto. */
-	preview(pts: Point[], ctx: Ctx): SVGElement[];
+	preview(pts: Point[], ccw: boolean): SVGElement[];
 	/** Figura definitiva con `clicks` puntos, o null si queda degenerada. */
-	create(pts: Point[], ctx: Ctx): SVGElement | null;
+	create(pts: Point[], ccw: boolean): SVGElement | null;
 }
 
 /** Sensibilidad del zoom: factor = exp(-delta * k). Una muesca de ratón (~100) ≈ ×1.1. */
@@ -76,7 +65,7 @@ const TOOLS: Record<string, ToolDef> = {
 
 	arc: {
 		clicks: 3,
-		create(pts, { ccw }) {
+		create(pts, ccw) {
 			if (pts.length < 3) return null;
 			const [c, p1, p2] = pts;
 			const d = arcPath(c, dist(c, p1), radians(c, p1), radians(c, p2), ccw);
@@ -120,16 +109,16 @@ export class SvgDrawer {
 	#strong: boolean = false;
 	#ccw: boolean;
 
-	#updatePosition: (prev: Point, last: Point) => void;	// Función para actualizar posición, distancia y angulo
+	#updatePosition: (prev: Point, last: Point) => void;	// Función para mostrar posición, distancia y ángulo
 
-	constructor(svg: SVGElement, grid: SVGGElement, layer: SVGGElement, options: SvgDrawerOptions = {}) {
+	constructor(svg: SVGElement, grid: SVGGElement, layer: SVGGElement, updatePosition: (prev: Point, last: Point) => void) {
 		this.#camara = new Camera();
 		this.#svg = svg;
 		this.#grid = new GridLayer(grid, this.#camara);
 		this.#layer = layer;
-		this.#minDistance = options.minDistance ?? 1;
-		this.#ccw = true; //(options.arcDirection ?? "counterclockwise") === "counterclockwise";
-		this.#updatePosition = options.updatePosition!;
+		this.#minDistance = 1;	// Distancia mínima (en unidades del SVG) respecto al punto anterior para considerar que es un punto diferente. Por defecto 1.
+		this.#ccw = true;		// Dibujar arco en sentido anti-horario
+		this.#updatePosition = updatePosition;
 
 		const opts = { signal: this.#abort.signal };
 		svg.addEventListener("pointerdown", this.#onClick, opts);
@@ -192,7 +181,7 @@ export class SvgDrawer {
 		this.#layer.innerHTML = "";
 		for (let f of this.#figures) {
 			const tool = TOOLS[f.tool];
-			const shape = tool.create(this.#camara.pointsToScreen(f.points), { ccw: true });
+			const shape = tool.create(this.#camara.pointsToScreen(f.points), true);
 			if (!shape) return; // degenerada (p. ej. arco con ángulo final == inicial)
 			shape.classList.add("svg-shape");
 			if (f.strong) shape.classList.add("strong");
@@ -228,7 +217,7 @@ export class SvgDrawer {
 		if (!this.#tool) return;
 		const tool = TOOLS[this.#tool];
 		this.#clearPreview();
-		this.#preview = tool.preview(this.#camara.pointsToScreen([...this.#points, this.#lastPoint]), { ccw: this.#ccw });
+		this.#preview = tool.preview(this.#camara.pointsToScreen([...this.#points, this.#lastPoint]), this.#ccw);
 		for (const item of this.#preview) {
 			item.classList.add("svg-preview");
 			this.#layer.appendChild(item);
@@ -276,7 +265,7 @@ export class SvgDrawer {
 			return;
 		}
 
-		const shape = tool.create(this.#camara.pointsToScreen(pts), { ccw: this.#ccw });
+		const shape = tool.create(this.#camara.pointsToScreen(pts), this.#ccw);
 		if (!shape) return; // degenerada (p. ej. arco con ángulo final == inicial)
 
 		this.#onCreate(this.#tool, this.#strong, pts);

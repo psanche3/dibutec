@@ -1,17 +1,22 @@
-Crear array de punts singulars
+Añadir botones:
+- Guardar como
+- Imprimir / guardar PDF
+- Abrir archivos recientes
 
-Poder posar dades amb el teclat (i ESC)
-Mostrar les diferents opcions segons en quin pas estem al dibuixar la figura
+Crear array de puntos singulares
 
-Mostrar els punts iman amb diferents dibuixos (creu, triangle, cercle...) segons el tipus (tangent, creuament, extrem, centre...)
+Poder introducir datos con el teclado
+Mostrar las diferentes opciones segun en que paso estamos al dibujar la figura
+
+Mostrar los puntos iman con diferentes dibujos (cruz, triangulo, circulo...) segun el tipo (tangente, intersección, extremo, centro...)
 Mostrar escala actual
 
-Afegir botó per tornar a escala 1:1 i centrar eixos
-Afegir botó per adaptar l'escala i el centre al dibuix existent (si no hi ha cap figura, fer el mateix que l'anterior)
+Añadir botón para volver a escala 1:1 y centrar ejes
+Añadir botón para adaptar la escala y el centro de ejes al dibujo existente (si no hay ninguna figura, hacer lo mismo que el anterior)
 
-Afegir botons per fer paral·leles i perpendiculars
-Afegir botons per fer acotacions (i text?)
+Añadir botones para hacer paralelas y perpendiculares
+Añadir botones para hacer acotaciones (i texto?)
 
-Fer que funcionin els botons per obrir i guardar arxiu
-Fer que funcionin els imans i les opcions amb elements seleccionats (moure, copiar, girar, mirall...)
-Fer que funcionin els boton per desfer/refer, configuració i help
+Hacer que funcionen los botones para abrir y guardar archivo
+Hacer que funcionen los imanes y las opciones con elementos seleccionados (mover, copiar, girar, espejo...)
+Hacer que funcionen los botones para deshacer/rehacer, configuración y ayuda

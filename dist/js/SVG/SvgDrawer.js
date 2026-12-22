@@ -28,7 +28,7 @@ const TOOLS = {
     },
     arc: {
         clicks: 3,
-        create(pts, { ccw }) {
+        create(pts, ccw) {
             if (pts.length < 3)
                 return null;
             const [c, p1, p2] = pts;
@@ -69,14 +69,14 @@ export class SvgDrawer {
     #strong = false;
     #ccw;
     #updatePosition;
-    constructor(svg, grid, layer, options = {}) {
+    constructor(svg, grid, layer, updatePosition) {
         this.#camara = new Camera();
         this.#svg = svg;
         this.#grid = new GridLayer(grid, this.#camara);
         this.#layer = layer;
-        this.#minDistance = options.minDistance ?? 1;
+        this.#minDistance = 1;
         this.#ccw = true;
-        this.#updatePosition = options.updatePosition;
+        this.#updatePosition = updatePosition;
         const opts = { signal: this.#abort.signal };
         svg.addEventListener("pointerdown", this.#onClick, opts);
         svg.addEventListener("pointermove", this.#onMove, opts);
@@ -120,7 +120,7 @@ export class SvgDrawer {
         this.#layer.innerHTML = "";
         for (let f of this.#figures) {
             const tool = TOOLS[f.tool];
-            const shape = tool.create(this.#camara.pointsToScreen(f.points), { ccw: true });
+            const shape = tool.create(this.#camara.pointsToScreen(f.points), true);
             if (!shape)
                 return;
             shape.classList.add("svg-shape");
@@ -149,7 +149,7 @@ export class SvgDrawer {
             return;
         const tool = TOOLS[this.#tool];
         this.#clearPreview();
-        this.#preview = tool.preview(this.#camara.pointsToScreen([...this.#points, this.#lastPoint]), { ccw: this.#ccw });
+        this.#preview = tool.preview(this.#camara.pointsToScreen([...this.#points, this.#lastPoint]), this.#ccw);
         for (const item of this.#preview) {
             item.classList.add("svg-preview");
             this.#layer.appendChild(item);
@@ -189,7 +189,7 @@ export class SvgDrawer {
             this.#points = pts;
             return;
         }
-        const shape = tool.create(this.#camara.pointsToScreen(pts), { ccw: this.#ccw });
+        const shape = tool.create(this.#camara.pointsToScreen(pts), this.#ccw);
         if (!shape)
             return;
         this.#onCreate(this.#tool, this.#strong, pts);

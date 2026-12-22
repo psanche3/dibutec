@@ -14,10 +14,11 @@
 	<div class="app">
 		<!-- Zona superior -->
 		<header class="top">
+			<!--
 			<div class="main-menu">
-				<!-- Menú principal -->
 				Menú principal
 			</div>
+			-->
 
 			<div class="main-toolbar">
 				<!-- Barra de herramientas principal -->
@@ -36,7 +37,7 @@
 					<toggle-button id="rejilla" title="Rejilla"><img src="./img/herramientas/rejilla.png"></toggle-button>
 					<toggle-button id="grosor" title="Grosor"><img src="./img/herramientas/grosor.png"></toggle-button>
 				</div>
-				<div id="exclusive" class="bar horizontal">
+				<div id="tool_bar" class="bar horizontal">
 					<toggle-button id="select" pressed title="Seleccionar" src="./img/edicion/seleccionar.png"></toggle-button>
 					<div class="separador2"></div>
 					<toggle-button id="point" title="Punto" src="./img/objetos/punto.png"></toggle-button>
@@ -57,26 +58,25 @@
 			<!-- Panel lateral izquierdo -->
 			<aside class="left-sidebar">
 				<div class="vertical-toolbar">
-					<!-- Toolbar 1 -->
 					<!-- BL1 -->
-					<div id="enabler" class="bar vertical">
+					<div id="snap_bar" class="bar vertical">
 						<toggle-button id="imanes" alt="Activar imanes" src="./img/imanes/iman.png"></toggle-button>
 						<div class="separador2"></div>
 						<toggle-button alt="Punto" src="./img/imanes/iman_punto.png"></toggle-button>
 						<toggle-button alt="Extremo" src="./img/imanes/iman_extremo.png"></toggle-button>
+						<toggle-button alt="Mitad" src="./img/imanes/iman_mitad.png"></toggle-button>
 						<toggle-button alt="Centro" src="./img/imanes/iman_centro.png"></toggle-button>
+						<toggle-button alt="Cuadrante" src="./img/imanes/iman_cuadrante.png"></toggle-button>
 						<toggle-button alt="Intersección" src="./img/imanes/iman_interseccion.png"></toggle-button>
 						<toggle-button alt="Tangente" src="./img/imanes/iman_tangente.png"></toggle-button>
-						<toggle-button alt="Mitad" src="./img/imanes/iman_mitad.png"></toggle-button>
-						<toggle-button alt="Cuadrante" src="./img/imanes/iman_cuadrante.png"></toggle-button>
+						<div class="separador2"></div>
 						<toggle-button alt="Virtual" src="./img/imanes/iman_virtual.png"></toggle-button>
 					</div>
 				</div>
 
 				<div class="vertical-toolbar">
-					<!-- Toolbar 2 -->
 					<!-- BL2 -->
-					<div id="edicion" class="bar vertical">
+					<div id="edit_bar" class="bar vertical">
 						<toggle-button alt="Borrar" src="./img/edicion/borrar.svg"></toggle-button>
 						<div class="separador2"></div>
 						<toggle-button alt="Mover" src="./img/edicion/mover.png"></toggle-button>
@@ -93,7 +93,6 @@
 
 			<!-- Área central de trabajo -->
 			<section id="workspace" class="workspace" tabindex="0">
-				<!-- Contenido principal de la aplicación -->
 				<svg id="drawing" xmlns="http://www.w3.org/2000/svg">
 				    <g id="grid"></g>
 				    <g id="draw"></g>
@@ -101,36 +100,34 @@
 			</section>
 
 			<!-- Panel lateral derecho desplegable -->
+			<!--
 			<aside class="right-sidebar">
-				<!-- Lista de elementos -->
 				Desplegable<br>
 			</aside>
+			-->
 		</main>
 
 		<!-- Zona inferior -->
 		<footer class="bottom">
-			<!-- Área de mensajes / entrada -->
+			<!-- Área de mensajes / input -->
 			<section class="input-area">
-				<div class="message">
-					<!-- Instrucciones o mensajes -->
-					Missatges
+				<div id="message" class="message">
+					Mensajes
 				</div>
 
 				<div class="input-container">
-					<input id="command" type="text" placeholder="Intro dades"/>
+					<input id="command" type="text" placeholder="Intro datos"/>
 				</div>
 			</section>
 
-			<!-- Área de datos -->
+			<!-- Mostrar posición / distancia y ángulo -->
 			<section class="data-area">
 				<div id="posicion" class="data-item">
-					<!-- Datos 1 -->
-					Posició X,Y
+					Posición X,Y
 				</div>
 
 				<div id="distancia" class="data-item">
-					<!-- Datos 2 -->
-					Distància/Angle
+					Distancia/Angulo
 				</div>
 			</section>
 		</footer>
