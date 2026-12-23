@@ -30,7 +30,7 @@ export class Camera {
 
 	constructor(options: CameraOptions = {}) {
 		this.#minZoomLevel = options.minZoomLevel ?? (-2 * ZOOM_FACTOR);	// 0.01
-		this.#maxZoomLevel = options.maxZoomLevel ?? (3 * ZOOM_FACTOR);	// 1000
+		this.#maxZoomLevel = options.maxZoomLevel ?? (3 * ZOOM_FACTOR);		// 1000
 		this.#zoomLevel = this.#clampZoomLevel(options.zoomLevel ?? 0);
 		this.#_scale = Math.pow(10, this.#zoomLevel / ZOOM_FACTOR);
 		this.#_center = options.center ?? { x: 0, y: 0 };

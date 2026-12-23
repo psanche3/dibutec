@@ -1,4 +1,4 @@
-import { TWO_PI, add, sub, mul, dot, cross, len, dist, lerp, normalizeAngle, pointOnCircle } from './math.js';
+import { TWO_PI, add, sub, mul, dot, cross, len, dist, interpolar, normalizeAngle, pointOnCircle } from './math.js';
 import { applyToPoint, scaleOf, rotationOf } from './similarity.js';
 const isCurve = (g) => g.type === 'circle' || g.type === 'arc';
 const QUADRANTS = [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2];
@@ -19,7 +19,7 @@ export class GeometryEngine {
                 return [
                     cand(g.a, 'notable', part('endpoint')),
                     cand(g.b, 'notable', part('endpoint')),
-                    cand(lerp(g.a, g.b, 0.5), 'notable', part('midpoint')),
+                    cand(interpolar(g.a, g.b, 0.5), 'notable', part('midpoint')),
                 ];
             case 'circle':
                 return [

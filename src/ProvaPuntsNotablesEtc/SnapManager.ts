@@ -24,10 +24,6 @@ export type SnapResult = {
 	matchedRelations: GeometricRelation[];
 }
 
-//const DEFAULT_VIRTUAL: Record<PointKind, boolean> = {
-//	notable: false, intersection: true, tangency: true,
-//};
-
 /** Menor = más prioritario cuando dos candidatos están a la misma distancia. */
 const ROLE_PRIORITY: Record<PointRole, number> = {
 	point: 0, endpoint: 0, intersection: 1, tangent: 2, center: 3, midpoint: 4, quadrant: 5,

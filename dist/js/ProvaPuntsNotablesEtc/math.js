@@ -6,7 +6,7 @@ export const dot = (a, b) => a.x * b.x + a.y * b.y;
 export const cross = (a, b) => a.x * b.y - a.y * b.x;
 export const len = (a) => Math.hypot(a.x, a.y);
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-export const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+export const interpolar = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
 export const pointOnCircle = (c, r, angle) => ({ x: c.x + r * Math.cos(angle), y: c.y + r * Math.sin(angle) });
 export const normalizeAngle = (a) => {
     const r = a % TWO_PI;

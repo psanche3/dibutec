@@ -10,7 +10,6 @@ export class GeometryStore {
     #relations = new Map();
     #figureRelations = new Map();
     #selection = new Set();
-    #listeners = new Set();
     #seq = { f: 0, p: 0, r: 0 };
     constructor(options = {}) {
         this.#engine = options.engine ?? new GeometryEngine();
@@ -33,8 +32,10 @@ export class GeometryStore {
             return rec;
         });
         this.#rebuild(new Set(created.map((f) => f.id)));
-        this.#emit();
         return created;
+    }
+    removeFigure(id) {
+        this.removeFigures([id]);
     }
     removeFigures(ids) {
         for (const id of ids) {
@@ -45,25 +46,6 @@ export class GeometryStore {
             this.#figureRelations.delete(id);
             this.#selection.delete(id);
         }
-        this.#emit();
-    }
-    removeFigure(id) {
-        this.removeFigures([id]);
-    }
-    updateGeometry(id, geometry) {
-        const rec = this.#figures.get(id);
-        if (!rec)
-            return;
-        rec.geometry = geometry;
-        this.#rebuild(new Set([id]));
-        this.#emit();
-    }
-    updateStyle(id, strong) {
-        const rec = this.#figures.get(id);
-        if (!rec)
-            return;
-        rec.strong = strong;
-        this.#emit();
     }
     transformFigures(ids, t) {
         const changed = new Set();
@@ -75,7 +57,6 @@ export class GeometryStore {
             changed.add(id);
         }
         this.#rebuild(changed);
-        this.#emit();
     }
     copyFigures(ids, t = IDENTITY) {
         const items = [];
@@ -96,11 +77,9 @@ export class GeometryStore {
         for (const id of ids)
             if (this.#figures.has(id))
                 this.#selection.add(id);
-        this.#emit();
     }
     clearSelection() {
         this.#selection.clear();
-        this.#emit();
     }
     getSelection() {
         return [...this.#selection];
@@ -140,10 +119,6 @@ export class GeometryStore {
         return this.#index
             .queryRadius(center, radius)
             .map((h) => ({ point: this.#points.get(h.id), distance: h.distance }));
-    }
-    subscribe(listener) {
-        this.#listeners.add(listener);
-        return () => this.#listeners.delete(listener);
     }
     #rebuild(ids) {
         for (const id of ids)
@@ -211,10 +186,6 @@ export class GeometryStore {
         this.#points.set(pt.id, pt);
         this.#index.insert(pt.id, position);
         return pt;
-    }
-    #emit() {
-        for (const l of this.#listeners)
-            l();
     }
 }
 //# sourceMappingURL=GeometryStore.js.map

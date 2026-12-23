@@ -3,7 +3,6 @@ import { SpatialHash } from './SpatialHash.js';
 import { IDENTITY, Similarity } from './similarity.js';
 import type { Figure, GeometricPoint, GeometricRelation, Geometry, Id, PointCandidate } from './types.js';
 
-type FigureRecord = { id: Id; geometry: Geometry; strong: boolean; pointIds: Set<Id> }
 type PointRecord = { id: Id; position: Point; relationIds: Set<Id> }
 
 export type StoreOptions = {
@@ -26,14 +25,13 @@ export class GeometryStore {
 	#index: SpatialHash;
 	#mergeTol: number;
 
-	#figures = new Map<Id, FigureRecord>();
+	#figures = new Map<Id, Figure>();
 	#points = new Map<Id, PointRecord>();
 	#relations = new Map<Id, GeometricRelation>();
 	/** Índice figura → relaciones en las que participa. */
 	#figureRelations = new Map<Id, Set<Id>>();
 
 	#selection = new Set<Id>();
-	#listeners = new Set<() => void>();
 	#seq = { f: 0, p: 0, r: 0 };
 
 	constructor(options: StoreOptions = {}) {
@@ -50,7 +48,7 @@ export class GeometryStore {
 
 	addFigures(items: Array<{ geometry: Geometry; strong?: boolean }>): Figure[] {
 		const created = items.map(({ geometry, strong }) => {
-			const rec: FigureRecord = {
+			const rec: Figure = {
 				id: `f${++this.#seq.f}`,
 				geometry,
 				strong: strong ?? false,   // por defecto strong = false
@@ -61,8 +59,11 @@ export class GeometryStore {
 			return rec;
 		});
 		this.#rebuild(new Set(created.map((f) => f.id)));
-		this.#emit();
 		return created;
+	}
+
+	removeFigure(id: Id): void {
+		this.removeFigures([id]);
 	}
 
 	removeFigures(ids: Iterable<Id>): void {
@@ -73,26 +74,6 @@ export class GeometryStore {
 			this.#figureRelations.delete(id);
 			this.#selection.delete(id);
 		}
-		this.#emit();
-	}
-
-	removeFigure(id: Id): void {
-		this.removeFigures([id]);
-	}
-
-	updateGeometry(id: Id, geometry: Geometry): void {
-		const rec = this.#figures.get(id);
-		if (!rec) return;
-		rec.geometry = geometry;
-		this.#rebuild(new Set([id]));
-		this.#emit();
-	}
-
-	updateStyle(id: Id, strong: boolean): void {
-		const rec = this.#figures.get(id);
-		if (!rec) return;
-		rec.strong = strong;
-		this.#emit();
 	}
 
 	/** Mover / escalar / rotar (y combinaciones) para una o varias figuras. */
@@ -105,7 +86,6 @@ export class GeometryStore {
 			changed.add(id);
 		}
 		this.#rebuild(changed);
-		this.#emit();
 	}
 
 	/** Copia figuras (opcionalmente transformadas). Devuelve las copias. */
@@ -128,12 +108,10 @@ export class GeometryStore {
 	select(ids: Iterable<Id>, additive = false): void {
 		if (!additive) this.#selection.clear();
 		for (const id of ids) if (this.#figures.has(id)) this.#selection.add(id);
-		this.#emit();
 	}
 
 	clearSelection(): void {
 		this.#selection.clear();
-		this.#emit();
 	}
 
 	getSelection(): Id[] {
@@ -183,11 +161,6 @@ export class GeometryStore {
 		return this.#index
 			.queryRadius(center, radius)
 			.map((h) => ({ point: this.#points.get(h.id)!, distance: h.distance }));
-	}
-
-	subscribe(listener: () => void): () => void {
-		this.#listeners.add(listener);
-		return () => this.#listeners.delete(listener);
 	}
 
 	/* ===================== Recalculado (interno) ===================== */
@@ -264,9 +237,5 @@ export class GeometryStore {
 		this.#points.set(pt.id, pt);
 		this.#index.insert(pt.id, position);
 		return pt;
-	}
-
-	#emit(): void {
-		for (const l of this.#listeners) l();
 	}
 }

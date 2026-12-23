@@ -37,7 +37,6 @@ export type ArcGeometry = {
 }
 
 export type Geometry = PointGeometry | LineGeometry | CircleGeometry | ArcGeometry;
-export type FigureType = Geometry['type'];
 
 /* ------------------------------------------------------------------ */
 /* Kind / Role / Membership                                            */
@@ -73,14 +72,14 @@ export type Figure = {
 	geometry: Geometry;
 	strong: boolean;
 	/** Índice figura → puntos. Lo mantiene el store; no mutar. */
-	pointIds: ReadonlySet<Id>;
+	pointIds: Set<Id>;
 }
 
 export type GeometricPoint = {
 	id: Id;
 	position: Point;
 	/** Un mismo punto puede tener varios significados (relaciones). */
-	relationIds: ReadonlySet<Id>;
+	relationIds: Set<Id>;
 }
 
 export type RelationParticipant = {
@@ -101,7 +100,7 @@ export type GeometricRelation = {
 export type PointCandidate = {
 	position: Point;
 	kind: PointKind;
-	participants: ReadonlyArray<{ role: PointRole; membership: Membership }>;
+	participants: Array<{ role: PointRole; membership: Membership }>;
 }
 
 /** Una relación es "real" solo si todas sus figuras participan realmente. */
