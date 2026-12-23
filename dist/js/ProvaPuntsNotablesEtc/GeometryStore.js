@@ -17,12 +17,17 @@ export class GeometryStore {
         this.#index = new SpatialHash(options.cellSize ?? 64);
         this.#mergeTol = options.mergeTolerance ?? 1e-6;
     }
-    addFigure(geometry) {
-        return this.addFigures([geometry])[0];
+    addFigure(geometry, strong = false) {
+        return this.addFigures([{ geometry, strong }])[0];
     }
-    addFigures(geometries) {
-        const created = geometries.map((geometry) => {
-            const rec = { id: `f${++this.#seq.f}`, geometry, pointIds: new Set() };
+    addFigures(items) {
+        const created = items.map(({ geometry, strong }) => {
+            const rec = {
+                id: `f${++this.#seq.f}`,
+                geometry,
+                strong: strong ?? false,
+                pointIds: new Set(),
+            };
             this.#figures.set(rec.id, rec);
             this.#figureRelations.set(rec.id, new Set());
             return rec;
@@ -53,6 +58,13 @@ export class GeometryStore {
         this.#rebuild(new Set([id]));
         this.#emit();
     }
+    updateStyle(id, strong) {
+        const rec = this.#figures.get(id);
+        if (!rec)
+            return;
+        rec.strong = strong;
+        this.#emit();
+    }
     transformFigures(ids, t) {
         const changed = new Set();
         for (const id of ids) {
@@ -66,13 +78,17 @@ export class GeometryStore {
         this.#emit();
     }
     copyFigures(ids, t = IDENTITY) {
-        const geoms = [];
+        const items = [];
         for (const id of ids) {
             const rec = this.#figures.get(id);
-            if (rec)
-                geoms.push(this.#engine.transformGeometry(rec.geometry, t));
+            if (rec) {
+                items.push({
+                    geometry: this.#engine.transformGeometry(rec.geometry, t),
+                    strong: rec.strong,
+                });
+            }
         }
-        return this.addFigures(geoms);
+        return this.addFigures(items);
     }
     select(ids, additive = false) {
         if (!additive)

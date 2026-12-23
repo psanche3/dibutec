@@ -3,7 +3,7 @@ import { SpatialHash } from './SpatialHash.js';
 import { IDENTITY, Similarity } from './similarity.js';
 import type { Figure, GeometricPoint, GeometricRelation, Geometry, Id, PointCandidate } from './types.js';
 
-type FigureRecord = { id: Id; geometry: Geometry; pointIds: Set<Id> }
+type FigureRecord = { id: Id; geometry: Geometry; strong: boolean; pointIds: Set<Id> }
 type PointRecord = { id: Id; position: Point; relationIds: Set<Id> }
 
 export type StoreOptions = {
@@ -44,14 +44,18 @@ export class GeometryStore {
 
 	/* ============================ Figuras ============================ */
 
-	addFigure(geometry: Geometry): Figure {
-		return this.addFigures([geometry])[0]!;
+	addFigure(geometry: Geometry, strong: boolean = false): Figure {
+		return this.addFigures([{ geometry, strong }])[0]!;
 	}
 
-	/** Alta en lote: recalcula una sola vez. */
-	addFigures(geometries: Geometry[]): Figure[] {
-		const created = geometries.map((geometry) => {
-			const rec: FigureRecord = { id: `f${++this.#seq.f}`, geometry, pointIds: new Set() };
+	addFigures(items: Array<{ geometry: Geometry; strong?: boolean }>): Figure[] {
+		const created = items.map(({ geometry, strong }) => {
+			const rec: FigureRecord = {
+				id: `f${++this.#seq.f}`,
+				geometry,
+				strong: strong ?? false,   // por defecto strong = false
+				pointIds: new Set(),
+			};
 			this.#figures.set(rec.id, rec);
 			this.#figureRelations.set(rec.id, new Set());
 			return rec;
@@ -84,6 +88,13 @@ export class GeometryStore {
 		this.#emit();
 	}
 
+	updateStyle(id: Id, strong: boolean): void {
+		const rec = this.#figures.get(id);
+		if (!rec) return;
+		rec.strong = strong;
+		this.#emit();
+	}
+
 	/** Mover / escalar / rotar (y combinaciones) para una o varias figuras. */
 	transformFigures(ids: Iterable<Id>, t: Similarity): void {
 		const changed = new Set<Id>();
@@ -99,12 +110,17 @@ export class GeometryStore {
 
 	/** Copia figuras (opcionalmente transformadas). Devuelve las copias. */
 	copyFigures(ids: Iterable<Id>, t: Similarity = IDENTITY): Figure[] {
-		const geoms: Geometry[] = [];
+		const items: Array<{ geometry: Geometry; strong?: boolean }> = [];
 		for (const id of ids) {
 			const rec = this.#figures.get(id);
-			if (rec) geoms.push(this.#engine.transformGeometry(rec.geometry, t));
+			if (rec) {
+				items.push({
+					geometry: this.#engine.transformGeometry(rec.geometry, t),
+					strong: rec.strong,
+				});
+			}
 		}
-		return this.addFigures(geoms);
+		return this.addFigures(items);
 	}
 
 	/* =========================== Selección =========================== */

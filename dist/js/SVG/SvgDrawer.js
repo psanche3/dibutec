@@ -134,6 +134,9 @@ export class SvgDrawer {
     setStrong(strong) {
         this.#strong = strong;
     }
+    addFigure(tool, strong, points) {
+        this.#figures.push({ tool, strong, points });
+    }
     cancel() {
         this.#points = [];
         this.#clearPreview();

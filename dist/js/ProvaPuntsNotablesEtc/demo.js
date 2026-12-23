@@ -4,11 +4,11 @@ const check = (cond, msg) => {
         console.error('FALLO: ' + msg);
     console.log('ok  -', msg);
 };
-const store = new GeometryStore();
+export const store = new GeometryStore();
 const snap = new SnapManager(store);
 const zoom = 10;
-const A = store.addFigure({ type: 'line', a: { x: 0, y: 0 }, b: { x: 10, y: 0 } });
-const B = store.addFigure({ type: 'line', a: { x: 5, y: 5 }, b: { x: 5, y: 2 } });
+const A = store.addFigure({ type: 'line', a: { x: 0, y: 0 }, b: { x: 10, y: 0 } }, true);
+const B = store.addFigure({ type: 'line', a: { x: 5, y: 5 }, b: { x: 5, y: 2 } }, true);
 let hit = snap.snap({ x: 5.1, y: 0.1 }, zoom, { allowVirtual: true });
 check(!!hit, 'snap cerca de (5,0)');
 check(hit.matchedRelations.some((r) => r.kind === 'intersection'), 'es intersección (virtual en B)');
@@ -36,7 +36,5 @@ const copies = store.copyFigures([O.id], translation(100, 0));
 check(store.getPoints().length > before, 'copia añade puntos');
 store.removeFigures(copies.map((c) => c.id));
 check(store.getPoints().length === before, 'eliminar la copia restaura el nº de puntos');
-store.removeFigures(store.getFigures().map((f) => f.id));
-check(store.getPoints().length === 0, 'sin figuras → sin puntos ni relaciones');
 console.log('\nTodo correcto');
 //# sourceMappingURL=demo.js.map

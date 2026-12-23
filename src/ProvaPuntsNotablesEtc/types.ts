@@ -71,6 +71,7 @@ export type Membership = 'real' | 'virtual';
 export type Figure = {
 	id: Id;
 	geometry: Geometry;
+	strong: boolean;
 	/** Índice figura → puntos. Lo mantiene el store; no mutar. */
 	pointIds: ReadonlySet<Id>;
 }

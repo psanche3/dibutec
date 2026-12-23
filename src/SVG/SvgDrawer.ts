@@ -196,6 +196,10 @@ export class SvgDrawer {
 		this.#strong = strong;
 	}
 
+	addFigure(tool: string, strong: boolean, points: Point[]) {
+		this.#figures.push({tool, strong, points});
+	}
+
 	/** Descarta la figura en curso. */
 	cancel(): void {
 		this.#points = [];
@@ -245,7 +249,7 @@ export class SvgDrawer {
 			points[points.length -1] = points[points.length -2];
 			points[points.length -2] = t;
 		}
-		this.#figures.push({tool, strong, points/*: this.#camara.pointsToWorld(points)*/});
+		this.#figures.push({tool, strong, points});
 	}
 
 	#onClick = (e: MouseEvent): void => {
