@@ -308,6 +308,7 @@ export class SvgDrawer {
 	}
 
 	#onClick = (e: MouseEvent): void => {
+		if (e.button !== 0) return;
 		if (!this.#tool) return;
 
 		const tool = TOOLS[this.#tool];

@@ -229,6 +229,8 @@ export class SvgDrawer {
         this.addFigure(tool, strong, points);
     }
     #onClick = (e) => {
+        if (e.button !== 0)
+            return;
         if (!this.#tool)
             return;
         const tool = TOOLS[this.#tool];
