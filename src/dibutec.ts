@@ -3,6 +3,8 @@ import { drawing, grid, draw, test, nuevo, command, toolBar, posicion, rejilla, 
 import { simulacio } from "./simulacion/simulacio.js";
 import { dist, angle } from "./SVG/SvgAuxiliar.js";
 
+import './ProvaPuntsNotablesEtc/demo.js';
+
 // Crear area de dibujo (y gestor)
 const drawer = new SvgDrawer(drawing, grid, draw, updatePosition);
 drawer.tool = "select";

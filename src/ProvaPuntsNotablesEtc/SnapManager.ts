@@ -49,7 +49,7 @@ export class SnapManager {
 
 		const accepts = (r: GeometricRelation): boolean => {
 			if (kinds && !kinds.has(r.kind)) return false;
-			if (!isRealRelation(r) && !isRealRelation(r)) return false;
+			if (!allowVirtual && !isRealRelation(r)) return false;
 			if (roles && !r.participants.some((p) => roles.has(p.role))) return false;
 			if (r.participants.some((p) => excluded.has(p.figureId))) return false;
 			return true;

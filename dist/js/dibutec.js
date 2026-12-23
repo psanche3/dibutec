@@ -2,6 +2,7 @@ import { SvgDrawer } from "./SVG/SvgDrawer.js";
 import { drawing, grid, draw, test, nuevo, command, toolBar, posicion, rejilla, imanes, invertir, grosor, workspace, distancia, snapBar } from "./vista/vista.js";
 import { simulacio } from "./simulacion/simulacio.js";
 import { dist, angle } from "./SVG/SvgAuxiliar.js";
+import './ProvaPuntsNotablesEtc/demo.js';
 const drawer = new SvgDrawer(drawing, grid, draw, updatePosition);
 drawer.tool = "select";
 function syncViewportSize() { drawer.draw(); }

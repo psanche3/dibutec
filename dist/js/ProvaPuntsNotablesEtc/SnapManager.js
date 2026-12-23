@@ -17,7 +17,7 @@ export class SnapManager {
         const accepts = (r) => {
             if (kinds && !kinds.has(r.kind))
                 return false;
-            if (!isRealRelation(r) && !isRealRelation(r))
+            if (!allowVirtual && !isRealRelation(r))
                 return false;
             if (roles && !r.participants.some((p) => roles.has(p.role)))
                 return false;
