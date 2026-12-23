@@ -25,7 +25,6 @@ type SArc = {
 	a1: number;
 }
 
-//type SShape = SPoint | SLine | SCircle | SArc;
 type SShape = {
 	tool: string;
 	strong: boolean;

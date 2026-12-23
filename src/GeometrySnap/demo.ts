@@ -1,4 +1,3 @@
-//import { GeometryStore, SnapManager, translation, rotation, scaling, compose } from './index.js';
 import { GeometryStore } from './GeometryStore.js';
 import { SnapManager } from './SnapManager.js';
 import { translation, rotation, scaling, compose } from './similarity.js';

@@ -18,6 +18,8 @@
  * Estilos por defecto en svg-drawer.css.
  */
 
+import { GeometryStore } from "../GeometrySnap/GeometryStore.js";
+import { SnapManager } from "../GeometrySnap/SnapManager.js";
 import { Camera } from "../vista/Camera.js";
 import { GridLayer } from "../vista/GridLayer.js";
 import { radians, arcPath, dist, el, guideLine, onCircle } from "./SvgAuxiliar.js";
@@ -33,12 +35,11 @@ type ToolDef = {
 	create(pts: Point[], ccw: boolean): SVGElement | null;
 }
 
-/** Sensibilidad del zoom: factor = exp(-delta * k). Una muesca de ratón (~100) ≈ ×1.1. */
-const DIST_IMAN = 12;
+const DIST_IMAN = 12;	// Distancia para capturar iman en pixeles (unidades de pantalla)
 
 const TOOLS: Record<string, ToolDef> = {
 	point: {
-		// TODO: si ja existeix un punt idèntic (distància inferior a minDistance), no afegir-lo
+		// TODO: si ya existe un punto idéntico (distancia inferior a minDistance), no añadirlo
 		clicks: 1,
 		create: ([a]) => el("path", { d: `M ${a.x - 3} ${a.y} L ${a.x + 3} ${a.y} M ${a.x} ${a.y - 3} L ${a.x} ${a.y + 3}` }, "svg-point"),
 		preview(pts, ctx) {
@@ -97,14 +98,15 @@ export class SvgDrawer {
 	#grid: GridLayer;
 	#layer: SVGGElement;
 
-	#figures: SShape[] = [];
+	#store = new GeometryStore();
+	#snap = new SnapManager(this.#store);
 
 	#abort = new AbortController();
 	#minDistance: number;
 
 	#tool: string | null = null;
 	#points: Point[] = [];
-	#lastPoint: Point = {x: 0 , y: 0};
+	#lastPoint: Point = { x: 0, y: 0 };
 	#preview: SVGElement[] = [];
 	#strong: boolean = false;
 	#ccw: boolean;
@@ -127,12 +129,12 @@ export class SvgDrawer {
 
 		// Zoom con la rueda
 		svg.addEventListener("wheel", (e: WheelEvent) => {
-				e.preventDefault();
-				const rect = svg.getBoundingClientRect();
-				const point = this.#snap({ x: e.clientX - rect.left, y: e.clientY - rect.top });
-				this.#camara.incZoom(point, e.deltaY < 0 ? 1 : -1);
-				this.draw();
-			},
+			e.preventDefault();
+			const rect = svg.getBoundingClientRect();
+			const point = this.#snapGrid({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+			this.#camara.incZoom(point, e.deltaY < 0 ? 1 : -1);
+			this.redraw();
+		},
 			{ passive: false },
 		);
 	}
@@ -166,12 +168,12 @@ export class SvgDrawer {
 		this.#grid.showGrid(show);
 	}
 
-	// Canviar zoom amb les tecles '+' i '-'
+	// Canviar zoom con les tecles '+' i '-'
 	changeZoom(delta: number) {
 		this.#camara.incZoom({ x: this.#camara.width / 2, y: this.#camara.height / 2 }, delta);
 	}
 
-	draw(): void {
+	redraw(): void {
 		this.#camara.setViewportSize(this.#svg.clientWidth, this.#svg.clientHeight);
 
 		// Dibujar rejilla
@@ -179,9 +181,31 @@ export class SvgDrawer {
 
 		// Dibujar figuras
 		this.#layer.innerHTML = "";
-		for (let f of this.#figures) {
-			const tool = TOOLS[f.tool];
-			const shape = tool.create(this.#camara.pointsToScreen(f.points), true);
+		for (let f of this.#store.getFigures()) {
+			let points: Point[] = [];
+			if (f.geometry.type == 'line') points.push(f.geometry.a, f.geometry.b);
+			else if (f.geometry.type == 'circle') points.push(f.geometry.center, { x: f.geometry.center.x + f.geometry.radius, y: f.geometry.center.y });
+			else if (f.geometry.type == 'arc') {
+				const center = f.geometry.center;
+				const radius = f.geometry.radius;
+				const startAngle = f.geometry.startAngle; // En radianes
+				const endAngle = startAngle + f.geometry.sweepAngle;
+
+				const startPoint = {
+					x: center.x + radius * Math.cos(startAngle),
+					y: center.y + radius * Math.sin(startAngle)
+				};
+
+				const endPoint = {
+					x: center.x + radius * Math.cos(endAngle),
+					y: center.y + radius * Math.sin(endAngle)
+				};
+
+				points.push(center, startPoint, endPoint);
+			}
+
+			const tool = TOOLS[f.geometry.type];
+			const shape = tool.create(this.#camara.pointsToScreen(points), true);
 			if (!shape) return; // degenerada (p. ej. arco con ángulo final == inicial)
 			shape.classList.add("svg-shape");
 			if (f.strong) shape.classList.add("strong");
@@ -197,22 +221,53 @@ export class SvgDrawer {
 	}
 
 	addFigure(tool: string, strong: boolean, points: Point[]) {
-		this.#figures.push({tool, strong, points});
+		if (tool == 'line') this.#store.addFigure({ type: tool, a: points[0], b: points[1] }, strong);
+		else if (tool == 'circle') this.#store.addFigure({ type: tool, center: points[0], radius: dist(points[0], points[1]) }, strong);
+		else if (tool == 'arc') {
+			const center = points[0];
+			const radius = dist(points[0], points[1]);
+			const { startAngle, sweepAngle } = this.getArcAngles(points[0], points[1], points[2]);
+			this.#store.addFigure({ type: tool, center, radius, startAngle, sweepAngle }, strong);
+		}
+	}
+
+	getArcAngles(center: Point, startPoint: Point, endPoint: Point, counterClockwise = true) {
+		// 1. Calcular el ángulo inicial y final en radianes (rango de -PI a PI)
+		let startAngle = Math.atan2(startPoint.y - center.y, startPoint.x - center.x);
+		let endAngle = Math.atan2(endPoint.y - center.y, endPoint.x - center.x);
+
+		// 2. Calcular el incremento de ángulo (sweep angle)
+		let sweepAngle = endAngle - startAngle;
+
+		// 3. Normalizar el incremento para evitar saltos bruscos al cruzar el eje X negativo (-PI / PI)
+		const TWO_PI = 2 * Math.PI;
+
+		if (!counterClockwise) {
+			// Sentido horario (en sistemas con eje Y hacia abajo como Canvas/SVG)
+			if (sweepAngle < 0) sweepAngle += TWO_PI;
+		} else {
+			// Sentido antihorario
+			if (sweepAngle > 0) sweepAngle -= TWO_PI;
+		}
+
+		return {
+			startAngle,	// En radianes
+			sweepAngle	// En radianes
+		};
 	}
 
 	/** Descarta la figura en curso. */
 	cancel(): void {
 		this.#points = [];
-		//this.#shapePoints = [];
 		this.#clearPreview();
 	}
 
 	/** Desactiva la herramienta y retira todos los listeners. */
 	clean(): void {
-		this.#figures.length = 0;
+		this.#store.removeFigures(this.#store.getFigures().map((f) => f.id));
 		this.cancel();
 		this.#camara.reset();
-		this.draw();
+		this.redraw();
 	}
 
 	// ---------- Internos ----------
@@ -228,8 +283,8 @@ export class SvgDrawer {
 		}
 	}
 
-	#snap(p: Point): Point {
-		// TODO: obtenir les dades de imans quan es configuri
+	#snapGrid(p: Point): Point {
+		// TODO: obtener los datos de imans cuando se configure
 		if (this.#grid.visible/* && imanes.pressed*/) {
 			const snapped = this.#grid.snap(p, DIST_IMAN);   // imán de 12 px
 			if (snapped) return snapped;
@@ -240,21 +295,21 @@ export class SvgDrawer {
 	/** Coordenadas del ratón en el sistema de la capa (respeta viewBox, zoom y transformaciones). */
 	#toSnapPoint(e: MouseEvent): Point {
 		const rect = this.#svg.getBoundingClientRect();
-		return this.#snap({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+		return this.#snapGrid({ x: e.clientX - rect.left, y: e.clientY - rect.top });
 	}
 
 	#onCreate(tool: string, strong: boolean, points: Point[]) {
 		if (tool === 'arc' && !this.#ccw) {
-			let t = points[points.length -1];
-			points[points.length -1] = points[points.length -2];
-			points[points.length -2] = t;
+			let t = points[points.length - 1];
+			points[points.length - 1] = points[points.length - 2];
+			points[points.length - 2] = t;
 		}
-		this.#figures.push({tool, strong, points});
+		this.addFigure(tool, strong, points);
 	}
 
 	#onClick = (e: MouseEvent): void => {
 		if (!this.#tool) return;
-		
+
 		const tool = TOOLS[this.#tool];
 		if (!tool) return;
 

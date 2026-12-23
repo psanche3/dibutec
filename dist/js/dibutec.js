@@ -2,11 +2,9 @@ import { SvgDrawer } from "./SVG/SvgDrawer.js";
 import { drawing, grid, draw, test, nuevo, command, toolBar, posicion, rejilla, imanes, invertir, grosor, workspace, distancia, snapBar } from "./vista/vista.js";
 import { simulacio } from "./simulacion/simulacio.js";
 import { dist, angle } from "./SVG/SvgAuxiliar.js";
-import './ProvaPuntsNotablesEtc/demo.js';
-import { store } from './ProvaPuntsNotablesEtc/demo.js';
 const drawer = new SvgDrawer(drawing, grid, draw, updatePosition);
 drawer.tool = "select";
-function syncViewportSize() { drawer.draw(); }
+function syncViewportSize() { drawer.redraw(); }
 new ResizeObserver(syncViewportSize).observe(drawing);
 syncViewportSize();
 function updatePosition(prev, last) {
@@ -81,27 +79,4 @@ if (localStorage.getItem("grosor")) {
 }
 if (localStorage.getItem("imanes"))
     snapBar.active = true;
-for (let f of store.getFigures()) {
-    console.log(f.geometry);
-    if (f.geometry.type == 'line')
-        drawer.addFigure(f.geometry.type, f.strong, [f.geometry.a, f.geometry.b]);
-    else if (f.geometry.type == 'circle')
-        drawer.addFigure(f.geometry.type, f.strong, [f.geometry.center, { x: f.geometry.center.x + f.geometry.radius, y: f.geometry.center.y }]);
-    else if (f.geometry.type == 'arc') {
-        const center = f.geometry.center;
-        const radius = f.geometry.radius;
-        const startAngle = f.geometry.startAngle;
-        const endAngle = startAngle + f.geometry.sweepAngle;
-        const startPoint = {
-            x: center.x + radius * Math.cos(startAngle),
-            y: center.y + radius * Math.sin(startAngle)
-        };
-        const endPoint = {
-            x: center.x + radius * Math.cos(endAngle),
-            y: center.y + radius * Math.sin(endAngle)
-        };
-        drawer.addFigure(f.geometry.type, f.strong, [center, startPoint, endPoint]);
-    }
-}
-drawer.draw();
 //# sourceMappingURL=dibutec.js.map

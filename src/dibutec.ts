@@ -3,15 +3,15 @@ import { drawing, grid, draw, test, nuevo, command, toolBar, posicion, rejilla, 
 import { simulacio } from "./simulacion/simulacio.js";
 import { dist, angle } from "./SVG/SvgAuxiliar.js";
 
-import './ProvaPuntsNotablesEtc/demo.js';
-import { store } from './ProvaPuntsNotablesEtc/demo.js';
+//import './GeometrySnap/demo.js';
+//import { store } from './GeometrySnap/demo.js';
 
 // Crear area de dibujo (y gestor)
 const drawer = new SvgDrawer(drawing, grid, draw, updatePosition);
 drawer.tool = "select";
 
 // Detectar cambios en tamaño del área de dibujo
-function syncViewportSize(): void { drawer.draw(); }
+function syncViewportSize(): void { drawer.redraw(); }
 new ResizeObserver(syncViewportSize).observe(drawing);
 syncViewportSize();
 
@@ -116,6 +116,9 @@ if (localStorage.getItem("grosor")) {
 
 if (localStorage.getItem("imanes")) snapBar.active = true;
 
+
+// Crear figuras para probar imanes
+/*
 for (let f of store.getFigures()) {
 	console.log(f.geometry);
 	if (f.geometry.type == 'line') drawer.addFigure(f.geometry.type, f.strong, [f.geometry.a, f.geometry.b]);
@@ -140,4 +143,5 @@ for (let f of store.getFigures()) {
 	}
 }
 
-drawer.draw();
+drawer.redraw();
+*/
