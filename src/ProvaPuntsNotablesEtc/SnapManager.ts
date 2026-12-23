@@ -10,7 +10,7 @@ export type SnapOptions = {
 	/** Roles activos. Por defecto todos. */
 	roles?: PointRole[];
 	/** Si se aceptan puntos virtuales, por tipo. Por defecto: solo intersecciones y tangencias. */
-	allowVirtual?: Partial<Record<PointKind, boolean>>;
+	allowVirtual?: boolean;
 	/** Figuras ignoradas (p. ej. la que se está dibujando o moviendo). */
 	excludeFigureIds?: Iterable<Id>;
 }
@@ -24,9 +24,9 @@ export type SnapResult = {
 	matchedRelations: GeometricRelation[];
 }
 
-const DEFAULT_VIRTUAL: Record<PointKind, boolean> = {
-	notable: false, intersection: true, tangency: true,
-};
+//const DEFAULT_VIRTUAL: Record<PointKind, boolean> = {
+//	notable: false, intersection: true, tangency: true,
+//};
 
 /** Menor = más prioritario cuando dos candidatos están a la misma distancia. */
 const ROLE_PRIORITY: Record<PointRole, number> = {
@@ -42,14 +42,14 @@ export class SnapManager {
 	snap(pointer: Point, zoom: number, options: SnapOptions = {}): SnapResult | null {
 		const radiusPx = options.radiusPx ?? 12;
 		const radiusWorld = radiusPx / zoom; // radio constante en píxeles
-		const allowVirtual = { ...DEFAULT_VIRTUAL, ...options.allowVirtual };
+		const allowVirtual = options.allowVirtual ?? false;
 		const kinds = options.kinds ? new Set(options.kinds) : null;
 		const roles = options.roles ? new Set(options.roles) : null;
 		const excluded = new Set(options.excludeFigureIds ?? []);
 
 		const accepts = (r: GeometricRelation): boolean => {
 			if (kinds && !kinds.has(r.kind)) return false;
-			if (!isRealRelation(r) && !allowVirtual[r.kind]) return false;
+			if (!isRealRelation(r) && !isRealRelation(r)) return false;
 			if (roles && !r.participants.some((p) => roles.has(p.role))) return false;
 			if (r.participants.some((p) => excluded.has(p.figureId))) return false;
 			return true;
