@@ -47,6 +47,9 @@ export class GeometryStore {
             this.#selection.delete(id);
         }
     }
+    clean() {
+        this.removeFigures(this.getFigures().map((f) => f.id));
+    }
     transformFigures(ids, t) {
         const changed = new Set();
         for (const id of ids) {

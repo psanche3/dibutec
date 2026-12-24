@@ -35,6 +35,7 @@ export const config = <HTMLButtonElement>document.querySelector("#config")!;
 export const help = <HTMLButtonElement>document.querySelector("#help")!;
 
 export const imanes = <ToggleButton>document.querySelector("#imanes")!;
+export const virtual = <ToggleButton>document.querySelector("#virtual")!;
 
 //
 export const message = <HTMLButtonElement>document.querySelector("#message")!;

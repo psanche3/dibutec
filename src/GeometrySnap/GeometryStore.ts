@@ -76,6 +76,10 @@ export class GeometryStore {
 		}
 	}
 
+	clean() {
+		this.removeFigures(this.getFigures().map((f) => f.id));
+	}
+
 	/** Mover / escalar / rotar (y combinaciones) para una o varias figuras. */
 	transformFigures(ids: Iterable<Id>, t: Similarity): void {
 		const changed = new Set<Id>();

@@ -23,6 +23,7 @@ export const test = document.querySelector("#test");
 export const config = document.querySelector("#config");
 export const help = document.querySelector("#help");
 export const imanes = document.querySelector("#imanes");
+export const virtual = document.querySelector("#virtual");
 export const message = document.querySelector("#message");
 export const command = document.querySelector("#command");
 export const posicion = document.querySelector("#posicion");

@@ -20,8 +20,10 @@
 
 import { GeometryStore } from "../GeometrySnap/GeometryStore.js";
 import { SnapManager } from "../GeometrySnap/SnapManager.js";
+import { PointRole } from "../GeometrySnap/types.js";
 import { Camera } from "../vista/Camera.js";
 import { GridLayer } from "../vista/GridLayer.js";
+import { imanes, snapBar, virtual } from "../vista/vista.js";
 import { radians, arcPath, dist, el, guideLine, onCircle } from "./SvgAuxiliar.js";
 
 // ---------- Definición de cada herramienta ----------
@@ -100,6 +102,8 @@ export class SvgDrawer {
 
 	#store = new GeometryStore();
 	#snap = new SnapManager(this.#store);
+	#snapPointer: SVGElement = el("path", { d: `M -3 -3 L 3 3 M -3  3 L 3 -3` }, "svg-snap");
+	//#snapPointer: SVGElement = el("circle", { cx: 0, cy: 0, r: 10 }, "svg-circle");
 
 	#abort = new AbortController();
 	#minDistance: number;
@@ -122,6 +126,10 @@ export class SvgDrawer {
 		this.#ccw = true;		// Dibujar arco en sentido anti-horario
 		this.#updatePosition = updatePosition;
 
+		//this.#hideSnap();
+		this.#svg.appendChild(this.#snapPointer);
+		//this.#snapPointer.style.display = "none";
+
 		const opts = { signal: this.#abort.signal };
 		svg.addEventListener("pointerdown", this.#onClick, opts);
 		svg.addEventListener("pointermove", this.#onMove, opts);
@@ -131,7 +139,8 @@ export class SvgDrawer {
 		svg.addEventListener("wheel", (e: WheelEvent) => {
 			e.preventDefault();
 			const rect = svg.getBoundingClientRect();
-			const point = this.#snapGrid({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+			//const point = this.#snapGrid({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+			const point = this.#lastPoint;
 			this.#camara.incZoom(point, e.deltaY < 0 ? 1 : -1);
 			this.redraw();
 		},
@@ -183,7 +192,8 @@ export class SvgDrawer {
 		this.#layer.innerHTML = "";
 		for (let f of this.#store.getFigures()) {
 			let points: Point[] = [];
-			if (f.geometry.type == 'line') points.push(f.geometry.a, f.geometry.b);
+			if (f.geometry.type == 'point') points.push(f.geometry.position);
+			else if (f.geometry.type == 'line') points.push(f.geometry.a, f.geometry.b);
 			else if (f.geometry.type == 'circle') points.push(f.geometry.center, { x: f.geometry.center.x + f.geometry.radius, y: f.geometry.center.y });
 			else if (f.geometry.type == 'arc') {
 				const center = f.geometry.center;
@@ -221,7 +231,8 @@ export class SvgDrawer {
 	}
 
 	addFigure(tool: string, strong: boolean, points: Point[]) {
-		if (tool == 'line') this.#store.addFigure({ type: tool, a: points[0], b: points[1] }, strong);
+		if (tool == 'point') this.#store.addFigure({ type: tool, position: points[0] }, strong);
+		else if (tool == 'line') this.#store.addFigure({ type: tool, a: points[0], b: points[1] }, strong);
 		else if (tool == 'circle') this.#store.addFigure({ type: tool, center: points[0], radius: dist(points[0], points[1]) }, strong);
 		else if (tool == 'arc') {
 			const center = points[0];
@@ -264,7 +275,7 @@ export class SvgDrawer {
 
 	/** Desactiva la herramienta y retira todos los listeners. */
 	clean(): void {
-		this.#store.removeFigures(this.#store.getFigures().map((f) => f.id));
+		this.#store.clean();
 		this.cancel();
 		this.#camara.reset();
 		this.redraw();
@@ -284,8 +295,7 @@ export class SvgDrawer {
 	}
 
 	#snapGrid(p: Point): Point {
-		// TODO: obtener los datos de imans cuando se configure
-		if (this.#grid.visible/* && imanes.pressed*/) {
+		if (this.#grid.visible) {
 			const snapped = this.#grid.snap(p, DIST_IMAN);   // imán de 12 px
 			if (snapped) return snapped;
 		}
@@ -293,10 +303,12 @@ export class SvgDrawer {
 	}
 
 	/** Coordenadas del ratón en el sistema de la capa (respeta viewBox, zoom y transformaciones). */
+	/*
 	#toSnapPoint(e: MouseEvent): Point {
 		const rect = this.#svg.getBoundingClientRect();
 		return this.#snapGrid({ x: e.clientX - rect.left, y: e.clientY - rect.top });
 	}
+	*/
 
 	#onCreate(tool: string, strong: boolean, points: Point[]) {
 		if (tool === 'arc' && !this.#ccw) {
@@ -314,7 +326,8 @@ export class SvgDrawer {
 		const tool = TOOLS[this.#tool];
 		if (!tool) return;
 
-		const p = this.#camara.screenToWorld(this.#toSnapPoint(e));
+		//const p = this.#camara.screenToWorld(this.#toSnapPoint(e));
+		const p = this.#lastPoint;
 
 		// Ignorar un clic en el mismo punto que el anterior
 		if (this.#points.length > 0 && dist(this.#camara.worldToScreen(p), this.#camara.worldToScreen(this.#points[this.#points.length - 1])) < this.#minDistance) return;
@@ -339,7 +352,9 @@ export class SvgDrawer {
 	};
 
 	#onMove = (e: MouseEvent): void => {
-		this.#lastPoint = this.#camara.screenToWorld(this.#toSnapPoint(e));
+		//this.#lastPoint = this.#camara.screenToWorld(this.#toSnapPoint(e));
+		//this.#lastPoint = this.#snapWorld(this.#toSnapPoint(e));
+		this.#lastPoint = this.#snapWorld(this.#toScreen(e));
 		if (!this.#tool || this.#points.length === 0) {
 			this.#updatePosition(this.#lastPoint, this.#lastPoint);
 			return;
@@ -358,5 +373,50 @@ export class SvgDrawer {
 	#clearPreview(): void {
 		for (const item of this.#preview) item.remove();
 		this.#preview = [];
+	}
+
+	#toScreen(e: MouseEvent): Point {
+		const rect = this.#svg.getBoundingClientRect();
+		return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+	}	
+
+	/** Recibe un punto en pantalla y devuelve el punto del mundo ya con snap. */
+	#snapWorld(screen: Point): Point {
+		const world = this.#camara.screenToWorld(screen);
+		if (!snapBar.active) return world;
+
+		// 1) Snap a puntos de figuras (mundo)
+		// TODO: tenir una variable que canviï quan canviïn els botons dels imans per no haver de fer-ho cada vegada
+		const imans = snapBar.others;
+		const tipus = imans.filter(i => i.pressed).map(i => <PointRole>i.dataset.type);
+		const hit = this.#snap.snap(world, this.#camara.scale, {
+			roles: tipus,
+			allowVirtual: virtual.pressed
+		});
+		if (hit) {
+			this.#drawSnap(this.#camara.worldToScreen(hit.position));
+			return hit.position;
+		}
+
+		// 2) Snap a la rejilla (pantalla → mundo)
+		if (this.#grid.visible) {
+			const snapped = this.#grid.snap(screen, DIST_IMAN);
+			if (snapped) {
+				this.#drawSnap(snapped);
+				return this.#camara.screenToWorld(snapped);
+			}
+		}
+
+		this.#hideSnap();
+		return world;
+	}
+
+	#drawSnap(point: Point) {
+		this.#snapPointer.style.transform = `translate(${point.x}px, ${point.y}px)`;
+		this.#snapPointer.classList.remove("hide");
+	}
+
+	#hideSnap() {
+		this.#snapPointer.classList.add("hide");
 	}
 }

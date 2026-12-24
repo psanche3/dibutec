@@ -2,6 +2,7 @@ import { GeometryStore } from "../GeometrySnap/GeometryStore.js";
 import { SnapManager } from "../GeometrySnap/SnapManager.js";
 import { Camera } from "../vista/Camera.js";
 import { GridLayer } from "../vista/GridLayer.js";
+import { snapBar, virtual } from "../vista/vista.js";
 import { radians, arcPath, dist, el, guideLine, onCircle } from "./SvgAuxiliar.js";
 const DIST_IMAN = 12;
 const TOOLS = {
@@ -63,6 +64,7 @@ export class SvgDrawer {
     #layer;
     #store = new GeometryStore();
     #snap = new SnapManager(this.#store);
+    #snapPointer = el("path", { d: `M -3 -3 L 3 3 M -3  3 L 3 -3` }, "svg-snap");
     #abort = new AbortController();
     #minDistance;
     #tool = null;
@@ -80,6 +82,7 @@ export class SvgDrawer {
         this.#minDistance = 1;
         this.#ccw = true;
         this.#updatePosition = updatePosition;
+        this.#svg.appendChild(this.#snapPointer);
         const opts = { signal: this.#abort.signal };
         svg.addEventListener("pointerdown", this.#onClick, opts);
         svg.addEventListener("pointermove", this.#onMove, opts);
@@ -87,7 +90,7 @@ export class SvgDrawer {
         svg.addEventListener("wheel", (e) => {
             e.preventDefault();
             const rect = svg.getBoundingClientRect();
-            const point = this.#snapGrid({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+            const point = this.#lastPoint;
             this.#camara.incZoom(point, e.deltaY < 0 ? 1 : -1);
             this.redraw();
         }, { passive: false });
@@ -123,7 +126,9 @@ export class SvgDrawer {
         this.#layer.innerHTML = "";
         for (let f of this.#store.getFigures()) {
             let points = [];
-            if (f.geometry.type == 'line')
+            if (f.geometry.type == 'point')
+                points.push(f.geometry.position);
+            else if (f.geometry.type == 'line')
                 points.push(f.geometry.a, f.geometry.b);
             else if (f.geometry.type == 'circle')
                 points.push(f.geometry.center, { x: f.geometry.center.x + f.geometry.radius, y: f.geometry.center.y });
@@ -158,7 +163,9 @@ export class SvgDrawer {
         this.#strong = strong;
     }
     addFigure(tool, strong, points) {
-        if (tool == 'line')
+        if (tool == 'point')
+            this.#store.addFigure({ type: tool, position: points[0] }, strong);
+        else if (tool == 'line')
             this.#store.addFigure({ type: tool, a: points[0], b: points[1] }, strong);
         else if (tool == 'circle')
             this.#store.addFigure({ type: tool, center: points[0], radius: dist(points[0], points[1]) }, strong);
@@ -192,7 +199,7 @@ export class SvgDrawer {
         this.#clearPreview();
     }
     clean() {
-        this.#store.removeFigures(this.#store.getFigures().map((f) => f.id));
+        this.#store.clean();
         this.cancel();
         this.#camara.reset();
         this.redraw();
@@ -216,10 +223,6 @@ export class SvgDrawer {
         }
         return p;
     }
-    #toSnapPoint(e) {
-        const rect = this.#svg.getBoundingClientRect();
-        return this.#snapGrid({ x: e.clientX - rect.left, y: e.clientY - rect.top });
-    }
     #onCreate(tool, strong, points) {
         if (tool === 'arc' && !this.#ccw) {
             let t = points[points.length - 1];
@@ -236,7 +239,7 @@ export class SvgDrawer {
         const tool = TOOLS[this.#tool];
         if (!tool)
             return;
-        const p = this.#camara.screenToWorld(this.#toSnapPoint(e));
+        const p = this.#lastPoint;
         if (this.#points.length > 0 && dist(this.#camara.worldToScreen(p), this.#camara.worldToScreen(this.#points[this.#points.length - 1])) < this.#minDistance)
             return;
         const pts = [...this.#points, p];
@@ -257,7 +260,7 @@ export class SvgDrawer {
             this.#points = [p];
     };
     #onMove = (e) => {
-        this.#lastPoint = this.#camara.screenToWorld(this.#toSnapPoint(e));
+        this.#lastPoint = this.#snapWorld(this.#toScreen(e));
         if (!this.#tool || this.#points.length === 0) {
             this.#updatePosition(this.#lastPoint, this.#lastPoint);
             return;
@@ -275,6 +278,41 @@ export class SvgDrawer {
         for (const item of this.#preview)
             item.remove();
         this.#preview = [];
+    }
+    #toScreen(e) {
+        const rect = this.#svg.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+    #snapWorld(screen) {
+        const world = this.#camara.screenToWorld(screen);
+        if (!snapBar.active)
+            return world;
+        const imans = snapBar.others;
+        const tipus = imans.filter(i => i.pressed).map(i => i.dataset.type);
+        const hit = this.#snap.snap(world, this.#camara.scale, {
+            roles: tipus,
+            allowVirtual: virtual.pressed
+        });
+        if (hit) {
+            this.#drawSnap(this.#camara.worldToScreen(hit.position));
+            return hit.position;
+        }
+        if (this.#grid.visible) {
+            const snapped = this.#grid.snap(screen, DIST_IMAN);
+            if (snapped) {
+                this.#drawSnap(snapped);
+                return this.#camara.screenToWorld(snapped);
+            }
+        }
+        this.#hideSnap();
+        return world;
+    }
+    #drawSnap(point) {
+        this.#snapPointer.style.transform = `translate(${point.x}px, ${point.y}px)`;
+        this.#snapPointer.classList.remove("hide");
+    }
+    #hideSnap() {
+        this.#snapPointer.classList.add("hide");
     }
 }
 //# sourceMappingURL=SvgDrawer.js.map
