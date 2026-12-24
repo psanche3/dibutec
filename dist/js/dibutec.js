@@ -1,5 +1,5 @@
 import { SvgDrawer } from "./SVG/SvgDrawer.js";
-import { drawing, grid, draw, test, nuevo, command, toolBar, posicion, rejilla, imanes, invertir, grosor, workspace, distancia, snapBar } from "./vista/vista.js";
+import { drawing, grid, draw, test, nuevo, command, toolBar, posicion, rejilla, imanes, invertir, grosor, workspace, distancia, snapBar, virtual } from "./vista/vista.js";
 import { simulacio } from "./simulacion/simulacio.js";
 import { dist, angle } from "./SVG/SvgAuxiliar.js";
 const drawer = new SvgDrawer(drawing, grid, draw, updatePosition);
@@ -65,6 +65,14 @@ grosor.addEventListener("change", () => {
 imanes.addEventListener("change", () => {
     localStorage.setItem("imanes", imanes.pressed ? "pressed" : "");
 });
+snapBar.others.filter(i => i.dataset.type != undefined).forEach(i => {
+    i.addEventListener("change", () => {
+        localStorage.setItem(String(i.dataset.type), i.pressed ? "pressed" : "");
+    });
+});
+virtual.addEventListener("change", () => {
+    localStorage.setItem("virtual", virtual.pressed ? "pressed" : "");
+});
 if (localStorage.getItem("invertir")) {
     invertir.pressed = true;
     drawing.classList.add("invertir");
@@ -79,4 +87,8 @@ if (localStorage.getItem("grosor")) {
 }
 if (localStorage.getItem("imanes"))
     snapBar.active = true;
+snapBar.others.filter(i => i.dataset.type != undefined).forEach(i => {
+    i.pressed = localStorage.getItem(String(i.dataset.type)) == "pressed";
+});
+virtual.pressed = localStorage.getItem("virtual") == "pressed";
 //# sourceMappingURL=dibutec.js.map

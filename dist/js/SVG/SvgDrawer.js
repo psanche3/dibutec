@@ -287,8 +287,8 @@ export class SvgDrawer {
         const world = this.#camara.screenToWorld(screen);
         if (!snapBar.active)
             return world;
-        const imans = snapBar.others;
-        const tipus = imans.filter(i => i.pressed).map(i => i.dataset.type);
+        const imans = snapBar.others.filter(i => i.pressed && i.dataset.type != undefined);
+        const tipus = imans.map(i => i.dataset.type);
         const hit = this.#snap.snap(world, this.#camara.scale, {
             roles: tipus,
             allowVirtual: virtual.pressed

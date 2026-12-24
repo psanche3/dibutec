@@ -383,8 +383,8 @@ export class SvgDrawer {
 
 		// 1) Snap a puntos de figuras (mundo)
 		// TODO: tenir una variable que canviï quan canviïn els botons dels imans per no haver de fer-ho cada vegada
-		const imans = snapBar.others;
-		const tipus = imans.filter(i => i.pressed).map(i => <PointRole>i.dataset.type);
+		const imans = snapBar.others.filter(i => i.pressed && i.dataset.type != undefined);
+		const tipus = imans.map(i => <PointRole>i.dataset.type);
 		const hit = this.#snap.snap(world, this.#camara.scale, {
 			roles: tipus,
 			allowVirtual: virtual.pressed
