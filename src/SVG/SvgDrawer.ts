@@ -103,7 +103,6 @@ export class SvgDrawer {
 	#store = new GeometryStore();
 	#snap = new SnapManager(this.#store);
 	#snapPointer: SVGElement = el("path", { d: `M -3 -3 L 3 3 M -3  3 L 3 -3` }, "svg-snap");
-	//#snapPointer: SVGElement = el("circle", { cx: 0, cy: 0, r: 10 }, "svg-circle");
 
 	#abort = new AbortController();
 	#minDistance: number;
@@ -126,9 +125,8 @@ export class SvgDrawer {
 		this.#ccw = true;		// Dibujar arco en sentido anti-horario
 		this.#updatePosition = updatePosition;
 
-		//this.#hideSnap();
+		this.#hideSnap();
 		this.#svg.appendChild(this.#snapPointer);
-		//this.#snapPointer.style.display = "none";
 
 		const opts = { signal: this.#abort.signal };
 		svg.addEventListener("pointerdown", this.#onClick, opts);
@@ -138,9 +136,7 @@ export class SvgDrawer {
 		// Zoom con la rueda
 		svg.addEventListener("wheel", (e: WheelEvent) => {
 			e.preventDefault();
-			const rect = svg.getBoundingClientRect();
-			//const point = this.#snapGrid({ x: e.clientX - rect.left, y: e.clientY - rect.top });
-			const point = this.#lastPoint;
+			const point = this.#camara.worldToScreen(this.#lastPoint);
 			this.#camara.incZoom(point, e.deltaY < 0 ? 1 : -1);
 			this.redraw();
 		},
@@ -253,11 +249,11 @@ export class SvgDrawer {
 		// 3. Normalizar el incremento para evitar saltos bruscos al cruzar el eje X negativo (-PI / PI)
 		const TWO_PI = 2 * Math.PI;
 
-		if (!counterClockwise) {
-			// Sentido horario (en sistemas con eje Y hacia abajo como Canvas/SVG)
+		if (counterClockwise) {
+			// Sentido antihorario
 			if (sweepAngle < 0) sweepAngle += TWO_PI;
 		} else {
-			// Sentido antihorario
+			// Sentido horario
 			if (sweepAngle > 0) sweepAngle -= TWO_PI;
 		}
 

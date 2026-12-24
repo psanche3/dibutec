@@ -82,6 +82,7 @@ export class SvgDrawer {
         this.#minDistance = 1;
         this.#ccw = true;
         this.#updatePosition = updatePosition;
+        this.#hideSnap();
         this.#svg.appendChild(this.#snapPointer);
         const opts = { signal: this.#abort.signal };
         svg.addEventListener("pointerdown", this.#onClick, opts);
@@ -89,8 +90,7 @@ export class SvgDrawer {
         svg.addEventListener("contextmenu", this.#onContextMenu, opts);
         svg.addEventListener("wheel", (e) => {
             e.preventDefault();
-            const rect = svg.getBoundingClientRect();
-            const point = this.#lastPoint;
+            const point = this.#camara.worldToScreen(this.#lastPoint);
             this.#camara.incZoom(point, e.deltaY < 0 ? 1 : -1);
             this.redraw();
         }, { passive: false });
@@ -181,7 +181,7 @@ export class SvgDrawer {
         let endAngle = Math.atan2(endPoint.y - center.y, endPoint.x - center.x);
         let sweepAngle = endAngle - startAngle;
         const TWO_PI = 2 * Math.PI;
-        if (!counterClockwise) {
+        if (counterClockwise) {
             if (sweepAngle < 0)
                 sweepAngle += TWO_PI;
         }
