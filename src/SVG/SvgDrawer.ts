@@ -20,7 +20,7 @@
 
 import { GeometryStore } from "../GeometrySnap/GeometryStore.js";
 import { TWO_PI } from "../GeometrySnap/math.js";
-import { DIST_IMAN, SnapManager } from "../GeometrySnap/SnapManager.js";
+import { SNAP_DISTANCE, SnapManager } from "../GeometrySnap/SnapManager.js";
 import { PointRole } from "../GeometrySnap/types.js";
 import { Camera } from "../vista/Camera.js";
 import { GridLayer } from "../vista/GridLayer.js";
@@ -401,7 +401,7 @@ export class SvgDrawer {
 
 		// 2) Snap a la rejilla (pantalla → mundo)
 		if (this.#grid.visible) {
-			const snapped = this.#grid.snap(screen, DIST_IMAN);
+			const snapped = this.#grid.snap(screen, SNAP_DISTANCE);
 			if (snapped) {
 				this.#drawSnap(snapped);
 				return this.#camara.screenToWorld(snapped);

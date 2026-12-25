@@ -1,5 +1,5 @@
 import { TWO_PI } from "../GeometrySnap/math.js";
-import { DIST_IMAN } from "../GeometrySnap/SnapManager.js";
+import { SNAP_DISTANCE } from "../GeometrySnap/SnapManager.js";
 import { Camera } from "../vista/Camera.js";
 import { GridLayer } from "../vista/GridLayer.js";
 import { snapBar, virtual } from "../vista/vista.js";
@@ -294,7 +294,7 @@ export class SvgDrawer {
             return hit.position;
         }
         if (this.#grid.visible) {
-            const snapped = this.#grid.snap(screen, DIST_IMAN);
+            const snapped = this.#grid.snap(screen, SNAP_DISTANCE);
             if (snapped) {
                 this.#drawSnap(snapped);
                 return this.#camara.screenToWorld(snapped);

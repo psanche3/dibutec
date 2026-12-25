@@ -1,5 +1,5 @@
 import { isRealRelation } from './types.js';
-export const DIST_IMAN = 16;
+export const SNAP_DISTANCE = 16;
 const ROLE_PRIORITY = {
     point: 0, endpoint: 0, intersection: 1, tangent: 2, center: 3, midpoint: 4, quadrant: 5,
 };
@@ -9,7 +9,7 @@ export class SnapManager {
         this.#store = store;
     }
     snap(pointer, zoom, options = {}) {
-        const radiusPx = options.radiusPx ?? DIST_IMAN;
+        const radiusPx = options.radiusPx ?? SNAP_DISTANCE;
         const radiusWorld = radiusPx / zoom;
         const allowVirtual = options.allowVirtual ?? false;
         const kinds = options.kinds ? new Set(options.kinds) : null;
