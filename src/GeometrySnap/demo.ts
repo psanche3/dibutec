@@ -9,7 +9,7 @@ const check = (cond: boolean, msg: string) => {
 
 export const store = new GeometryStore();
 const snap = new SnapManager(store);
-const zoom = 1; // 1 px por unidad de mundo → radio 12px = 12 unidades
+const zoom = 1; // 1 px por unidad de mundo → radio 16px = 16 unidades
 
 // 1) Intersección virtual entre dos segmentos (B no llega al eje de A)
 const A = store.addFigure({ type: 'line', a: { x: 0, y: 0 }, b: { x: 100, y: 0 } }, true);

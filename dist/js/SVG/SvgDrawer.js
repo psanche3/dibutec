@@ -1,14 +1,14 @@
-import { GeometryStore } from "../GeometrySnap/GeometryStore.js";
-import { SnapManager } from "../GeometrySnap/SnapManager.js";
+import { TWO_PI } from "../GeometrySnap/math.js";
+import { DIST_IMAN } from "../GeometrySnap/SnapManager.js";
 import { Camera } from "../vista/Camera.js";
 import { GridLayer } from "../vista/GridLayer.js";
 import { snapBar, virtual } from "../vista/vista.js";
 import { radians, arcPath, dist, el, guideLine, onCircle } from "./SvgAuxiliar.js";
-const DIST_IMAN = 12;
+const R_POINT = 5;
 const TOOLS = {
     point: {
         clicks: 1,
-        create: ([a]) => el("path", { d: `M ${a.x - 3} ${a.y} L ${a.x + 3} ${a.y} M ${a.x} ${a.y - 3} L ${a.x} ${a.y + 3}` }, "svg-point"),
+        create: ([a]) => el("path", { d: `M ${a.x - R_POINT} ${a.y} L ${a.x + R_POINT} ${a.y} M ${a.x} ${a.y - R_POINT} L ${a.x} ${a.y + R_POINT}` }, "svg-point"),
         preview(pts, ctx) {
             return pts.length === 1 ? [this.create(pts, ctx)] : [];
         },
@@ -62,9 +62,9 @@ export class SvgDrawer {
     #svg;
     #grid;
     #layer;
-    #store = new GeometryStore();
-    #snap = new SnapManager(this.#store);
-    #snapPointer = el("path", { d: `M -3 -3 L 3 3 M -3  3 L 3 -3` }, "svg-snap");
+    #store;
+    #snap;
+    #snapPointer;
     #abort = new AbortController();
     #minDistance;
     #tool = null;
@@ -74,7 +74,7 @@ export class SvgDrawer {
     #strong = false;
     #ccw;
     #updatePosition;
-    constructor(svg, grid, layer, updatePosition) {
+    constructor(svg, grid, layer, store, snap, updatePosition) {
         this.#camara = new Camera();
         this.#svg = svg;
         this.#grid = new GridLayer(grid, this.#camara);
@@ -82,11 +82,15 @@ export class SvgDrawer {
         this.#minDistance = 1;
         this.#ccw = true;
         this.#updatePosition = updatePosition;
-        this.#hideSnap();
+        this.#store = store;
+        this.#snap = snap;
+        this.#snapPointer = el("path", { d: `M -${R_POINT} -${R_POINT} L ${R_POINT} ${R_POINT} M -${R_POINT} ${R_POINT} L ${R_POINT} -${R_POINT}` }, "svg-snap");
         this.#svg.appendChild(this.#snapPointer);
+        this.#hideSnap();
         const opts = { signal: this.#abort.signal };
         svg.addEventListener("pointerdown", this.#onClick, opts);
         svg.addEventListener("pointermove", this.#onMove, opts);
+        svg.addEventListener("pointerleave", () => this.#hideSnap(), opts);
         svg.addEventListener("contextmenu", this.#onContextMenu, opts);
         svg.addEventListener("wheel", (e) => {
             e.preventDefault();
@@ -119,6 +123,7 @@ export class SvgDrawer {
     }
     changeZoom(delta) {
         this.#camara.incZoom({ x: this.#camara.width / 2, y: this.#camara.height / 2 }, delta);
+        this.redraw();
     }
     redraw() {
         this.#camara.setViewportSize(this.#svg.clientWidth, this.#svg.clientHeight);
@@ -172,15 +177,19 @@ export class SvgDrawer {
         else if (tool == 'arc') {
             const center = points[0];
             const radius = dist(points[0], points[1]);
-            const { startAngle, sweepAngle } = this.getArcAngles(points[0], points[1], points[2]);
+            if (!this.#ccw) {
+                let t = points[points.length - 1];
+                points[points.length - 1] = points[points.length - 2];
+                points[points.length - 2] = t;
+            }
+            const { startAngle, sweepAngle } = this.getArcAngles(points[0], points[1], points[2], true);
             this.#store.addFigure({ type: tool, center, radius, startAngle, sweepAngle }, strong);
         }
     }
-    getArcAngles(center, startPoint, endPoint, counterClockwise = true) {
+    getArcAngles(center, startPoint, endPoint, counterClockwise) {
         let startAngle = Math.atan2(startPoint.y - center.y, startPoint.x - center.x);
         let endAngle = Math.atan2(endPoint.y - center.y, endPoint.x - center.x);
         let sweepAngle = endAngle - startAngle;
-        const TWO_PI = 2 * Math.PI;
         if (counterClockwise) {
             if (sweepAngle < 0)
                 sweepAngle += TWO_PI;
@@ -215,20 +224,7 @@ export class SvgDrawer {
             this.#layer.appendChild(item);
         }
     }
-    #snapGrid(p) {
-        if (this.#grid.visible) {
-            const snapped = this.#grid.snap(p, DIST_IMAN);
-            if (snapped)
-                return snapped;
-        }
-        return p;
-    }
     #onCreate(tool, strong, points) {
-        if (tool === 'arc' && !this.#ccw) {
-            let t = points[points.length - 1];
-            points[points.length - 1] = points[points.length - 2];
-            points[points.length - 2] = t;
-        }
         this.addFigure(tool, strong, points);
     }
     #onClick = (e) => {

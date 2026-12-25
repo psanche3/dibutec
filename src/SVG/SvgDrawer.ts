@@ -19,11 +19,12 @@
  */
 
 import { GeometryStore } from "../GeometrySnap/GeometryStore.js";
-import { SnapManager } from "../GeometrySnap/SnapManager.js";
+import { TWO_PI } from "../GeometrySnap/math.js";
+import { DIST_IMAN, SnapManager } from "../GeometrySnap/SnapManager.js";
 import { PointRole } from "../GeometrySnap/types.js";
 import { Camera } from "../vista/Camera.js";
 import { GridLayer } from "../vista/GridLayer.js";
-import { imanes, snapBar, virtual } from "../vista/vista.js";
+import { snapBar, virtual } from "../vista/vista.js";
 import { radians, arcPath, dist, el, guideLine, onCircle } from "./SvgAuxiliar.js";
 
 // ---------- Definición de cada herramienta ----------
@@ -37,13 +38,13 @@ type ToolDef = {
 	create(pts: Point[], ccw: boolean): SVGElement | null;
 }
 
-const DIST_IMAN = 12;	// Distancia para capturar iman en pixeles (unidades de pantalla)
+const R_POINT = 5;
 
 const TOOLS: Record<string, ToolDef> = {
 	point: {
 		// TODO: si ya existe un punto idéntico (distancia inferior a minDistance), no añadirlo
 		clicks: 1,
-		create: ([a]) => el("path", { d: `M ${a.x - 3} ${a.y} L ${a.x + 3} ${a.y} M ${a.x} ${a.y - 3} L ${a.x} ${a.y + 3}` }, "svg-point"),
+		create: ([a]) => el("path", { d: `M ${a.x - R_POINT} ${a.y} L ${a.x + R_POINT} ${a.y} M ${a.x} ${a.y - R_POINT} L ${a.x} ${a.y + R_POINT}` }, "svg-point"),
 		preview(pts, ctx) {
 			return pts.length === 1 ? [this.create(pts, ctx)!] : [];
 		},
@@ -100,9 +101,9 @@ export class SvgDrawer {
 	#grid: GridLayer;
 	#layer: SVGGElement;
 
-	#store = new GeometryStore();
-	#snap = new SnapManager(this.#store);
-	#snapPointer: SVGElement = el("path", { d: `M -3 -3 L 3 3 M -3  3 L 3 -3` }, "svg-snap");
+	#store: GeometryStore;
+	#snap: SnapManager;
+	#snapPointer: SVGElement;
 
 	#abort = new AbortController();
 	#minDistance: number;
@@ -116,7 +117,7 @@ export class SvgDrawer {
 
 	#updatePosition: (prev: Point, last: Point) => void;	// Función para mostrar posición, distancia y ángulo
 
-	constructor(svg: SVGElement, grid: SVGGElement, layer: SVGGElement, updatePosition: (prev: Point, last: Point) => void) {
+	constructor(svg: SVGElement, grid: SVGGElement, layer: SVGGElement, store: GeometryStore, snap: SnapManager, updatePosition: (prev: Point, last: Point) => void) {
 		this.#camara = new Camera();
 		this.#svg = svg;
 		this.#grid = new GridLayer(grid, this.#camara);
@@ -125,12 +126,16 @@ export class SvgDrawer {
 		this.#ccw = true;		// Dibujar arco en sentido anti-horario
 		this.#updatePosition = updatePosition;
 
-		this.#hideSnap();
+		this.#store = store;
+		this.#snap = snap;
+		this.#snapPointer = el("path", { d: `M -${R_POINT} -${R_POINT} L ${R_POINT} ${R_POINT} M -${R_POINT} ${R_POINT} L ${R_POINT} -${R_POINT}` }, "svg-snap");		
 		this.#svg.appendChild(this.#snapPointer);
+		this.#hideSnap();
 
 		const opts = { signal: this.#abort.signal };
 		svg.addEventListener("pointerdown", this.#onClick, opts);
 		svg.addEventListener("pointermove", this.#onMove, opts);
+		svg.addEventListener("pointerleave", () => this.#hideSnap(), opts);
 		svg.addEventListener("contextmenu", this.#onContextMenu, opts);
 
 		// Zoom con la rueda
@@ -176,6 +181,7 @@ export class SvgDrawer {
 	// Canviar zoom con les tecles '+' i '-'
 	changeZoom(delta: number) {
 		this.#camara.incZoom({ x: this.#camara.width / 2, y: this.#camara.height / 2 }, delta);
+		this.redraw();
 	}
 
 	redraw(): void {
@@ -233,21 +239,23 @@ export class SvgDrawer {
 		else if (tool == 'arc') {
 			const center = points[0];
 			const radius = dist(points[0], points[1]);
-			const { startAngle, sweepAngle } = this.getArcAngles(points[0], points[1], points[2]);
+			if (!this.#ccw) {
+				let t = points[points.length - 1];
+				points[points.length - 1] = points[points.length - 2];
+				points[points.length - 2] = t;
+			}
+			const { startAngle, sweepAngle } = this.getArcAngles(points[0], points[1], points[2], true);
 			this.#store.addFigure({ type: tool, center, radius, startAngle, sweepAngle }, strong);
 		}
 	}
 
-	getArcAngles(center: Point, startPoint: Point, endPoint: Point, counterClockwise = true) {
+	getArcAngles(center: Point, startPoint: Point, endPoint: Point, counterClockwise: boolean) {
 		// 1. Calcular el ángulo inicial y final en radianes (rango de -PI a PI)
 		let startAngle = Math.atan2(startPoint.y - center.y, startPoint.x - center.x);
 		let endAngle = Math.atan2(endPoint.y - center.y, endPoint.x - center.x);
 
 		// 2. Calcular el incremento de ángulo (sweep angle)
 		let sweepAngle = endAngle - startAngle;
-
-		// 3. Normalizar el incremento para evitar saltos bruscos al cruzar el eje X negativo (-PI / PI)
-		const TWO_PI = 2 * Math.PI;
 
 		if (counterClockwise) {
 			// Sentido antihorario
@@ -290,13 +298,15 @@ export class SvgDrawer {
 		}
 	}
 
+	/*
 	#snapGrid(p: Point): Point {
 		if (this.#grid.visible) {
-			const snapped = this.#grid.snap(p, DIST_IMAN);   // imán de 12 px
+			const snapped = this.#grid.snap(p, DIST_IMAN);   // imán de 16 px
 			if (snapped) return snapped;
 		}
 		return p;
 	}
+	*/
 
 	/** Coordenadas del ratón en el sistema de la capa (respeta viewBox, zoom y transformaciones). */
 	/*
@@ -307,11 +317,6 @@ export class SvgDrawer {
 	*/
 
 	#onCreate(tool: string, strong: boolean, points: Point[]) {
-		if (tool === 'arc' && !this.#ccw) {
-			let t = points[points.length - 1];
-			points[points.length - 1] = points[points.length - 2];
-			points[points.length - 2] = t;
-		}
 		this.addFigure(tool, strong, points);
 	}
 

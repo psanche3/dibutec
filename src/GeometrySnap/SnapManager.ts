@@ -2,8 +2,10 @@ import type { GeometryStore } from './GeometryStore.js';
 import { isRealRelation } from './types.js';
 import type { GeometricPoint, GeometricRelation, Id, PointKind, PointRole } from './types.js';
 
+export const DIST_IMAN = 16;	// Distancia para capturar iman en pixeles (unidades de pantalla)
+
 export type SnapOptions = {
-	/** Radio de captura en PÍXELES (constante con cualquier zoom). Por defecto 12. */
+	/** Radio de captura en PÍXELES (constante con cualquier zoom). Por defecto 16. */
 	radiusPx?: number;
 	/** Tipos de relación activos. Por defecto todos. */
 	kinds?: PointKind[];
@@ -36,7 +38,7 @@ export class SnapManager {
 	}
 
 	snap(pointer: Point, zoom: number, options: SnapOptions = {}): SnapResult | null {
-		const radiusPx = options.radiusPx ?? 12;
+		const radiusPx = options.radiusPx ?? DIST_IMAN;
 		const radiusWorld = radiusPx / zoom; // radio constante en píxeles
 		const allowVirtual = options.allowVirtual ?? false;
 		const kinds = options.kinds ? new Set(options.kinds) : null;

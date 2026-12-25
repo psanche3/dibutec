@@ -2,7 +2,11 @@ import { SvgDrawer } from "./SVG/SvgDrawer.js";
 import { drawing, grid, draw, test, nuevo, command, toolBar, posicion, rejilla, imanes, invertir, grosor, workspace, distancia, snapBar, virtual } from "./vista/vista.js";
 import { simulacio } from "./simulacion/simulacio.js";
 import { dist, angle } from "./SVG/SvgAuxiliar.js";
-const drawer = new SvgDrawer(drawing, grid, draw, updatePosition);
+import { GeometryStore } from "./GeometrySnap/GeometryStore.js";
+import { SnapManager } from "./GeometrySnap/SnapManager.js";
+const store = new GeometryStore();
+const snap = new SnapManager(store);
+const drawer = new SvgDrawer(drawing, grid, draw, store, snap, updatePosition);
 drawer.tool = "select";
 function syncViewportSize() { drawer.redraw(); }
 new ResizeObserver(syncViewportSize).observe(drawing);

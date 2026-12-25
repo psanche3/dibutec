@@ -2,12 +2,16 @@ import { SvgDrawer } from "./SVG/SvgDrawer.js";
 import { drawing, grid, draw, test, nuevo, command, toolBar, posicion, rejilla, imanes, invertir, grosor, workspace, distancia, snapBar, virtual } from "./vista/vista.js";
 import { simulacio } from "./simulacion/simulacio.js";
 import { dist, angle } from "./SVG/SvgAuxiliar.js";
+import { GeometryStore } from "./GeometrySnap/GeometryStore.js";
+import { SnapManager } from "./GeometrySnap/SnapManager.js";
 
 //import './GeometrySnap/demo.js';
 //import { store } from './GeometrySnap/demo.js';
 
 // Crear area de dibujo (y gestor)
-const drawer = new SvgDrawer(drawing, grid, draw, updatePosition);
+const store = new GeometryStore();
+const snap = new SnapManager(store);
+const drawer = new SvgDrawer(drawing, grid, draw, store, snap, updatePosition);
 drawer.tool = "select";
 
 // Detectar cambios en tamaño del área de dibujo
