@@ -2,7 +2,7 @@ import { TWO_PI } from "../GeometrySnap/math.js";
 import { SNAP_DISTANCE } from "../GeometrySnap/SnapManager.js";
 import { Camera } from "../vista/Camera.js";
 import { GridLayer } from "../vista/GridLayer.js";
-import { snapBar, virtual } from "../vista/vista.js";
+import { snapBar } from "../vista/vista.js";
 import { radians, arcPath, dist, el, guideLine, onCircle } from "./SvgAuxiliar.js";
 const R_POINT = 5;
 const TOOLS = {
@@ -65,6 +65,8 @@ export class SvgDrawer {
     #store;
     #snap;
     #snapPointer;
+    #snapsSelected = [];
+    #snapVirtual = false;
     #abort = new AbortController();
     #minDistance;
     #tool = null;
@@ -166,6 +168,10 @@ export class SvgDrawer {
     }
     setStrong(strong) {
         this.#strong = strong;
+    }
+    setSnaps(snaps, virtual) {
+        this.#snapsSelected = snaps;
+        this.#snapVirtual = virtual;
     }
     addFigure(tool, strong, points) {
         if (tool == 'point')
@@ -283,11 +289,9 @@ export class SvgDrawer {
         const world = this.#camara.screenToWorld(screen);
         if (!snapBar.active)
             return world;
-        const imans = snapBar.others.filter(i => i.pressed && i.dataset.type != undefined);
-        const tipus = imans.map(i => i.dataset.type);
         const hit = this.#snap.snap(world, this.#camara.scale, {
-            roles: tipus,
-            allowVirtual: virtual.pressed
+            roles: this.#snapsSelected,
+            allowVirtual: this.#snapVirtual
         });
         if (hit) {
             this.#drawSnap(this.#camara.worldToScreen(hit.position));
@@ -296,12 +300,22 @@ export class SvgDrawer {
         if (this.#grid.visible) {
             const snapped = this.#grid.snap(screen, SNAP_DISTANCE);
             if (snapped) {
+                console.log("Iman rejilla");
                 this.#drawSnap(snapped);
                 return this.#camara.screenToWorld(snapped);
             }
         }
         this.#hideSnap();
         return world;
+    }
+    #getSnapTypes(hit) {
+        const types = new Set();
+        hit.matchedRelations.forEach(mr => {
+            mr.participants.forEach(p => {
+                types.add(p.role);
+            });
+        });
+        return Array.from(types);
     }
     #drawSnap(point) {
         this.#snapPointer.style.transform = `translate(${point.x}px, ${point.y}px)`;

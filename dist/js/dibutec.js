@@ -24,6 +24,10 @@ function formatearNumero(num, precision = 4) {
         return num.toExponential(precision - 1);
     return num.toPrecision(precision);
 }
+function actualizarImanesActivos() {
+    const is = Array.from((document.querySelectorAll(".iman.real"))).filter(b => b.pressed).map(b => b.dataset.type);
+    drawer.setSnaps(is, virtual.pressed);
+}
 nuevo.addEventListener("click", () => {
     command.value = "";
     drawer.clean();
@@ -69,13 +73,11 @@ grosor.addEventListener("change", () => {
 imanes.addEventListener("change", () => {
     localStorage.setItem("imanes", imanes.pressed ? "pressed" : "");
 });
-snapBar.others.filter(i => i.dataset.type != undefined).forEach(i => {
-    i.addEventListener("change", () => {
-        localStorage.setItem(String(i.dataset.type), i.pressed ? "pressed" : "");
+document.querySelectorAll(".iman").forEach(b => {
+    b.addEventListener("change", () => {
+        localStorage.setItem(String(b.dataset.type), b.pressed ? "pressed" : "");
+        actualizarImanesActivos();
     });
-});
-virtual.addEventListener("change", () => {
-    localStorage.setItem("virtual", virtual.pressed ? "pressed" : "");
 });
 if (localStorage.getItem("invertir")) {
     invertir.pressed = true;
@@ -91,8 +93,8 @@ if (localStorage.getItem("grosor")) {
 }
 if (localStorage.getItem("imanes"))
     snapBar.active = true;
-snapBar.others.filter(i => i.dataset.type != undefined).forEach(i => {
+document.querySelectorAll(".iman").forEach(i => {
     i.pressed = localStorage.getItem(String(i.dataset.type)) == "pressed";
 });
-virtual.pressed = localStorage.getItem("virtual") == "pressed";
+actualizarImanesActivos();
 //# sourceMappingURL=dibutec.js.map

@@ -20,7 +20,7 @@
 
 import { GeometryStore } from "../GeometrySnap/GeometryStore.js";
 import { TWO_PI } from "../GeometrySnap/math.js";
-import { SNAP_DISTANCE, SnapManager } from "../GeometrySnap/SnapManager.js";
+import { SNAP_DISTANCE, SnapManager, SnapResult } from "../GeometrySnap/SnapManager.js";
 import { PointRole } from "../GeometrySnap/types.js";
 import { Camera } from "../vista/Camera.js";
 import { GridLayer } from "../vista/GridLayer.js";
@@ -104,6 +104,8 @@ export class SvgDrawer {
 	#store: GeometryStore;
 	#snap: SnapManager;
 	#snapPointer: SVGElement;
+	#snapsSelected: string[] = [];
+	#snapVirtual: boolean = false;
 
 	#abort = new AbortController();
 	#minDistance: number;
@@ -232,6 +234,11 @@ export class SvgDrawer {
 		this.#strong = strong;
 	}
 
+	setSnaps(snaps: string[], virtual: boolean) {
+		this.#snapsSelected = snaps;
+		this.#snapVirtual = virtual;
+	}
+
 	addFigure(tool: string, strong: boolean, points: Point[]) {
 		if (tool == 'point') this.#store.addFigure({ type: tool, position: points[0] }, strong);
 		else if (tool == 'line') this.#store.addFigure({ type: tool, a: points[0], b: points[1] }, strong);
@@ -298,24 +305,6 @@ export class SvgDrawer {
 		}
 	}
 
-	/*
-	#snapGrid(p: Point): Point {
-		if (this.#grid.visible) {
-			const snapped = this.#grid.snap(p, DIST_IMAN);   // imán de 16 px
-			if (snapped) return snapped;
-		}
-		return p;
-	}
-	*/
-
-	/** Coordenadas del ratón en el sistema de la capa (respeta viewBox, zoom y transformaciones). */
-	/*
-	#toSnapPoint(e: MouseEvent): Point {
-		const rect = this.#svg.getBoundingClientRect();
-		return this.#snapGrid({ x: e.clientX - rect.left, y: e.clientY - rect.top });
-	}
-	*/
-
 	#onCreate(tool: string, strong: boolean, points: Point[]) {
 		this.addFigure(tool, strong, points);
 	}
@@ -353,8 +342,6 @@ export class SvgDrawer {
 	};
 
 	#onMove = (e: MouseEvent): void => {
-		//this.#lastPoint = this.#camara.screenToWorld(this.#toSnapPoint(e));
-		//this.#lastPoint = this.#snapWorld(this.#toSnapPoint(e));
 		this.#lastPoint = this.#snapWorld(this.#toScreen(e));
 		if (!this.#tool || this.#points.length === 0) {
 			this.#updatePosition(this.#lastPoint, this.#lastPoint);
@@ -387,14 +374,12 @@ export class SvgDrawer {
 		if (!snapBar.active) return world;
 
 		// 1) Snap a puntos de figuras (mundo)
-		// TODO: tenir una variable que canviï quan canviïn els botons dels imans per no haver de fer-ho cada vegada
-		const imans = snapBar.others.filter(i => i.pressed && i.dataset.type != undefined);
-		const tipus = imans.map(i => <PointRole>i.dataset.type);
 		const hit = this.#snap.snap(world, this.#camara.scale, {
-			roles: tipus,
-			allowVirtual: virtual.pressed
+			roles: <PointRole[]>this.#snapsSelected,
+			allowVirtual: this.#snapVirtual
 		});
 		if (hit) {
+			//console.log("Imanes: " + this.#getSnapTypes(hit).join(", "));
 			this.#drawSnap(this.#camara.worldToScreen(hit.position));
 			return hit.position;
 		}
@@ -403,6 +388,7 @@ export class SvgDrawer {
 		if (this.#grid.visible) {
 			const snapped = this.#grid.snap(screen, SNAP_DISTANCE);
 			if (snapped) {
+				console.log("Iman rejilla");
 				this.#drawSnap(snapped);
 				return this.#camara.screenToWorld(snapped);
 			}
@@ -410,6 +396,16 @@ export class SvgDrawer {
 
 		this.#hideSnap();
 		return world;
+	}
+
+	#getSnapTypes(hit: SnapResult) {
+		const types = new Set();
+		hit.matchedRelations.forEach(mr => {
+			mr.participants.forEach(p => {
+				types.add(p.role);
+			});
+		});
+		return Array.from(types);
 	}
 
 	#drawSnap(point: Point) {

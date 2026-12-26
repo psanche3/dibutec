@@ -4,6 +4,7 @@ import { simulacio } from "./simulacion/simulacio.js";
 import { dist, angle } from "./SVG/SvgAuxiliar.js";
 import { GeometryStore } from "./GeometrySnap/GeometryStore.js";
 import { SnapManager } from "./GeometrySnap/SnapManager.js";
+import { ToggleButton } from "./vista/toggleButtons/ToggleButton.js";
 
 //import './GeometrySnap/demo.js';
 //import { store } from './GeometrySnap/demo.js';
@@ -33,6 +34,11 @@ function formatearNumero(num: number, precision = 4) {
 	if (Math.abs(num) < 1e-2) return num.toExponential(precision - 1);
 
 	return num.toPrecision(precision);
+}
+
+function actualizarImanesActivos() {
+	const is = Array.from((document.querySelectorAll(".iman.real"))).filter(b => (<ToggleButton>b).pressed).map(b => <string>(<ToggleButton>b).dataset.type);		
+	drawer.setSnaps(is, virtual.pressed);
 }
 
 
@@ -102,16 +108,13 @@ imanes.addEventListener("change", () => {
 	localStorage.setItem("imanes", imanes.pressed ? "pressed" : "");
 });
 
-snapBar.others.filter(i => i.dataset.type != undefined).forEach(i => {
-	i.addEventListener("change", () => {
-		localStorage.setItem(String(i.dataset.type), i.pressed ? "pressed" : "");
+document.querySelectorAll(".iman").forEach(b => {
+	b.addEventListener("change", () => {
+		localStorage.setItem(String((<ToggleButton>b).dataset.type), (<ToggleButton>b).pressed ? "pressed" : "");
+		// Actualizar imanes activos
+		actualizarImanesActivos();
 	});
 });
-
-virtual.addEventListener("change", () => {
-	localStorage.setItem("virtual", virtual.pressed ? "pressed" : "");
-});
-
 
 
 // Recuperar estado de los botones de localStorage
@@ -131,11 +134,11 @@ if (localStorage.getItem("grosor")) {
 
 if (localStorage.getItem("imanes")) snapBar.active = true;
 
-snapBar.others.filter(i => i.dataset.type != undefined).forEach(i => {
-	i.pressed = localStorage.getItem(String(i.dataset.type)) == "pressed";
+document.querySelectorAll(".iman").forEach(i => {
+	(<ToggleButton>i).pressed = localStorage.getItem(String((<ToggleButton>i).dataset.type)) == "pressed";
 });
 
-virtual.pressed = localStorage.getItem("virtual") == "pressed";
+actualizarImanesActivos();
 
 
 // Crear figuras para probar imanes

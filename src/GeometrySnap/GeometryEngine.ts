@@ -28,7 +28,7 @@ export class GeometryEngine {
 
 	constructor(options: EngineOptions = {}) {
 		this.#eps = options.epsilon ?? 1e-9;
-		this.#tangentTol = options.tangentTolerance ?? 1e-7;
+		this.#tangentTol = options.tangentTolerance ?? 1e-6;
 	}
 
 	/* ---------------------------- Notables --------------------------- */
